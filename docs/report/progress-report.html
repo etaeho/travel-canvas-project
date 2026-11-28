@@ -1,0 +1,213 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>니디드 진행 보고</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* 배치: 한 단 보고서. 맨 위에 결론, 그 아래 단계 막대, 만든 것, 문제, 필요한 것 순서. */
+:root{
+  --bg:#f5f7f9; --surface:#ffffff; --sunk:#e9eef2; --line:#d3dbe2;
+  --fg:#16222c; --muted:#566673; --accent:#0d5c75; --accent-soft:#d9ecf2; --on-accent:#ffffff;
+  --good:#1c6b3c; --good-bg:#dcf1e3; --warn:#9a5b00; --warn-bg:#fbefd6; --bad:#b3261e; --bad-bg:#fbe6e4; --idle:#45525d; --idle-bg:#e7ebee;
+  --display:"IBM Plex Sans KR","Noto Sans KR",system-ui,sans-serif;
+  --body:"Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0f161b; --surface:#172028; --sunk:#1f2a33; --line:#30404c;
+  --fg:#e6edf2; --muted:#9aabb8; --accent:#6cc4dc; --accent-soft:#17343f; --on-accent:#08222b;
+  --good:#6fd195; --good-bg:#143222; --warn:#f0b452; --warn-bg:#3a2a0c; --bad:#ff8a80; --bad-bg:#3b1a18; --idle:#b4c0ca; --idle-bg:#26323b;
+  color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0f161b; --surface:#172028; --sunk:#1f2a33; --line:#30404c;
+  --fg:#e6edf2; --muted:#9aabb8; --accent:#6cc4dc; --accent-soft:#17343f; --on-accent:#08222b;
+  --good:#6fd195; --good-bg:#143222; --warn:#f0b452; --warn-bg:#3a2a0c; --bad:#ff8a80; --bad-bg:#3b1a18; --idle:#b4c0ca; --idle-bg:#26323b;
+  color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.75;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 72px}
+.wrap{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:52px}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.3;text-wrap:balance}
+h1{font-size:clamp(1.7rem,5vw,2.3rem);font-weight:700}
+h2{font-size:1.35rem;font-weight:600}
+h3{font-size:1rem;font-weight:600}
+p{margin:0;max-width:38em}
+a{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+section,header{display:flex;flex-direction:column;gap:16px;min-width:0}
+.eyebrow{font-family:var(--mono);font-size:.78rem;color:var(--muted);letter-spacing:.04em}
+.lead{font-size:1.15rem;font-weight:500}
+.muted{color:var(--muted);font-size:.9rem}
+.tag{font-size:.76rem;padding:2px 8px;border-radius:4px;white-space:nowrap;font-weight:500}
+.t-good{background:var(--good-bg);color:var(--good)} .t-warn{background:var(--warn-bg);color:var(--warn)} .t-bad{background:var(--bad-bg);color:var(--bad)} .t-idle{background:var(--idle-bg);color:var(--idle)}
+
+/* 단계 막대 */
+.stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.stages li{background:var(--surface);border:1px solid var(--line);border-top-width:4px;border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.stages li.done{border-top-color:var(--good)} .stages li.near{border-top-color:var(--warn)} .stages li.wait{border-top-color:var(--line)}
+.stages b{font-family:var(--mono);font-weight:500;font-size:.8rem;color:var(--muted)}
+.stages strong{font-weight:500}
+.stages small{color:var(--muted);font-size:.84rem;line-height:1.5}
+
+.made{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.made div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.made p{font-size:.92rem;color:var(--muted)}
+.made .num{font-family:var(--mono);font-size:.82rem;color:var(--accent)}
+
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:.76rem;color:var(--muted);font-weight:500;letter-spacing:.04em}
+td.s{white-space:nowrap}
+code{font-family:var(--mono);font-size:.86em;background:var(--sunk);padding:1px 5px;border-radius:4px}
+
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.day{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.day ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.day li{display:grid;grid-template-columns:3.4em 1fr;gap:8px;font-size:.94rem}
+.day time{font-family:var(--mono);font-size:.82rem;color:var(--muted);padding-top:2px}
+
+.need{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;counter-reset:n}
+.need li{display:grid;grid-template-columns:2em 1fr;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px}
+.need li::before{counter-increment:n;content:counter(n);font-family:var(--mono);color:var(--accent);font-weight:500}
+.need strong{display:block}
+.need div{min-width:0}
+.steps{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:4px;font-size:.94rem}
+</style>
+
+<div class="wrap">
+<header>
+  <span class="eyebrow">니디드 · 진행 보고 · 2026-11-28</span>
+  <h1>앱의 뼈대와 화면은 돌아갑니다. 일정 내용은 아직 빈약합니다</h1>
+  <p class="lead">식당, 카페, 숙소의 좌표가 없어서입니다. 카카오 지도 키가 있으면 풀립니다.</p>
+  <p class="muted">첫 목표는 12월 5~6일 경주 가족 여행입니다. 다섯 명이고 어머니가 함께 가십니다.</p>
+</header>
+
+<section>
+  <span class="eyebrow">어디까지 왔나</span>
+  <h2>다섯 단계 가운데 둘째까지 왔습니다</h2>
+  <ul class="stages">
+    <li class="done"><b>준비</b><strong>기획안</strong><span><span class="tag t-good">끝남</span></span><small>사용자가 읽는 문서</small></li>
+    <li class="near"><b>1단계</b><strong>핵심 로직</strong><span><span class="tag t-warn">거의 됨</span></span><small>좌표가 들어와야 닫힙니다</small></li>
+    <li class="done"><b>2단계</b><strong>웹 화면</strong><span><span class="tag t-good">끝남</span></span><small>기준 셋을 모두 채웠습니다</small></li>
+    <li class="wait"><b>3단계</b><strong>실제 데이터</strong><span><span class="tag t-idle">시작 전</span></span><small>키가 필요합니다</small></li>
+    <li class="wait"><b>4단계</b><strong>계정과 저장</strong><span><span class="tag t-idle">시작 전</span></span><small>로그인, 저장, 공유</small></li>
+    <li class="wait"><b>5단계</b><strong>여행 중 기능</strong><span><span class="tag t-idle">시작 전</span></span><small>기록, 다시 추천, 빈 시간</small></li>
+  </ul>
+  <p class="muted">끝은 "초대한 사람이 쓰는 웹 앱"입니다. 공개와 결제는 그다음입니다.</p>
+</section>
+
+<section>
+  <span class="eyebrow">만든 것</span>
+  <h2>다섯 가지를 만들었습니다</h2>
+  <div class="made">
+    <div><h3>기획안</h3><p>앱 소개, 쓰는 법, 편해지는 점, 다른 점, 요금, 의견 질문을 담았습니다.</p><a href="https://claude.ai/artifact/ADm7bMBfG2fcsjJza137qy" target="_blank" rel="noopener">기획안 보기</a></div>
+    <div><h3>웹 앱 시험판</h3><p>질문 세 화면, 일정표, 대안 교체, 숙소, 경비, 장소 자세히 보기입니다.</p><span class="num">단위 테스트 32건 · 화면 테스트 3건 통과</span><a href="https://claude.ai/artifact/3bgCPSqWCuKGHkEab5XVLH" target="_blank" rel="noopener">눌러 보기</a></div>
+    <div><h3>핵심 로직</h3><p>일정을 짜고, 순서를 정하고, 대안으로 바꾸면 다시 계산합니다. 걷기와 차를 구간마다 고릅니다.</p><span class="num">테스트 73건 통과</span></div>
+    <div><h3>경주 데이터</h3><p>26곳을 모았습니다. 볼거리, 식당, 카페, 숙소, 체험입니다.</p><span class="num">모두 "일부 확인" · 좌표 없는 곳 17곳</span></div>
+    <div><h3>팀 헌장</h3><p>역할 일곱, 단계별 완료 기준, 하지 말아야 할 것을 적었습니다.</p><span class="num">docs/team/charter.md</span></div>
+  </div>
+  <p class="muted">링크는 비공개입니다. 다른 사람에게 보이려면 페이지의 공유 메뉴에서 공유해야 합니다.</p>
+</section>
+
+<section>
+  <span class="eyebrow">핵심 로직이 하는 일</span>
+  <h2>가족 여행에 맞춘 규칙이 들어 있습니다</h2>
+  <div class="tblwrap"><table>
+    <thead><tr><th>규칙</th><th>내용</th></tr></thead>
+    <tbody>
+      <tr><td>꼭 갈 곳</td><td>적은 곳은 반드시 들어갑니다. 시간이 맞지 않으면 빼지 않고 알립니다.</td></tr>
+      <tr><td>시간 고정</td><td>정한 시각은 움직이지 않습니다. 영양숯불갈비가 토요일 18:00에 고정되어 있습니다.</td></tr>
+      <tr><td>걷기와 차</td><td>걸어서 10분 안이면 걷고, 넘으면 차로 갑니다.</td></tr>
+      <tr><td>어르신</td><td>많이 걷거나 계단이 있는 곳은 자동으로 넣지 않습니다. 석굴암이 그렇습니다.</td></tr>
+      <tr><td>야경</td><td>야경이 좋은 곳은 저녁으로 옮깁니다.</td></tr>
+      <tr><td>거리 한도</td><td>자동으로 고를 때 차로 30분 넘는 곳은 넣지 않습니다.</td></tr>
+      <tr><td>도착과 출발</td><td>첫날은 도착 시각부터, 마지막 날은 떠나는 시각까지 짭니다.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <span class="eyebrow">경주 여행 일정</span>
+  <h2>지금 나오는 일정은 아직 쓸 수 없습니다</h2>
+  <p>조건은 토요일 14:00 대전 대흥동 출발, 16:30 경주 도착, 18:00 영양숯불갈비입니다. 도착 시각은 거리로 어림한 값입니다.</p>
+  <div class="plan">
+    <div class="day"><h3>12월 5일 (토)</h3><ol>
+      <li><time>17:00</time><span>첨성대</span></li>
+      <li><time>18:00</time><span>영양숯불갈비 <span class="tag t-idle">시간 고정</span></span></li>
+    </ol></div>
+    <div class="day"><h3>12월 6일 (일)</h3><ol>
+      <li><time>10:00</time><span>국립경주박물관</span></li>
+      <li><time>17:00</time><span>동궁과 월지</span></li>
+      <li><time>18:08</time><span>월정교</span></li>
+      <li><time>19:17</time><span>대릉원·천마총</span></li>
+    </ol></div>
+  </div>
+  <p>식당과 숙소가 빠져 있습니다. 일요일 낮이 비어 있습니다. 좌표가 들어오면 다시 뽑습니다.</p>
+</section>
+
+<section>
+  <span class="eyebrow">알려진 문제</span>
+  <h2>문제의 절반은 좌표 하나로 풀립니다</h2>
+  <div class="tblwrap"><table>
+    <thead><tr><th>문제</th><th>풀리는 조건</th></tr></thead>
+    <tbody>
+      <tr><td>식당·카페·숙소 17곳이 일정에 들어가지 않습니다.</td><td class="s"><span class="tag t-bad">카카오 지도 키</span></td></tr>
+      <tr><td>첨성대에서 식당까지 이동 시간을 0분으로 셉니다. 실제로는 저녁에 늦을 수 있습니다.</td><td class="s"><span class="tag t-bad">카카오 지도 키</span></td></tr>
+      <tr><td>일요일 낮이 비고 저녁에 세 곳이 몰립니다.</td><td class="s"><span class="tag t-bad">좌표, 출발 시각</span></td></tr>
+      <tr><td>대안에 먼 곳(양동마을)이 나옵니다.</td><td class="s"><span class="tag t-warn">팀이 고칩니다</span></td></tr>
+      <tr><td>경고는 "~한다", 화면은 "~합니다"로 말투가 섞였습니다.</td><td class="s"><span class="tag t-warn">팀이 고칩니다</span></td></tr>
+      <tr><td>일정이 저장되지 않습니다. 새로 고치면 처음부터입니다.</td><td class="s"><span class="tag t-idle">4단계</span></td></tr>
+      <tr><td>"확인됨"인 장소가 하나도 없습니다. 원문 페이지를 열지 못했습니다.</td><td class="s"><span class="tag t-idle">3단계</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <span class="eyebrow">필요한 것</span>
+  <h2>지금 다섯 가지가 필요합니다</h2>
+  <ol class="need">
+    <li><div><strong>카카오 지도 키</strong>가장 급합니다. 채팅에 붙이지 말고 환경 설정에 넣어 주세요.
+      <ol class="steps">
+        <li>환경 메뉴에서 Travel_canvas → Edit를 엽니다.</li>
+        <li>Network secrets에 항목을 더합니다.</li>
+        <li>호스트 <code>dapi.kakao.com</code>, 헤더 <code>Authorization</code>, 값은 <code>KakaoAK </code> 뒤에 REST API 키.</li>
+      </ol></div></li>
+    <li><div><strong>일요일에 떠나는 시각</strong>지금은 밤 8시 넘어까지 일정이 잡힙니다.</div></li>
+    <li><div><strong>더 가고 싶은 곳</strong>불국사는 거리 한도 밖이라 자동으로 들어가지 않습니다. 가시려면 알려 주세요.</div></li>
+    <li><div><strong>숙소</strong>숙소가 동선의 기준입니다. 정하셨으면 알려 주세요.</div></li>
+    <li><div><strong>저녁 시각 확인</strong>18:00~19:30은 팀이 잡은 값입니다. 주말에 줄을 선다는 후기가 있어 예약 확인을 권합니다.</div></li>
+  </ol>
+  <h3>나중에 필요한 것</h3>
+  <div class="tblwrap"><table>
+    <thead><tr><th>무엇</th><th>언제</th></tr></thead>
+    <tbody>
+      <tr><td>Claude API 키</td><td>3단계</td></tr>
+      <tr><td>DB를 둘 곳</td><td>4단계</td></tr>
+      <tr><td>카카오 로그인 앱 등록</td><td>4단계</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <span class="eyebrow">정해 주실 것</span>
+  <h2>세 가지를 정해 주세요</h2>
+  <ol class="need">
+    <li><div><strong>작업 브랜치를 main에 합칠까요?</strong>기획안 이후의 코드는 작업 브랜치에만 있습니다.</div></li>
+    <li><div><strong>웹 기술을 그대로 갈까요?</strong>헌장에는 Next.js로 적었습니다. 빨리 돌려 보려고 Vite와 React로 만들었습니다. 서버를 붙이는 4단계에서 정해도 됩니다.</div></li>
+    <li><div><strong>예약 실행을 걸까요?</strong>지금은 대화가 있을 때만 일이 이어집니다. 걸어 두면 정해진 시간마다 이어서 일합니다.</div></li>
+  </ol>
+</section>
+
+<section>
+  <span class="eyebrow">다음에 할 일</span>
+  <h2>키 없이 되는 일부터 합니다</h2>
+  <div class="tblwrap"><table>
+    <thead><tr><th>언제</th><th>할 일</th></tr></thead>
+    <tbody>
+      <tr><td class="s">지금</td><td>대안에 거리 한도를 겁니다. 말투를 맞춥니다. 경비 계산을 핵심 로직으로 옮깁니다.</td></tr>
+      <tr><td class="s">키가 오면</td><td>좌표를 채웁니다. 1단계를 닫습니다. 경주 일정을 다시 뽑습니다.</td></tr>
+      <tr><td class="s">그다음</td><td>3단계로 갑니다. 실제 이동 시간과 확인 기록을 붙입니다.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+</div>
