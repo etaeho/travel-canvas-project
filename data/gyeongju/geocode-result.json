@@ -1,8 +1,8 @@
 {
-  "ranAt": "2026-12-02T01:28:43.383Z",
+  "ranAt": "2026-12-02T01:35:07.009Z",
   "keys": {
-    "kakao": false,
-    "google": false
+    "kakao": true,
+    "google": true
   },
   "places": [
     {
@@ -21,15 +21,24 @@
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
-        "none": true,
-        "error": {
-          "status": 403,
-          "message": "Permission denied on the service."
-        }
+        "lat": 35.7898804,
+        "lng": 129.3318909,
+        "name": "대한불교조계종 제11교구 본사 불국사",
+        "address": "경상북도 경주시 불국로 385",
+        "businessStatus": "OPERATIONAL",
+        "hours": [
+          "월요일: 오전 9:00 ~ 오후 6:00",
+          "화요일: 오전 9:00 ~ 오후 6:00",
+          "수요일: 오전 9:00 ~ 오후 6:00",
+          "목요일: 오전 9:00 ~ 오후 6:00",
+          "금요일: 오전 9:00 ~ 오후 6:00",
+          "토요일: 오전 9:00 ~ 오후 6:00",
+          "일요일: 오전 9:00 ~ 오후 6:00"
+        ]
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -51,15 +60,24 @@
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
-        "none": true,
-        "error": {
-          "status": 403,
-          "message": "Permission denied on the service."
-        }
+        "lat": 35.7951981,
+        "lng": 129.3503599,
+        "name": "대한불교조계종 석굴암(경주)",
+        "address": "경상북도 경주시 석굴로 238",
+        "businessStatus": "OPERATIONAL",
+        "hours": [
+          "월요일: 오전 9:00 ~ 오후 6:00",
+          "화요일: 오전 9:00 ~ 오후 6:00",
+          "수요일: 오전 9:00 ~ 오후 6:00",
+          "목요일: 오전 9:00 ~ 오후 6:00",
+          "금요일: 오전 9:00 ~ 오후 6:00",
+          "토요일: 오전 9:00 ~ 오후 6:00",
+          "일요일: 오전 9:00 ~ 오후 6:00"
+        ]
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -81,15 +99,24 @@
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
-        "none": true,
-        "error": {
-          "status": 403,
-          "message": "Permission denied on the service."
-        }
+        "lat": 35.8385785,
+        "lng": 129.2105215,
+        "name": "천마총",
+        "address": "경상북도 경주시 황남동 계림로 14",
+        "businessStatus": "OPERATIONAL",
+        "hours": [
+          "월요일: 오전 9:00 ~ 오후 10:00",
+          "화요일: 오전 9:00 ~ 오후 10:00",
+          "수요일: 오전 9:00 ~ 오후 10:00",
+          "목요일: 오전 9:00 ~ 오후 10:00",
+          "금요일: 오전 9:00 ~ 오후 10:00",
+          "토요일: 오전 9:00 ~ 오후 10:00",
+          "일요일: 오전 9:00 ~ 오후 10:00"
+        ]
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -111,15 +138,24 @@
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
-        "none": true,
-        "error": {
-          "status": 403,
-          "message": "Permission denied on the service."
-        }
+        "lat": 35.8347306,
+        "lng": 129.2190014,
+        "name": "첨성대",
+        "address": "경상북도 경주시 인왕동 839-1",
+        "businessStatus": "OPERATIONAL",
+        "hours": [
+          "월요일: 오전 9:00 ~ 오후 10:00",
+          "화요일: 오전 9:00 ~ 오후 10:00",
+          "수요일: 오전 9:00 ~ 오후 10:00",
+          "목요일: 오전 9:00 ~ 오후 10:00",
+          "금요일: 오전 9:00 ~ 오후 10:00",
+          "토요일: 오전 9:00 ~ 오후 10:00",
+          "일요일: 오전 9:00 ~ 오후 10:00"
+        ]
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -141,15 +177,24 @@
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
-        "none": true,
-        "error": {
-          "status": 403,
-          "message": "Permission denied on the service."
-        }
+        "lat": 35.8348173,
+        "lng": 129.2265645,
+        "name": "동궁과 월지",
+        "address": "경상북도 경주시 원화로 102",
+        "businessStatus": "OPERATIONAL",
+        "hours": [
+          "월요일: 오전 9:00 ~ 오후 10:00",
+          "화요일: 오전 9:00 ~ 오후 10:00",
+          "수요일: 오전 9:00 ~ 오후 10:00",
+          "목요일: 오전 9:00 ~ 오후 10:00",
+          "금요일: 오전 9:00 ~ 오후 10:00",
+          "토요일: 오전 9:00 ~ 오후 10:00",
+          "일요일: 오전 9:00 ~ 오후 10:00"
+        ]
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -167,22 +212,31 @@
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
-        "none": true,
-        "error": {
-          "status": 403,
-          "message": "Permission denied on the service."
-        }
+        "lat": 35.8293965,
+        "lng": 129.2279056,
+        "name": "국립경주박물관",
+        "address": "경상북도 경주시 일정로 186",
+        "businessStatus": "OPERATIONAL",
+        "hours": [
+          "월요일: 오전 10:00 ~ 오후 6:00",
+          "화요일: 오전 10:00 ~ 오후 6:00",
+          "수요일: 오전 10:00 ~ 오후 6:00",
+          "목요일: 오전 10:00 ~ 오후 6:00",
+          "금요일: 오전 10:00 ~ 오후 6:00",
+          "토요일: 오전 10:00 ~ 오후 6:00",
+          "일요일: 오전 10:00 ~ 오후 6:00"
+        ]
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -200,22 +254,31 @@
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
-        "none": true,
-        "error": {
-          "status": 403,
-          "message": "Permission denied on the service."
-        }
+        "lat": 35.8291928,
+        "lng": 129.21812130000004,
+        "name": "경주 월정교",
+        "address": "경상북도 경주시 교동 48",
+        "businessStatus": "OPERATIONAL",
+        "hours": [
+          "월요일: 오전 9:00 ~ 오후 10:00",
+          "화요일: 오전 9:00 ~ 오후 10:00",
+          "수요일: 오전 9:00 ~ 오후 10:00",
+          "목요일: 오전 9:00 ~ 오후 10:00",
+          "금요일: 오전 9:00 ~ 오후 10:00",
+          "토요일: 오전 9:00 ~ 오후 10:00",
+          "일요일: 오전 9:00 ~ 오후 10:00"
+        ]
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -230,22 +293,31 @@
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
-        "none": true,
-        "error": {
-          "status": 403,
-          "message": "Permission denied on the service."
-        }
+        "lat": 35.837660899999996,
+        "lng": 129.209724,
+        "name": "황리단길",
+        "address": "경상북도 경주시 황남동 포석로 일대",
+        "businessStatus": "OPERATIONAL",
+        "hours": [
+          "월요일: 오전 9:00 ~ 오후 9:30",
+          "화요일: 오전 9:00 ~ 오후 9:30",
+          "수요일: 오전 9:00 ~ 오후 9:30",
+          "목요일: 오전 9:00 ~ 오후 9:30",
+          "금요일: 오전 9:00 ~ 오후 9:30",
+          "토요일: 오전 9:00 ~ 오후 9:30",
+          "일요일: 오전 9:00 ~ 오후 9:30"
+        ]
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -264,15 +336,24 @@
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
-        "none": true,
-        "error": {
-          "status": 403,
-          "message": "Permission denied on the service."
-        }
+        "lat": 35.8298626,
+        "lng": 129.2150361,
+        "name": "경주교촌마을",
+        "address": "경상북도 경주시 교동 교촌길 39-2",
+        "businessStatus": "OPERATIONAL",
+        "hours": [
+          "월요일: 24시간 영업",
+          "화요일: 24시간 영업",
+          "수요일: 24시간 영업",
+          "목요일: 24시간 영업",
+          "금요일: 24시간 영업",
+          "토요일: 24시간 영업",
+          "일요일: 24시간 영업"
+        ]
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -290,22 +371,31 @@
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
-        "none": true,
-        "error": {
-          "status": 403,
-          "message": "Permission denied on the service."
-        }
+        "lat": 36.002445,
+        "lng": 129.2550876,
+        "name": "경주 양동마을",
+        "address": "경상북도 경주시 강동면 양동마을안길 91",
+        "businessStatus": "OPERATIONAL",
+        "hours": [
+          "월요일: 오전 9:00 ~ 오후 5:00",
+          "화요일: 오전 9:00 ~ 오후 5:00",
+          "수요일: 오전 9:00 ~ 오후 5:00",
+          "목요일: 오전 9:00 ~ 오후 5:00",
+          "금요일: 오전 9:00 ~ 오후 5:00",
+          "토요일: 오전 9:00 ~ 오후 5:00",
+          "일요일: 오전 9:00 ~ 오후 5:00"
+        ]
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -320,22 +410,23 @@
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
-        "none": true,
-        "error": {
-          "status": 403,
-          "message": "Permission denied on the service."
-        }
+        "lat": 35.833050799999995,
+        "lng": 129.21344850000003,
+        "name": "황남맷돌순두부",
+        "address": "경상북도 경주시 놋전2길 3",
+        "businessStatus": "CLOSED_PERMANENTLY",
+        "hours": null
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -350,22 +441,31 @@
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
-        "none": true,
-        "error": {
-          "status": 403,
-          "message": "Permission denied on the service."
-        }
+        "lat": 35.8351173,
+        "lng": 129.2148305,
+        "name": "대릉원본가 Daereungwon bonga",
+        "address": "경상북도 경주시 황남동 포석로1050번길 39-21",
+        "businessStatus": "OPERATIONAL",
+        "hours": [
+          "월요일: 오전 10:00 ~ 오후 8:00",
+          "화요일: 오전 10:00 ~ 오후 8:00",
+          "수요일: 오전 10:00 ~ 오후 8:00",
+          "목요일: 오전 10:00 ~ 오후 8:00",
+          "금요일: 오전 10:00 ~ 오후 8:00",
+          "토요일: 오전 10:00 ~ 오후 8:00",
+          "일요일: 오전 10:00 ~ 오후 8:00"
+        ]
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -380,22 +480,31 @@
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
-        "none": true,
-        "error": {
-          "status": 403,
-          "message": "Permission denied on the service."
-        }
+        "lat": 35.8408052,
+        "lng": 129.2483993,
+        "name": "전통맷돌순두부",
+        "address": "경상북도 경주시 보문동 103",
+        "businessStatus": "OPERATIONAL",
+        "hours": [
+          "월요일: 오전 8:00 ~ 오후 9:00",
+          "화요일: 오전 8:00 ~ 오후 9:00",
+          "수요일: 오전 8:00 ~ 오후 9:00",
+          "목요일: 오전 8:00 ~ 오후 9:00",
+          "금요일: 오전 8:00 ~ 오후 9:00",
+          "토요일: 오전 8:00 ~ 오후 9:00",
+          "일요일: 오전 8:00 ~ 오후 9:00"
+        ]
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -410,22 +519,31 @@
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
-        "none": true,
-        "error": {
-          "status": 403,
-          "message": "Permission denied on the service."
-        }
+        "lat": 35.8404995,
+        "lng": 129.2486543,
+        "name": "고도벌한정식 | GODOBEOL HANJUNGSIK",
+        "address": "경상북도 경주시 숲머리길 112",
+        "businessStatus": "OPERATIONAL",
+        "hours": [
+          "월요일: 오전 11:00 ~ 오후 3:00, 오후 5:00~8:40",
+          "화요일: 휴무일",
+          "수요일: 오전 11:00 ~ 오후 3:00, 오후 5:00~8:40",
+          "목요일: 오전 11:00 ~ 오후 3:00, 오후 5:00~8:40",
+          "금요일: 오전 11:00 ~ 오후 3:00, 오후 5:00~8:40",
+          "토요일: 오전 11:00 ~ 오후 3:00, 오후 5:00~8:40",
+          "일요일: 오전 11:00 ~ 오후 3:00, 오후 5:00~8:40"
+        ]
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -440,22 +558,23 @@
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
-        "none": true,
-        "error": {
-          "status": 403,
-          "message": "Permission denied on the service."
-        }
+        "lat": 35.793823599999996,
+        "lng": 129.3130661,
+        "name": "늘봄",
+        "address": "경상북도 경주시 하동 681",
+        "businessStatus": "OPERATIONAL",
+        "hours": null
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -470,22 +589,31 @@
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
-        "none": true,
-        "error": {
-          "status": 403,
-          "message": "Permission denied on the service."
-        }
+        "lat": 35.7977639,
+        "lng": 129.2041485,
+        "name": "우렁각시쌈밥",
+        "address": "경상북도 경주시 삼릉2길 21",
+        "businessStatus": "OPERATIONAL",
+        "hours": [
+          "월요일: 휴무일",
+          "화요일: 오전 11:00 ~ 오후 8:00",
+          "수요일: 오전 11:00 ~ 오후 8:00",
+          "목요일: 오전 11:00 ~ 오후 8:00",
+          "금요일: 오전 11:00 ~ 오후 8:00",
+          "토요일: 오전 11:00 ~ 오후 8:00",
+          "일요일: 오전 11:00 ~ 오후 8:00"
+        ]
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -504,15 +632,24 @@
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
-        "none": true,
-        "error": {
-          "status": 403,
-          "message": "Permission denied on the service."
-        }
+        "lat": 35.855237599999995,
+        "lng": 129.22549659999999,
+        "name": "수가성순두부",
+        "address": "대한민국 경주시",
+        "businessStatus": "OPERATIONAL",
+        "hours": [
+          "월요일: 오전 10:00 ~ 오후 9:00",
+          "화요일: 오전 10:00 ~ 오후 9:00",
+          "수요일: 오전 10:00 ~ 오후 9:00",
+          "목요일: 오전 10:00 ~ 오후 9:00",
+          "금요일: 오전 10:00 ~ 오후 9:00",
+          "토요일: 오전 10:00 ~ 오후 9:00",
+          "일요일: 오전 10:00 ~ 오후 9:00"
+        ]
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -527,22 +664,31 @@
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
-        "none": true,
-        "error": {
-          "status": 403,
-          "message": "Permission denied on the service."
-        }
+        "lat": 35.8431647,
+        "lng": 129.2836342,
+        "name": "아덴 보문호수점",
+        "address": "경상북도 경주시 보문로 424-34",
+        "businessStatus": "OPERATIONAL",
+        "hours": [
+          "월요일: 오전 10:00 ~ 오후 10:00",
+          "화요일: 오전 10:00 ~ 오후 10:00",
+          "수요일: 오전 10:00 ~ 오후 10:00",
+          "목요일: 오전 10:00 ~ 오후 10:00",
+          "금요일: 오전 10:00 ~ 오후 10:00",
+          "토요일: 오전 10:00 ~ 오후 10:00",
+          "일요일: 오전 10:00 ~ 오후 10:00"
+        ]
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -557,22 +703,31 @@
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
-        "none": true,
-        "error": {
-          "status": 403,
-          "message": "Permission denied on the service."
-        }
+        "lat": 35.8363106,
+        "lng": 129.21203,
+        "name": "1894사랑채",
+        "address": "경상북도 경주시 포석로1068번길 23",
+        "businessStatus": "OPERATIONAL",
+        "hours": [
+          "월요일: 오전 11:00 ~ 오후 10:00",
+          "화요일: 오전 11:00 ~ 오후 10:00",
+          "수요일: 오전 11:00 ~ 오후 10:00",
+          "목요일: 오전 11:00 ~ 오후 10:00",
+          "금요일: 오전 11:00 ~ 오후 10:00",
+          "토요일: 오전 10:00 ~ 오후 10:00",
+          "일요일: 오전 10:00 ~ 오후 10:00"
+        ]
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -587,22 +742,31 @@
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
-        "none": true,
-        "error": {
-          "status": 403,
-          "message": "Permission denied on the service."
-        }
+        "lat": 35.8374818,
+        "lng": 129.2106014,
+        "name": "빛꾸리",
+        "address": "경상북도 경주시 황남동 250",
+        "businessStatus": "OPERATIONAL",
+        "hours": [
+          "월요일: 오전 11:00 ~ 오후 8:00",
+          "화요일: 오전 11:00 ~ 오후 8:00",
+          "수요일: 오전 11:00 ~ 오후 8:00",
+          "목요일: 오전 11:00 ~ 오후 8:00",
+          "금요일: 오전 11:00 ~ 오후 8:00",
+          "토요일: 오전 11:00 ~ 오후 8:00",
+          "일요일: 오전 11:00 ~ 오후 8:00"
+        ]
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -617,22 +781,31 @@
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
-        "none": true,
-        "error": {
-          "status": 403,
-          "message": "Permission denied on the service."
-        }
+        "lat": 35.8503809,
+        "lng": 129.2771519,
+        "name": "라한셀렉트 경주",
+        "address": "경상북도 경주시 보문로 338 라한셀렉트",
+        "businessStatus": "OPERATIONAL",
+        "hours": [
+          "월요일: 24시간 영업",
+          "화요일: 24시간 영업",
+          "수요일: 24시간 영업",
+          "목요일: 24시간 영업",
+          "금요일: 24시간 영업",
+          "토요일: 24시간 영업",
+          "일요일: 24시간 영업"
+        ]
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -647,22 +820,23 @@
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
-        "none": true,
-        "error": {
-          "status": 403,
-          "message": "Permission denied on the service."
-        }
+        "lat": 35.839999,
+        "lng": 129.2859734,
+        "name": "힐튼 경주",
+        "address": "경상북도 경주시 보덕동 보문로 484-7",
+        "businessStatus": "OPERATIONAL",
+        "hours": null
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -677,22 +851,23 @@
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
-        "none": true,
-        "error": {
-          "status": 403,
-          "message": "Permission denied on the service."
-        }
+        "lat": 35.8336232,
+        "lng": 129.20982130000002,
+        "name": "황남관 한옥체험마을",
+        "address": "경상북도 경주시 포석로 1038",
+        "businessStatus": "OPERATIONAL",
+        "hours": null
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -711,15 +886,16 @@
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
-        "none": true,
-        "error": {
-          "status": 403,
-          "message": "Permission denied on the service."
-        }
+        "lat": 35.8350514,
+        "lng": 129.2167345,
+        "name": "비단벌레차 매표소",
+        "address": "경상북도 경주시 황남동 113-15",
+        "businessStatus": "OPERATIONAL",
+        "hours": null
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -734,22 +910,31 @@
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
-        "none": true,
-        "error": {
-          "status": 403,
-          "message": "Permission denied on the service."
-        }
+        "lat": 35.8498729,
+        "lng": 129.2628699,
+        "name": "경주 동궁원",
+        "address": "경상북도 경주시 보문로 74-14",
+        "businessStatus": "OPERATIONAL",
+        "hours": [
+          "월요일: 휴무일",
+          "화요일: 오전 9:30 ~ 오후 7:00",
+          "수요일: 오전 9:30 ~ 오후 7:00",
+          "목요일: 오전 9:30 ~ 오후 7:00",
+          "금요일: 오전 9:30 ~ 오후 7:00",
+          "토요일: 오전 9:30 ~ 오후 7:00",
+          "일요일: 오전 9:30 ~ 오후 7:00"
+        ]
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -764,22 +949,31 @@
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
-        "none": true,
-        "error": {
-          "status": 403,
-          "message": "Permission denied on the service."
-        }
+        "lat": 35.8466002,
+        "lng": 129.209979,
+        "name": "영양숯불갈비",
+        "address": "경상북도 경주시 중부동 봉황로 79",
+        "businessStatus": "OPERATIONAL",
+        "hours": [
+          "월요일: 오전 10:30 ~ 오후 3:00, 오후 5:00~9:00",
+          "화요일: 오전 10:30 ~ 오후 3:00, 오후 5:00~9:00",
+          "수요일: 오전 10:30 ~ 오후 3:00, 오후 5:00~9:00",
+          "목요일: 오전 10:30 ~ 오후 3:00, 오후 5:00~9:00",
+          "금요일: 오전 10:30 ~ 오후 3:00, 오후 5:00~9:00",
+          "토요일: 오전 10:30 ~ 오후 9:30",
+          "일요일: 오전 10:30 ~ 오후 9:30"
+        ]
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -790,93 +984,156 @@
     {
       "from": "대전 대흥동",
       "to": "영양숯불갈비",
-      "skipped": "좌표 없음"
-    },
-    {
-      "from": "첨성대",
-      "to": "영양숯불갈비",
-      "skipped": "좌표 없음"
-    },
-    {
-      "from": "대릉원·천마총",
-      "to": "첨성대",
-      "straightMeters": 737,
+      "straightMeters": 168946,
       "kakaoDrive": {
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "googleDrive": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "Permission denied on the service."
+          "status": 200,
+          "message": "no route returned"
         }
       },
       "googleWalk": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "Permission denied on the service."
+          "status": 200,
+          "message": "no route returned"
+        }
+      }
+    },
+    {
+      "from": "첨성대",
+      "to": "영양숯불갈비",
+      "straightMeters": 1550,
+      "kakaoDrive": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
+        }
+      },
+      "googleDrive": {
+        "none": true,
+        "error": {
+          "status": 200,
+          "message": "no route returned"
+        }
+      },
+      "googleWalk": {
+        "none": true,
+        "error": {
+          "status": 200,
+          "message": "no route returned"
+        }
+      }
+    },
+    {
+      "from": "대릉원·천마총",
+      "to": "첨성대",
+      "straightMeters": 876,
+      "kakaoDrive": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
+        }
+      },
+      "googleDrive": {
+        "none": true,
+        "error": {
+          "status": 200,
+          "message": "no route returned"
+        }
+      },
+      "googleWalk": {
+        "none": true,
+        "error": {
+          "status": 200,
+          "message": "no route returned"
         }
       }
     },
     {
       "from": "불국사",
       "to": "석굴암",
-      "straightMeters": 1627,
+      "straightMeters": 1768,
       "kakaoDrive": {
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "googleDrive": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "Permission denied on the service."
+          "status": 200,
+          "message": "no route returned"
         }
       },
       "googleWalk": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "Permission denied on the service."
+          "status": 200,
+          "message": "no route returned"
         }
       }
     },
     {
       "from": "영양숯불갈비",
       "to": "동궁과 월지",
-      "skipped": "좌표 없음"
-    },
-    {
-      "from": "동궁과 월지",
-      "to": "불국사",
-      "straightMeters": 10698,
+      "straightMeters": 1988,
       "kakaoDrive": {
         "none": true,
         "error": {
           "status": 401,
-          "message": "cannot find Authorization : KakaoAK header"
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "googleDrive": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "Permission denied on the service."
+          "status": 200,
+          "message": "no route returned"
         }
       },
       "googleWalk": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "Permission denied on the service."
+          "status": 200,
+          "message": "no route returned"
+        }
+      }
+    },
+    {
+      "from": "동궁과 월지",
+      "to": "불국사",
+      "straightMeters": 10732,
+      "kakaoDrive": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
+        }
+      },
+      "googleDrive": {
+        "none": true,
+        "error": {
+          "status": 200,
+          "message": "no route returned"
+        }
+      },
+      "googleWalk": {
+        "none": true,
+        "error": {
+          "status": 200,
+          "message": "no route returned"
         }
       }
     }
@@ -886,15 +1143,16 @@
       "none": true,
       "error": {
         "status": 401,
-        "message": "cannot find Authorization : KakaoAK header"
+        "message": "KA Header is required but neither os nor origin field is given"
       }
     },
     "google": {
-      "none": true,
-      "error": {
-        "status": 403,
-        "message": "Permission denied on the service."
-      }
+      "lat": 36.3229238,
+      "lng": 127.4246503,
+      "name": "대흥동",
+      "address": "대전광역시 중구 대흥동",
+      "businessStatus": null,
+      "hours": null
     }
   }
 }
