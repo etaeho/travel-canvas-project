@@ -72,7 +72,8 @@ for (const p of places) {
   const row = { id: p.id, name: p.name, address: p.address, existing: p.lat == null ? null : { lat: p.lat, lng: p.lng } };
   row.kakaoAddress = addr ? await kakaoAddress(addr) : { none: true, error: null };
   row.kakaoKeyword = await kakaoKeyword(`경주 ${p.name}`);
-  row.google = await googleText(`경주 ${p.name}${addr ? ' ' + addr : ''}`);
+  // Ask Google only for places that still have no coordinates. The daily quota is small.
+  row.google = p.lat == null ? await googleText(`경주 ${p.name}${addr ? ' ' + addr : ''}`) : { none: true, skipped: '이미 좌표가 있다' };
   const k = row.kakaoAddress.none ? (row.kakaoKeyword.none ? null : row.kakaoKeyword) : row.kakaoAddress;
   const g = row.google.none ? null : row.google;
   row.gapKakaoGoogleMeters = meters(k, g);
@@ -83,7 +84,7 @@ for (const p of places) {
 }
 
 const origin = await kakaoAddress('대전 중구 대흥동');
-const originG = await googleText('대전광역시 중구 대흥동');
+const originG = origin.none ? await googleText('대전광역시 중구 대흥동') : { none: true, skipped: '카카오 값이 있다' };
 const O = origin.none ? (originG.none ? null : originG) : origin;
 out.origin = { kakao: origin, google: originG };
 const legs = [
@@ -101,7 +102,10 @@ for (const [fromName, a, toName, b] of legs) {
 // Driving time between every pair of places, one direction each, from Kakao Mobility.
 const withXY = places.filter((p) => p.lat != null && p.lng != null && !p.tags.includes('폐업 표시'));
 const matrix = { fetchedAt: new Date().toISOString(), source: 'kakao-mobility', note: '한 방향만 쟀다. 반대 방향도 같은 값으로 쓴다.', minutes: {}, meters: {}, failed: [], fromOrigin: {} };
-for (let i = 0; i < withXY.length; i++) for (let k = i + 1; k < withXY.length; k++) {
+// Try one pair first. If Kakao refuses, stop instead of sending hundreds of failing calls.
+const probe = withXY.length > 1 ? await kakaoDrive(withXY[0], withXY[1]) : { none: true };
+if (probe.none) matrix.failed.push({ key: 'probe', error: probe.error });
+else for (let i = 0; i < withXY.length; i++) for (let k = i + 1; k < withXY.length; k++) {
   const r = await kakaoDrive(withXY[i], withXY[k]); const key = withXY[i].id + '|' + withXY[k].id;
   if (r.none) matrix.failed.push({ key, error: r.error }); else { matrix.minutes[key] = r.minutes; matrix.meters[key] = r.meters; }
 }
