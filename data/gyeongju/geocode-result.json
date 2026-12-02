@@ -1,0 +1,900 @@
+{
+  "ranAt": "2026-12-02T01:28:43.383Z",
+  "keys": {
+    "kakao": false,
+    "google": false
+  },
+  "places": [
+    {
+      "id": "gj-bulguksa",
+      "name": "불국사",
+      "address": null,
+      "existing": {
+        "lat": 35.79,
+        "lng": 129.33222
+      },
+      "kakaoAddress": {
+        "none": true,
+        "error": null
+      },
+      "kakaoKeyword": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "google": {
+        "none": true,
+        "error": {
+          "status": 403,
+          "message": "Permission denied on the service."
+        }
+      },
+      "gapKakaoGoogleMeters": null,
+      "gapKakaoAddressKeywordMeters": null,
+      "gapExistingKakaoMeters": null
+    },
+    {
+      "id": "gj-seokguram",
+      "name": "석굴암",
+      "address": null,
+      "existing": {
+        "lat": 35.795,
+        "lng": 129.34917
+      },
+      "kakaoAddress": {
+        "none": true,
+        "error": null
+      },
+      "kakaoKeyword": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "google": {
+        "none": true,
+        "error": {
+          "status": 403,
+          "message": "Permission denied on the service."
+        }
+      },
+      "gapKakaoGoogleMeters": null,
+      "gapKakaoAddressKeywordMeters": null,
+      "gapExistingKakaoMeters": null
+    },
+    {
+      "id": "gj-daereungwon",
+      "name": "대릉원·천마총",
+      "address": null,
+      "existing": {
+        "lat": 35.83806,
+        "lng": 129.21194
+      },
+      "kakaoAddress": {
+        "none": true,
+        "error": null
+      },
+      "kakaoKeyword": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "google": {
+        "none": true,
+        "error": {
+          "status": 403,
+          "message": "Permission denied on the service."
+        }
+      },
+      "gapKakaoGoogleMeters": null,
+      "gapKakaoAddressKeywordMeters": null,
+      "gapExistingKakaoMeters": null
+    },
+    {
+      "id": "gj-cheomseongdae",
+      "name": "첨성대",
+      "address": null,
+      "existing": {
+        "lat": 35.834722,
+        "lng": 129.219
+      },
+      "kakaoAddress": {
+        "none": true,
+        "error": null
+      },
+      "kakaoKeyword": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "google": {
+        "none": true,
+        "error": {
+          "status": 403,
+          "message": "Permission denied on the service."
+        }
+      },
+      "gapKakaoGoogleMeters": null,
+      "gapKakaoAddressKeywordMeters": null,
+      "gapExistingKakaoMeters": null
+    },
+    {
+      "id": "gj-donggung-wolji",
+      "name": "동궁과 월지",
+      "address": null,
+      "existing": {
+        "lat": 35.834619,
+        "lng": 129.227114
+      },
+      "kakaoAddress": {
+        "none": true,
+        "error": null
+      },
+      "kakaoKeyword": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "google": {
+        "none": true,
+        "error": {
+          "status": 403,
+          "message": "Permission denied on the service."
+        }
+      },
+      "gapKakaoGoogleMeters": null,
+      "gapKakaoAddressKeywordMeters": null,
+      "gapExistingKakaoMeters": null
+    },
+    {
+      "id": "gj-national-museum",
+      "name": "국립경주박물관",
+      "address": "경상북도 경주시 일정로 186",
+      "existing": {
+        "lat": 35.828983,
+        "lng": 129.228361
+      },
+      "kakaoAddress": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "kakaoKeyword": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "google": {
+        "none": true,
+        "error": {
+          "status": 403,
+          "message": "Permission denied on the service."
+        }
+      },
+      "gapKakaoGoogleMeters": null,
+      "gapKakaoAddressKeywordMeters": null,
+      "gapExistingKakaoMeters": null
+    },
+    {
+      "id": "gj-woljeonggyo",
+      "name": "월정교",
+      "address": "경상북도 경주시 교동 274",
+      "existing": {
+        "lat": 35.82944,
+        "lng": 129.21806
+      },
+      "kakaoAddress": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "kakaoKeyword": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "google": {
+        "none": true,
+        "error": {
+          "status": 403,
+          "message": "Permission denied on the service."
+        }
+      },
+      "gapKakaoGoogleMeters": null,
+      "gapKakaoAddressKeywordMeters": null,
+      "gapExistingKakaoMeters": null
+    },
+    {
+      "id": "gj-hwangnidan-gil",
+      "name": "황리단길",
+      "address": "경상북도 경주시 포석로 1080 (황남동)",
+      "existing": null,
+      "kakaoAddress": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "kakaoKeyword": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "google": {
+        "none": true,
+        "error": {
+          "status": 403,
+          "message": "Permission denied on the service."
+        }
+      },
+      "gapKakaoGoogleMeters": null,
+      "gapKakaoAddressKeywordMeters": null,
+      "gapExistingKakaoMeters": null
+    },
+    {
+      "id": "gj-gyochon-village",
+      "name": "교촌마을",
+      "address": null,
+      "existing": null,
+      "kakaoAddress": {
+        "none": true,
+        "error": null
+      },
+      "kakaoKeyword": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "google": {
+        "none": true,
+        "error": {
+          "status": 403,
+          "message": "Permission denied on the service."
+        }
+      },
+      "gapKakaoGoogleMeters": null,
+      "gapKakaoAddressKeywordMeters": null,
+      "gapExistingKakaoMeters": null
+    },
+    {
+      "id": "gj-yangdong-village",
+      "name": "양동마을",
+      "address": "경상북도 경주시 양동마을길 134",
+      "existing": {
+        "lat": 36.00194,
+        "lng": 129.25333
+      },
+      "kakaoAddress": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "kakaoKeyword": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "google": {
+        "none": true,
+        "error": {
+          "status": 403,
+          "message": "Permission denied on the service."
+        }
+      },
+      "gapKakaoGoogleMeters": null,
+      "gapKakaoAddressKeywordMeters": null,
+      "gapExistingKakaoMeters": null
+    },
+    {
+      "id": "gj-hwangnam-maetdol-sundubu",
+      "name": "황남맷돌순두부",
+      "address": "경상북도 경주시 놋전2길 3 (황남동)",
+      "existing": null,
+      "kakaoAddress": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "kakaoKeyword": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "google": {
+        "none": true,
+        "error": {
+          "status": 403,
+          "message": "Permission denied on the service."
+        }
+      },
+      "gapKakaoGoogleMeters": null,
+      "gapKakaoAddressKeywordMeters": null,
+      "gapExistingKakaoMeters": null
+    },
+    {
+      "id": "gj-daereungwon-bonga",
+      "name": "대릉원본가",
+      "address": "경상북도 경주시 포석로1050번길 39-21",
+      "existing": null,
+      "kakaoAddress": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "kakaoKeyword": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "google": {
+        "none": true,
+        "error": {
+          "status": 403,
+          "message": "Permission denied on the service."
+        }
+      },
+      "gapKakaoGoogleMeters": null,
+      "gapKakaoAddressKeywordMeters": null,
+      "gapExistingKakaoMeters": null
+    },
+    {
+      "id": "gj-jeontong-maetdol-sundubu",
+      "name": "전통맷돌순두부",
+      "address": "경상북도 경주시 숲머리길 111 (보문동)",
+      "existing": null,
+      "kakaoAddress": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "kakaoKeyword": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "google": {
+        "none": true,
+        "error": {
+          "status": 403,
+          "message": "Permission denied on the service."
+        }
+      },
+      "gapKakaoGoogleMeters": null,
+      "gapKakaoAddressKeywordMeters": null,
+      "gapExistingKakaoMeters": null
+    },
+    {
+      "id": "gj-godobeol-hanjeongsik",
+      "name": "고도벌한정식",
+      "address": "경상북도 경주시 숲머리길 112 (보문동)",
+      "existing": null,
+      "kakaoAddress": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "kakaoKeyword": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "google": {
+        "none": true,
+        "error": {
+          "status": 403,
+          "message": "Permission denied on the service."
+        }
+      },
+      "gapKakaoGoogleMeters": null,
+      "gapKakaoAddressKeywordMeters": null,
+      "gapExistingKakaoMeters": null
+    },
+    {
+      "id": "gj-neulbom",
+      "name": "늘봄",
+      "address": "경상북도 경주시 보불로 107 (하동)",
+      "existing": null,
+      "kakaoAddress": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "kakaoKeyword": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "google": {
+        "none": true,
+        "error": {
+          "status": 403,
+          "message": "Permission denied on the service."
+        }
+      },
+      "gapKakaoGoogleMeters": null,
+      "gapKakaoAddressKeywordMeters": null,
+      "gapExistingKakaoMeters": null
+    },
+    {
+      "id": "gj-ureonggaksi-ssambap",
+      "name": "우렁각시쌈밥",
+      "address": "경상북도 경주시 삼릉2길 21 (배동)",
+      "existing": null,
+      "kakaoAddress": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "kakaoKeyword": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "google": {
+        "none": true,
+        "error": {
+          "status": 403,
+          "message": "Permission denied on the service."
+        }
+      },
+      "gapKakaoGoogleMeters": null,
+      "gapKakaoAddressKeywordMeters": null,
+      "gapExistingKakaoMeters": null
+    },
+    {
+      "id": "gj-sugaseong-eupseong",
+      "name": "수가성 읍성점",
+      "address": null,
+      "existing": null,
+      "kakaoAddress": {
+        "none": true,
+        "error": null
+      },
+      "kakaoKeyword": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "google": {
+        "none": true,
+        "error": {
+          "status": 403,
+          "message": "Permission denied on the service."
+        }
+      },
+      "gapKakaoGoogleMeters": null,
+      "gapKakaoAddressKeywordMeters": null,
+      "gapExistingKakaoMeters": null
+    },
+    {
+      "id": "gj-aden",
+      "name": "아덴",
+      "address": "경상북도 경주시 보문로 424-34 (신평동)",
+      "existing": null,
+      "kakaoAddress": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "kakaoKeyword": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "google": {
+        "none": true,
+        "error": {
+          "status": 403,
+          "message": "Permission denied on the service."
+        }
+      },
+      "gapKakaoGoogleMeters": null,
+      "gapKakaoAddressKeywordMeters": null,
+      "gapExistingKakaoMeters": null
+    },
+    {
+      "id": "gj-1894-sarangchae",
+      "name": "1894사랑채",
+      "address": "경상북도 경주시 포석로1068번길 23",
+      "existing": null,
+      "kakaoAddress": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "kakaoKeyword": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "google": {
+        "none": true,
+        "error": {
+          "status": 403,
+          "message": "Permission denied on the service."
+        }
+      },
+      "gapKakaoGoogleMeters": null,
+      "gapKakaoAddressKeywordMeters": null,
+      "gapExistingKakaoMeters": null
+    },
+    {
+      "id": "gj-bitkkuri",
+      "name": "빛꾸리",
+      "address": "경상북도 경주시 손효자길 16-1",
+      "existing": null,
+      "kakaoAddress": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "kakaoKeyword": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "google": {
+        "none": true,
+        "error": {
+          "status": 403,
+          "message": "Permission denied on the service."
+        }
+      },
+      "gapKakaoGoogleMeters": null,
+      "gapKakaoAddressKeywordMeters": null,
+      "gapExistingKakaoMeters": null
+    },
+    {
+      "id": "gj-lahan-select",
+      "name": "라한셀렉트 경주",
+      "address": "경상북도 경주시 보문로 338 (신평동)",
+      "existing": null,
+      "kakaoAddress": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "kakaoKeyword": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "google": {
+        "none": true,
+        "error": {
+          "status": 403,
+          "message": "Permission denied on the service."
+        }
+      },
+      "gapKakaoGoogleMeters": null,
+      "gapKakaoAddressKeywordMeters": null,
+      "gapExistingKakaoMeters": null
+    },
+    {
+      "id": "gj-hilton",
+      "name": "힐튼 경주",
+      "address": "경상북도 경주시 보문로 484-7",
+      "existing": null,
+      "kakaoAddress": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "kakaoKeyword": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "google": {
+        "none": true,
+        "error": {
+          "status": 403,
+          "message": "Permission denied on the service."
+        }
+      },
+      "gapKakaoGoogleMeters": null,
+      "gapKakaoAddressKeywordMeters": null,
+      "gapExistingKakaoMeters": null
+    },
+    {
+      "id": "gj-hwangnamgwan",
+      "name": "황남관 한옥마을",
+      "address": "경상북도 경주시 포석로 1038 (황남동)",
+      "existing": null,
+      "kakaoAddress": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "kakaoKeyword": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "google": {
+        "none": true,
+        "error": {
+          "status": 403,
+          "message": "Permission denied on the service."
+        }
+      },
+      "gapKakaoGoogleMeters": null,
+      "gapKakaoAddressKeywordMeters": null,
+      "gapExistingKakaoMeters": null
+    },
+    {
+      "id": "gj-bidanbeolle-car",
+      "name": "비단벌레 전동차",
+      "address": null,
+      "existing": null,
+      "kakaoAddress": {
+        "none": true,
+        "error": null
+      },
+      "kakaoKeyword": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "google": {
+        "none": true,
+        "error": {
+          "status": 403,
+          "message": "Permission denied on the service."
+        }
+      },
+      "gapKakaoGoogleMeters": null,
+      "gapKakaoAddressKeywordMeters": null,
+      "gapExistingKakaoMeters": null
+    },
+    {
+      "id": "gj-donggungwon",
+      "name": "경주 동궁원",
+      "address": "경상북도 경주시 보문로 74-14",
+      "existing": null,
+      "kakaoAddress": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "kakaoKeyword": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "google": {
+        "none": true,
+        "error": {
+          "status": 403,
+          "message": "Permission denied on the service."
+        }
+      },
+      "gapKakaoGoogleMeters": null,
+      "gapKakaoAddressKeywordMeters": null,
+      "gapExistingKakaoMeters": null
+    },
+    {
+      "id": "gj-yeongyang-sutbul-galbi",
+      "name": "영양숯불갈비",
+      "address": "경상북도 경주시 봉황로 79",
+      "existing": null,
+      "kakaoAddress": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "kakaoKeyword": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "google": {
+        "none": true,
+        "error": {
+          "status": 403,
+          "message": "Permission denied on the service."
+        }
+      },
+      "gapKakaoGoogleMeters": null,
+      "gapKakaoAddressKeywordMeters": null,
+      "gapExistingKakaoMeters": null
+    }
+  ],
+  "routes": [
+    {
+      "from": "대전 대흥동",
+      "to": "영양숯불갈비",
+      "skipped": "좌표 없음"
+    },
+    {
+      "from": "첨성대",
+      "to": "영양숯불갈비",
+      "skipped": "좌표 없음"
+    },
+    {
+      "from": "대릉원·천마총",
+      "to": "첨성대",
+      "straightMeters": 737,
+      "kakaoDrive": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "googleDrive": {
+        "none": true,
+        "error": {
+          "status": 403,
+          "message": "Permission denied on the service."
+        }
+      },
+      "googleWalk": {
+        "none": true,
+        "error": {
+          "status": 403,
+          "message": "Permission denied on the service."
+        }
+      }
+    },
+    {
+      "from": "불국사",
+      "to": "석굴암",
+      "straightMeters": 1627,
+      "kakaoDrive": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "googleDrive": {
+        "none": true,
+        "error": {
+          "status": 403,
+          "message": "Permission denied on the service."
+        }
+      },
+      "googleWalk": {
+        "none": true,
+        "error": {
+          "status": 403,
+          "message": "Permission denied on the service."
+        }
+      }
+    },
+    {
+      "from": "영양숯불갈비",
+      "to": "동궁과 월지",
+      "skipped": "좌표 없음"
+    },
+    {
+      "from": "동궁과 월지",
+      "to": "불국사",
+      "straightMeters": 10698,
+      "kakaoDrive": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "cannot find Authorization : KakaoAK header"
+        }
+      },
+      "googleDrive": {
+        "none": true,
+        "error": {
+          "status": 403,
+          "message": "Permission denied on the service."
+        }
+      },
+      "googleWalk": {
+        "none": true,
+        "error": {
+          "status": 403,
+          "message": "Permission denied on the service."
+        }
+      }
+    }
+  ],
+  "origin": {
+    "kakao": {
+      "none": true,
+      "error": {
+        "status": 401,
+        "message": "cannot find Authorization : KakaoAK header"
+      }
+    },
+    "google": {
+      "none": true,
+      "error": {
+        "status": 403,
+        "message": "Permission denied on the service."
+      }
+    }
+  }
+}
