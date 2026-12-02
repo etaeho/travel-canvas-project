@@ -1,8 +1,11 @@
-// Runs inside GitHub Actions. Reads the keys from the environment and never prints them. (run 4)
+// Runs inside GitHub Actions. Reads the keys from the environment and never prints them. (run 5)
 // Looks up coordinates for every place with Kakao and Google, measures a few routes, and writes one result file.
 import fs from 'node:fs';
 
-const KAKAO = process.env.KAKAO_REST_API_KEY || '';
+const KAKAO_RAW = process.env.KAKAO_REST_API_KEY || '';
+// Tolerate a pasted "KakaoAK " prefix or stray spaces. Only the shape of the key is reported, never the key.
+const KAKAO = KAKAO_RAW.trim().replace(/^KakaoAK\s+/i, '').trim();
+const kakaoShape = { length: KAKAO.length, rawLength: KAKAO_RAW.length, hadPrefix: /^\s*KakaoAK\s+/i.test(KAKAO_RAW), hadSpaces: KAKAO_RAW !== KAKAO_RAW.trim(), hexOnly: /^[0-9a-f]+$/i.test(KAKAO) };
 const GOOGLE = process.env.GOOGLE_MAPS_API_KEY || '';
 const CENTER = { lat: 35.8562, lng: 129.2247 }; // Gyeongju city hall area, used only to bias searches
 const places = JSON.parse(fs.readFileSync('data/gyeongju/places.json', 'utf8'));
@@ -62,7 +65,7 @@ async function googleRoute(a, b, mode) {
   return d ? { minutes: Math.round(parseInt(d.duration, 10) / 60), meters: d.distanceMeters } : { none: true, error: errOf(r) || { status: r.status, message: 'no route returned' } };
 }
 
-const out = { ranAt: new Date().toISOString(), keys: { kakao: KAKAO.length > 0, google: GOOGLE.length > 0 }, places: [], routes: [] };
+const out = { ranAt: new Date().toISOString(), keys: { kakao: KAKAO.length > 0, google: GOOGLE.length > 0 }, kakaoShape, places: [], routes: [] };
 const best = {};
 for (const p of places) {
   const addr = p.address ? p.address.replace(/\s*\(.*?\)/g, '') : null;
