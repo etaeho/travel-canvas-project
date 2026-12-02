@@ -7,6 +7,7 @@ import {
   hoursLines,
   legLabel,
   limitLabel,
+  manwon,
   minutesLabel,
   nightsLabel,
   partyLabel,
@@ -70,6 +71,13 @@ describe('deltaLabel', () => {
     );
     expect(deltaLabel({ walkMinutes: 0, driveMinutes: 0, costPerPerson: 4000 })).toBe('경비 +4,000원');
   });
+  it('writes 모름 for a part the planner could not calculate, never 그대로', () => {
+    const zero = { walkMinutes: 0, driveMinutes: 0, costPerPerson: 0 };
+    expect(deltaLabel({ ...zero, unknown: { travel: true, cost: false } })).toBe('이동 모름');
+    expect(deltaLabel({ ...zero, unknown: { travel: true, cost: true } })).toBe('이동 모름 · 경비 모름');
+    expect(deltaLabel({ ...zero, driveMinutes: 4, unknown: { travel: false, cost: true } })).toBe('운전 +4분 · 경비 모름');
+    expect(deltaLabel({ ...zero, unknown: { travel: false, cost: false } })).toBe('이동과 경비는 그대로');
+  });
   it('says nothing changes when all are zero', () => {
     expect(deltaLabel({ walkMinutes: 0, driveMinutes: 0, costPerPerson: 0 })).toBe('이동과 경비는 그대로');
   });
@@ -78,8 +86,11 @@ describe('deltaLabel', () => {
 describe('small labels', () => {
   it('labels a limit', () => {
     expect(limitLabel(10)).toBe('10분까지');
-    expect(limitLabel(0)).toBe('기다리지 않음');
     expect(limitLabel(null)).toBe('한도 없음');
+  });
+  it('writes round amounts in 만 원', () => {
+    expect(manwon(100000)).toBe('10만 원');
+    expect(manwon(125000)).toBe('125,000원');
   });
   it('labels the party', () => {
     expect(partyLabel(5, true)).toBe('5명 · 어르신 동행');

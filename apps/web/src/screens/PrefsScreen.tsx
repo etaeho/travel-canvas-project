@@ -1,16 +1,16 @@
 import { useState } from 'react';
 import type { Prefs } from '@needed/core';
 import { Chips, LimitSelect, Row, YesNo } from '../components/controls';
-import { LIKE_TAGS, MOOD_TAGS, WAIT_CHOICES, WALK_CHOICES } from '../data';
+import { LIKE_TAGS, WALK_CHOICES } from '../data';
 
-export function PrefsScreen(props: {
-  initial: Prefs;
-  firstRun: boolean;
-  onSave: (prefs: Prefs) => void;
-  onCancel?: () => void;
-}) {
+export const WALK_HINT = '차가 있으면 이보다 먼 길은 차로 갑니다. 차가 없으면 넘는 구간을 알려 드립니다.';
+
+/** Older saved tastes kept two lists. They are one question now. */
+export const likedTags = (prefs: Pick<Prefs, 'likes' | 'mood'>): string[] => [...new Set([...prefs.likes, ...prefs.mood])];
+
+export function PrefsScreen(props: { initial: Prefs; firstRun: boolean; onSave: (prefs: Prefs) => void; onCancel?: () => void }) {
   const { initial, firstRun, onSave, onCancel } = props;
-  const [prefs, setPrefs] = useState<Prefs>(initial);
+  const [prefs, setPrefs] = useState<Prefs>(() => ({ ...initial, likes: likedTags(initial), mood: [] }));
   const set = (patch: Partial<Prefs>) => setPrefs((p) => ({ ...p, ...patch }));
 
   return (
@@ -27,11 +27,8 @@ export function PrefsScreen(props: {
         <p className="muted">한 번만 묻습니다. 모든 여행에 씁니다.</p>
       </header>
 
-      <Row label="한 번에 걷는 시간" htmlFor="pref-walk">
+      <Row label="한 번에 걷는 시간" htmlFor="pref-walk" hint={WALK_HINT}>
         <LimitSelect id="pref-walk" value={prefs.maxWalkMin} choices={WALK_CHOICES} onChange={(v) => set({ maxWalkMin: v })} />
-      </Row>
-      <Row label="기다릴 수 있는 웨이팅" htmlFor="pref-wait">
-        <LimitSelect id="pref-wait" value={prefs.maxWaitMin} choices={WAIT_CHOICES} onChange={(v) => set({ maxWaitMin: v })} />
       </Row>
       <Row label="차를 가져가나요">
         <YesNo label="차를 가져가나요" value={prefs.hasCar} onChange={(v) => set({ hasCar: v })} />
@@ -40,14 +37,10 @@ export function PrefsScreen(props: {
       <section className="block">
         <h2>좋아하는 것</h2>
         <Chips label="좋아하는 것" options={LIKE_TAGS} selected={prefs.likes} onChange={(likes) => set({ likes })} />
-      </section>
-      <section className="block">
-        <h2>좋아하는 분위기</h2>
-        <Chips label="좋아하는 분위기" options={MOOD_TAGS} selected={prefs.mood} onChange={(mood) => set({ mood })} />
-        <p className="hint">고르지 않아도 됩니다.</p>
+        <p className="hint">고른 것이 있는 곳을 먼저 넣습니다. 고르지 않아도 됩니다.</p>
       </section>
 
-      <div className="actions">
+      <div className="actions sticky">
         {onCancel ? (
           <button type="button" className="btn ghost" onClick={onCancel}>
             취소

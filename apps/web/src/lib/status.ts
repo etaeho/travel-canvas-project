@@ -19,8 +19,14 @@ export function verificationBadge(status: Verification | undefined): Badge {
  * The status badge of one itinerary item.
  * Closed wins. "확인됨" needs both the plan and the data to agree.
  */
-export function itemBadge(itemStatus: PlanItem['status'], verification: Verification | undefined): Badge {
+export function itemBadge(
+  itemStatus: PlanItem['status'] | 'afterHours' | (string & {}),
+  verification: Verification | undefined,
+): Badge {
   if (itemStatus === 'closed') return { label: '쉬는 날', tone: 'bad' };
+  if (itemStatus === 'afterHours') return { label: '영업시간 밖', tone: 'bad' };
   if (itemStatus === 'unverified') return { label: '확인 전', tone: 'idle' };
+  // A status this screen does not know yet is never shown as checked.
+  if (itemStatus !== 'ok') return { label: '확인 전', tone: 'idle' };
   return verificationBadge(verification);
 }

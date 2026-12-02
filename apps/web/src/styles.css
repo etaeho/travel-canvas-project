@@ -260,3 +260,35 @@ input[type="search"] { width: 100%; }
 @media (prefers-reduced-motion: no-preference) {
   .btn, .chip, .tab, .placebtn { transition: background-color .12s, border-color .12s; }
 }
+
+/* 써 보기 1차 뒤에 고친 것 */
+.actions.sticky {
+  position: sticky; bottom: 0; z-index: 2; margin: 10px -16px 0; padding: 10px 16px max(10px, env(safe-area-inset-bottom, 0px));
+  background: var(--bg); border-top: 1px solid var(--line);
+}
+.example {
+  background: var(--accent-soft); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 10px; font-size: .92rem;
+}
+.example-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.echo { font-family: var(--mono); font-size: .82rem; color: var(--muted); flex-basis: 100%; text-align: right; min-height: 1.2em; }
+.row-control { flex-wrap: wrap; justify-content: flex-end; }
+.group, .ovrbox {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; margin-top: 0; gap: 0; display: block;
+}
+.group > summary, .ovrbox > summary {
+  min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 600; cursor: pointer;
+}
+.group > summary::after, .ovrbox > summary::after { content: "펴기"; font-weight: 400; font-size: .84rem; color: var(--accent); margin-left: auto; }
+.group[open] > summary::after, .ovrbox[open] > summary::after { content: "접기"; }
+.group > summary::-webkit-details-marker, .ovrbox > summary::-webkit-details-marker { display: none; }
+.group[open], .ovrbox[open] { padding-bottom: 12px; }
+.ovrbox[open] { display: flex; flex-direction: column; gap: 8px; }
+.ovrbox .ovr { background: var(--bg); }
+.ovrbox .ovr.on { background: var(--accent-soft); }
+.conds { margin: 4px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; font-size: .86rem;
+  border-top: 1px solid color-mix(in srgb, var(--on-accent) 35%, transparent); padding-top: 8px; }
+.conds div { display: flex; gap: 6px; min-width: 0; }
+.conds dt { opacity: .8; white-space: nowrap; }
+.conds dd { margin: 0; font-weight: 600; min-width: 0; }
+@media (min-width: 720px) { .conds { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.echo:empty { display: none; }

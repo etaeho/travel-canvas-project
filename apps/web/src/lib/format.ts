@@ -1,4 +1,4 @@
-import type { Alternative, Category, Leg, Place } from '@needed/core';
+import type { Category, Leg, Place } from '@needed/core';
 
 const WEEKDAY = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -76,18 +76,34 @@ export function legLabel(leg: Pick<Leg, 'mode' | 'minutes'> | null): string {
 const signed = (n: number, unit: (v: number) => string): string =>
   `${n > 0 ? '+' : '-'}${unit(Math.abs(n))}`;
 
-/** What changes when the alternative is taken. */
-export function deltaLabel(delta: Alternative['delta']): string {
+/** The planner marks a part of the delta it could not calculate. Older plans have no such mark. */
+interface Delta {
+  walkMinutes: number;
+  driveMinutes: number;
+  costPerPerson: number;
+  unknown?: { travel?: boolean; cost?: boolean };
+}
+
+/** What changes when the alternative is taken. A part that is not known reads "모름", never "그대로". */
+export function deltaLabel(delta: Delta): string {
   const parts: string[] = [];
-  if (delta.walkMinutes !== 0) parts.push(`걷기 ${signed(delta.walkMinutes, minutesLabel)}`);
-  if (delta.driveMinutes !== 0) parts.push(`운전 ${signed(delta.driveMinutes, minutesLabel)}`);
-  if (delta.costPerPerson !== 0) parts.push(`경비 ${signed(delta.costPerPerson, won)}`);
+  if (delta.unknown?.travel) parts.push('이동 모름');
+  else {
+    if (delta.walkMinutes !== 0) parts.push(`걷기 ${signed(delta.walkMinutes, minutesLabel)}`);
+    if (delta.driveMinutes !== 0) parts.push(`운전 ${signed(delta.driveMinutes, minutesLabel)}`);
+  }
+  if (delta.unknown?.cost) parts.push('경비 모름');
+  else if (delta.costPerPerson !== 0) parts.push(`경비 ${signed(delta.costPerPerson, won)}`);
   return parts.length > 0 ? parts.join(' · ') : '이동과 경비는 그대로';
 }
 
 export function limitLabel(min: number | null): string {
-  if (min === null) return '한도 없음';
-  return min === 0 ? '기다리지 않음' : `${minutesLabel(min)}까지`;
+  return min === null ? '한도 없음' : `${minutesLabel(min)}까지`;
+}
+
+/** 100000 → "10만 원", 125000 → "125,000원" */
+export function manwon(krw: number): string {
+  return krw !== 0 && krw % 10000 === 0 ? `${comma(krw / 10000)}만 원` : won(krw);
 }
 
 export function partyLabel(count: number, withElder: boolean): string {

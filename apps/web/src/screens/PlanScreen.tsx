@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { explainOrder, type Place, type Plan, type PlanItem, type TripRequest } from '@needed/core';
+import { explainOrder, type Place, type Plan, type PlanContext, type PlanItem } from '@needed/core';
 import { PlaceSheet } from '../components/PlaceSheet';
 import { Tag } from '../components/controls';
 import { PLACES, placeOf } from '../data';
-import { costView, unknownLegCount } from '../lib/cost';
+import { conditionList } from '../lib/conditions';
+import { partyTotal } from '../lib/core-extra';
+import { budgetLine, costView, unknownLegCount } from '../lib/cost';
 import {
   costLabel,
   dateLabel,
@@ -26,14 +28,16 @@ const TABS: [TabKey, string][] = [
 
 export function PlanScreen(props: {
   title: string;
-  request: TripRequest;
+  ctx: PlanContext;
   plan: Plan;
   notice: string | null;
   onSwap: (dayIndex: number, itemIndex: number, altPlaceId: string) => void;
   onChooseStay: (stayId: string | null) => void;
   onEdit: () => void;
 }) {
-  const { title, request, plan, notice, onSwap, onChooseStay, onEdit } = props;
+  const { title, ctx, plan, notice, onSwap, onChooseStay, onEdit } = props;
+  const request = ctx.request;
+  const party = partyTotal(plan, ctx);
   const [tab, setTab] = useState<TabKey>('plan');
   const [sheet, setSheet] = useState<Place | null>(null);
   const cost = costView(plan, PLACES);
@@ -51,6 +55,14 @@ export function PlanScreen(props: {
           <span>{partyLabel(request.party.count, request.party.withElder)}</span>
           <span>숙소 · {stay ? stay.name : '정하지 않음'}</span>
         </div>
+        <dl className="conds" data-testid="conditions" aria-label="이 조건으로 짰습니다">
+          {conditionList(request, ctx.prefs).map((c) => (
+            <div key={c.label}>
+              <dt>{c.label}</dt>
+              <dd>{c.value}</dd>
+            </div>
+          ))}
+        </dl>
         <button type="button" className="btn onaccent" onClick={onEdit}>
           조건 고치기
         </button>
@@ -112,7 +124,7 @@ export function PlanScreen(props: {
       <div className="panel" role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
         {tab === 'plan' ? <DaysTab plan={plan} onSwap={onSwap} onOpen={setSheet} /> : null}
         {tab === 'stay' ? <StayTab stayId={request.stayId} onChoose={onChooseStay} onOpen={setSheet} /> : null}
-        {tab === 'cost' ? <CostTab plan={plan} budget={request.budgetPerPerson} /> : null}
+        {tab === 'cost' ? <CostTab plan={plan} budget={request.budgetPerPerson} party={party} count={request.party.count} /> : null}
       </div>
 
       {sheet ? <PlaceSheet key={sheet.id} place={sheet} onClose={() => setSheet(null)} /> : null}
@@ -195,7 +207,7 @@ function Item(props: {
   const over = item.legFromPrev?.overLimit === true;
 
   return (
-    <li className={item.status === 'closed' ? 'tl-item bad' : 'tl-item'} data-testid="item" data-place={item.placeId}>
+    <li className={badge.tone === 'bad' ? 'tl-item bad' : 'tl-item'} data-testid="item" data-place={item.placeId}>
       {first ? null : (
         <div className={over ? 'leg over' : 'leg'} data-testid="leg">
           {legLabel(item.legFromPrev)}
@@ -269,7 +281,7 @@ function StayTab(props: {
   const stays = PLACES.filter((p) => p.category === 'stay');
   return (
     <>
-      <p className="sumbox">숙소를 고르면 일정을 다시 짭니다. 바꿔 둔 대안은 처음 추천으로 돌아갑니다.</p>
+      <p className="sumbox">숙소를 고르면 일정을 다시 짭니다. 바꿔 둔 대안은 그대로 둘 수 있으면 둡니다.</p>
       {stays.length === 0 ? <p className="hint">목록에 숙소가 없습니다.</p> : null}
       <div className="cards">
         {stays.map((s) => {
@@ -307,28 +319,30 @@ function StayTab(props: {
   );
 }
 
-function CostTab(props: { plan: Plan; budget: number | null }) {
-  const { plan, budget } = props;
+function CostTab(props: { plan: Plan; budget: number | null; party: number | null; count: number }) {
+  const { plan, budget, party, count } = props;
   const view = costView(plan, PLACES);
   const total = plan.totals.costPerPerson;
-  const left = budget === null ? null : budget - total;
+  const line = budgetLine(total, budget, view.unknownCount, won);
   return (
     <>
       <div className="total">
         <span>{view.unknownCount > 0 ? '1인 경비 · 아는 값만 더했습니다' : '1인 예상 경비'}</span>
         <b data-testid="cost-total">{won(total)}</b>
+        {party !== null && count > 1 ? (
+          <span data-testid="cost-party">
+            {count}명이면 {won(party)}
+          </span>
+        ) : null}
         {view.unknownCount > 0 ? <span data-testid="cost-unknown">값을 모르는 곳 {view.unknownCount}곳. 실제로는 더 듭니다.</span> : null}
       </div>
-      {budget === null ? (
+      {line === null ? (
         <p className="hint" data-testid="budget-line">
           예산을 넣지 않아 견주지 않았습니다.
         </p>
       ) : (
-        <p className={left !== null && left < 0 ? 'budget over' : 'budget'} data-testid="budget-line">
-          {left !== null && left < 0
-            ? `예산 ${won(budget)}을 ${won(-left)} 넘습니다.`
-            : `예산 ${won(budget)} 중 ${won(left ?? 0)} 남습니다.`}
-          {view.unknownCount > 0 ? ' 모르는 값은 뺀 셈입니다.' : ''}
+        <p className={line.over ? 'budget over' : 'budget'} data-testid="budget-line">
+          {line.text}
         </p>
       )}
       {view.matchesPlan ? (
@@ -338,7 +352,11 @@ function CostTab(props: { plan: Plan; budget: number | null }) {
               <span>{row.label}</span>
               <b>{row.known.length > 0 ? won(row.sum) : '값 모름'}</b>
               {row.known.length > 0 ? <small>{row.known.join(', ')}</small> : null}
-              {row.unknown.length > 0 ? <small>값 모름 {row.unknown.length}곳: {row.unknown.join(', ')}</small> : null}
+              {row.unknown.length > 0 ? (
+                <small data-testid="cost-row-unknown">
+                  값 모름 {row.unknown.length}곳: {row.unknown.join(', ')}
+                </small>
+              ) : null}
             </li>
           ))}
         </ul>

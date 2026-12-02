@@ -26,6 +26,7 @@ export interface CostView {
 export function costView(plan: Plan, places: Place[]): CostView {
   const byId = new Map(places.map((p) => [p.id, p]));
   const rows = new Map<Category, CostRow>();
+  const unknownSeen = new Set<string>();
   plan.days.forEach((day, d) =>
     day.items.forEach((item, i) => {
       if (item.category === 'stay' && i === 0 && d > 0) return;
@@ -37,8 +38,11 @@ export function costView(plan: Plan, places: Place[]): CostView {
         unknown: [],
       };
       const cost = byId.get(item.placeId)?.costPerPerson ?? null;
-      if (cost === null) row.unknown.push(item.name);
-      else {
+      if (cost === null) {
+        // One place, one line: a stay of several nights is still one unknown.
+        if (!unknownSeen.has(item.placeId)) row.unknown.push(item.name);
+        unknownSeen.add(item.placeId);
+      } else {
         row.sum += cost;
         row.known.push(item.name);
       }
@@ -59,4 +63,33 @@ export function unknownLegCount(plan: Plan): number {
     (s, day) => s + day.items.filter((item, i) => i > 0 && item.legFromPrev === null).length,
     0,
   );
+}
+
+export interface BudgetLine {
+  text: string;
+  over: boolean;
+}
+
+/**
+ * Compares the known costs with the budget. null when no budget was given.
+ * While any cost is unknown it never says how much is left.
+ */
+export function budgetLine(
+  total: number,
+  budget: number | null,
+  unknownCount: number,
+  won: (n: number) => string,
+): BudgetLine | null {
+  if (budget === null) return null;
+  if (total > budget) {
+    const head = unknownCount > 0 ? '아는 값만으로도 ' : '';
+    return { text: `${head}예산 ${won(budget)}을 ${won(total - budget)} 넘습니다.`, over: true };
+  }
+  if (unknownCount > 0) {
+    return {
+      text: `예산은 ${won(budget)}입니다. 값을 모르는 곳이 ${unknownCount}곳이라 남는 돈은 셈하지 못합니다.`,
+      over: false,
+    };
+  }
+  return { text: `예산 ${won(budget)} 중 ${won(budget - total)} 남습니다.`, over: false };
 }

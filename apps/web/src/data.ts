@@ -6,19 +6,27 @@ import tripJson from '../../../data/gyeongju/trip-2026-12-05.json';
 export const PLACES = placesJson as Place[];
 /** Real driving times between places. Walking is still estimated. */
 export const TRAVEL_TABLE: TravelTable = { source: matrixJson.source, minutes: matrixJson.minutes, meters: matrixJson.meters };
-export const TRIP_TITLE: string = tripJson.title;
-export const DEFAULT_PREFS = tripJson.prefs as Prefs;
-export const DEFAULT_REQUEST = tripJson.request as TripRequest;
 
-const tagsInData = new Set(PLACES.flatMap((p) => p.tags));
-const present = (tags: string[]): string[] => tags.filter((t) => tagsInData.has(t));
+/** The family trip. Loaded only when the person asks for the example. */
+export const EXAMPLE_TITLE: string = tripJson.title;
+export const EXAMPLE_REQUEST = tripJson.request as TripRequest;
 
-/** Choices on the taste screen. Only tags that exist in the place data, so every choice has an effect. */
-export const LIKE_TAGS = present(['한식', '유네스코', '박물관', '사찰', '고분', '전통차', '베이커리']);
-export const MOOD_TAGS = present(['야경', '한옥', '실내', '연못', '평지']);
+/** What a first-time visitor starts from. maxWaitMin is not asked: the planner has no waiting data. */
+export const START_PREFS: Prefs = { maxWalkMin: 10, maxWaitMin: null, hasCar: true, likes: [], mood: [] };
 
+const pickable = PLACES.filter((p) => p.category !== 'stay');
+const tagsInData = new Set(pickable.flatMap((p) => p.tags));
+
+/**
+ * Choices for "좋아하는 것". Each is a tag on a place the planner can pick,
+ * and each changes a plan (src/lib/choices.test.ts checks both).
+ */
+export const LIKE_TAGS = ['한식', '한옥', '야경', '유네스코', '사찰', '박물관', '고분', '실내', '전통차', '베이커리'].filter(
+  (t) => tagsInData.has(t),
+);
+
+/** Each of these gives a different plan (src/lib/choices.test.ts). */
 export const WALK_CHOICES = [5, 10, 15, 20, 30];
-export const WAIT_CHOICES = [0, 10, 20, 30, 40, 60];
 
 const byId = new Map(PLACES.map((p) => [p.id, p]));
 export const placeOf = (id: string): Place | undefined => byId.get(id);
