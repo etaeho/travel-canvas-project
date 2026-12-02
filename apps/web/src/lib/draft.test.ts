@@ -87,6 +87,8 @@ describe('costView', () => {
       0,
     );
     expect(unknownLegCount(plan)).toBe(expected);
-    expect(expected).toBeGreaterThan(0);
+    // The real data no longer has unknown legs, so check the rule on a small hand-made plan too.
+    const sample = { days: [{ items: [{ legFromPrev: null }, { legFromPrev: null }, { legFromPrev: { minutes: 5 } }] }] };
+    expect(unknownLegCount(sample as never)).toBe(1);
   });
 });

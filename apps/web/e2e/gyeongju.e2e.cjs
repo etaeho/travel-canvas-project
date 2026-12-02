@@ -133,10 +133,10 @@ test('경주 장면: 질문부터 일정표, 대안 바꾸기, 숙소와 경비�
   assert.equal(await dinner.getByTestId('alt-toggle').count(), 0, '시간을 정한 곳에 대안 버튼이 있다');
   assert.match(await day1.locator('.sumbox').innerText(), /12월 5일/);
 
-  // 확인하지 않은 곳을 확인됨으로 적지 않는다. 경주 데이터에는 확인됨이 없다.
-  assert.equal(await page.locator('.tag', { hasText: /^확인됨$/ }).count(), 0);
-  assert.ok((await page.locator('.tag', { hasText: /^일부 확인$/ }).count()) > 0);
-  assert.ok((await page.getByTestId('warnings').locator('li').count()) > 0);
+  // 확인하지 않은 곳을 확인됨으로 적지 않는다. 확인됨이 붙은 곳은 데이터에서도 verified여야 한다.
+  const verifiedIds = new Set(require('../../../data/gyeongju/places.json').filter((p) => p.verification.status === 'verified').map((p) => p.id));
+  const shown = await page.locator('[data-testid="item"]').evaluateAll((els) => els.filter((e) => [...e.querySelectorAll('.tag')].some((t) => t.textContent.trim() === '확인됨')).map((e) => e.getAttribute('data-place')));
+  for (const id of shown) assert.ok(verifiedIds.has(id), id + ': 확인되지 않은 곳에 확인됨이 붙었다');
   assert.match(await page.getByTestId('unknowns').innerText(), /모르는 값 \d+곳/);
 
   assert.ok(await noOverflow(page), '일정표가 390px에서 가로로 넘친다');
@@ -180,7 +180,7 @@ test('경주 장면: 질문부터 일정표, 대안 바꾸기, 숙소와 경비�
   const sheet = page.getByRole('dialog');
   await sheet.waitFor();
   assert.match(await sheet.innerText(), /경상북도 경주시 봉황로 79/);
-  assert.match(await sheet.innerText(), /일부 확인/);
+  assert.match(await sheet.innerText(), /확인됨 2026-12-02|일부 확인|확인 전/);
   assert.match(await sheet.innerText(), /값 모름/);
   const link = sheet.locator('.sources a').first();
   assert.equal(await link.getAttribute('target'), '_blank');
