@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-02T01:35:07.009Z",
+  "ranAt": "2026-12-02T02:05:03.198Z",
   "keys": {
     "kakao": true,
     "google": true
@@ -8,14 +8,17 @@
     {
       "id": "gj-bulguksa",
       "name": "불국사",
-      "address": null,
+      "address": "경상북도 경주시 불국로 385",
       "existing": {
         "lat": 35.79,
         "lng": 129.33222
       },
       "kakaoAddress": {
         "none": true,
-        "error": null
+        "error": {
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
+        }
       },
       "kakaoKeyword": {
         "none": true,
@@ -47,14 +50,17 @@
     {
       "id": "gj-seokguram",
       "name": "석굴암",
-      "address": null,
+      "address": "경상북도 경주시 석굴로 238",
       "existing": {
         "lat": 35.795,
         "lng": 129.34917
       },
       "kakaoAddress": {
         "none": true,
-        "error": null
+        "error": {
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
+        }
       },
       "kakaoKeyword": {
         "none": true,
@@ -86,14 +92,17 @@
     {
       "id": "gj-daereungwon",
       "name": "대릉원·천마총",
-      "address": null,
+      "address": "경상북도 경주시 황남동 계림로 14",
       "existing": {
         "lat": 35.83806,
         "lng": 129.21194
       },
       "kakaoAddress": {
         "none": true,
-        "error": null
+        "error": {
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
+        }
       },
       "kakaoKeyword": {
         "none": true,
@@ -103,10 +112,10 @@
         }
       },
       "google": {
-        "lat": 35.8385785,
-        "lng": 129.2105215,
-        "name": "천마총",
-        "address": "경상북도 경주시 황남동 계림로 14",
+        "lat": 35.8381282,
+        "lng": 129.2108206,
+        "name": "대릉원",
+        "address": "경상북도 경주시 황남동 31-1",
         "businessStatus": "OPERATIONAL",
         "hours": [
           "월요일: 오전 9:00 ~ 오후 10:00",
@@ -125,14 +134,17 @@
     {
       "id": "gj-cheomseongdae",
       "name": "첨성대",
-      "address": null,
+      "address": "경상북도 경주시 인왕동 839-1",
       "existing": {
         "lat": 35.834722,
         "lng": 129.219
       },
       "kakaoAddress": {
         "none": true,
-        "error": null
+        "error": {
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
+        }
       },
       "kakaoKeyword": {
         "none": true,
@@ -164,14 +176,17 @@
     {
       "id": "gj-donggung-wolji",
       "name": "동궁과 월지",
-      "address": null,
+      "address": "경상북도 경주시 원화로 102",
       "existing": {
         "lat": 35.834619,
         "lng": 129.227114
       },
       "kakaoAddress": {
         "none": true,
-        "error": null
+        "error": {
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
+        }
       },
       "kakaoKeyword": {
         "none": true,
@@ -288,7 +303,10 @@
       "id": "gj-hwangnidan-gil",
       "name": "황리단길",
       "address": "경상북도 경주시 포석로 1080 (황남동)",
-      "existing": null,
+      "existing": {
+        "lat": 35.837661,
+        "lng": 129.209724
+      },
       "kakaoAddress": {
         "none": true,
         "error": {
@@ -304,20 +322,12 @@
         }
       },
       "google": {
-        "lat": 35.837660899999996,
-        "lng": 129.209724,
-        "name": "황리단길",
-        "address": "경상북도 경주시 황남동 포석로 일대",
+        "lat": 35.8359155,
+        "lng": 129.2118338,
+        "name": "포석로 소갈비찜",
+        "address": "경상북도 경주시 포석로1068번길 22",
         "businessStatus": "OPERATIONAL",
-        "hours": [
-          "월요일: 오전 9:00 ~ 오후 9:30",
-          "화요일: 오전 9:00 ~ 오후 9:30",
-          "수요일: 오전 9:00 ~ 오후 9:30",
-          "목요일: 오전 9:00 ~ 오후 9:30",
-          "금요일: 오전 9:00 ~ 오후 9:30",
-          "토요일: 오전 9:00 ~ 오후 9:30",
-          "일요일: 오전 9:00 ~ 오후 9:30"
-        ]
+        "hours": null
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -326,11 +336,17 @@
     {
       "id": "gj-gyochon-village",
       "name": "교촌마을",
-      "address": null,
-      "existing": null,
+      "address": "경상북도 경주시 교동 교촌길 39-2",
+      "existing": {
+        "lat": 35.829863,
+        "lng": 129.215036
+      },
       "kakaoAddress": {
         "none": true,
-        "error": null
+        "error": {
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
+        }
       },
       "kakaoKeyword": {
         "none": true,
@@ -405,7 +421,10 @@
       "id": "gj-hwangnam-maetdol-sundubu",
       "name": "황남맷돌순두부",
       "address": "경상북도 경주시 놋전2길 3 (황남동)",
-      "existing": null,
+      "existing": {
+        "lat": 35.833051,
+        "lng": 129.213449
+      },
       "kakaoAddress": {
         "none": true,
         "error": {
@@ -436,7 +455,10 @@
       "id": "gj-daereungwon-bonga",
       "name": "대릉원본가",
       "address": "경상북도 경주시 포석로1050번길 39-21",
-      "existing": null,
+      "existing": {
+        "lat": 35.835117,
+        "lng": 129.214831
+      },
       "kakaoAddress": {
         "none": true,
         "error": {
@@ -475,7 +497,10 @@
       "id": "gj-jeontong-maetdol-sundubu",
       "name": "전통맷돌순두부",
       "address": "경상북도 경주시 숲머리길 111 (보문동)",
-      "existing": null,
+      "existing": {
+        "lat": 35.840805,
+        "lng": 129.248399
+      },
       "kakaoAddress": {
         "none": true,
         "error": {
@@ -514,7 +539,10 @@
       "id": "gj-godobeol-hanjeongsik",
       "name": "고도벌한정식",
       "address": "경상북도 경주시 숲머리길 112 (보문동)",
-      "existing": null,
+      "existing": {
+        "lat": 35.840499,
+        "lng": 129.248654
+      },
       "kakaoAddress": {
         "none": true,
         "error": {
@@ -553,7 +581,10 @@
       "id": "gj-neulbom",
       "name": "늘봄",
       "address": "경상북도 경주시 보불로 107 (하동)",
-      "existing": null,
+      "existing": {
+        "lat": 35.793824,
+        "lng": 129.313066
+      },
       "kakaoAddress": {
         "none": true,
         "error": {
@@ -584,7 +615,10 @@
       "id": "gj-ureonggaksi-ssambap",
       "name": "우렁각시쌈밥",
       "address": "경상북도 경주시 삼릉2길 21 (배동)",
-      "existing": null,
+      "existing": {
+        "lat": 35.797764,
+        "lng": 129.204149
+      },
       "kakaoAddress": {
         "none": true,
         "error": {
@@ -622,11 +656,17 @@
     {
       "id": "gj-sugaseong-eupseong",
       "name": "수가성 읍성점",
-      "address": null,
-      "existing": null,
+      "address": "경주시",
+      "existing": {
+        "lat": 35.855238,
+        "lng": 129.225497
+      },
       "kakaoAddress": {
         "none": true,
-        "error": null
+        "error": {
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
+        }
       },
       "kakaoKeyword": {
         "none": true,
@@ -659,7 +699,10 @@
       "id": "gj-aden",
       "name": "아덴",
       "address": "경상북도 경주시 보문로 424-34 (신평동)",
-      "existing": null,
+      "existing": {
+        "lat": 35.843165,
+        "lng": 129.283634
+      },
       "kakaoAddress": {
         "none": true,
         "error": {
@@ -698,7 +741,10 @@
       "id": "gj-1894-sarangchae",
       "name": "1894사랑채",
       "address": "경상북도 경주시 포석로1068번길 23",
-      "existing": null,
+      "existing": {
+        "lat": 35.836311,
+        "lng": 129.21203
+      },
       "kakaoAddress": {
         "none": true,
         "error": {
@@ -737,7 +783,10 @@
       "id": "gj-bitkkuri",
       "name": "빛꾸리",
       "address": "경상북도 경주시 손효자길 16-1",
-      "existing": null,
+      "existing": {
+        "lat": 35.837482,
+        "lng": 129.210601
+      },
       "kakaoAddress": {
         "none": true,
         "error": {
@@ -776,7 +825,10 @@
       "id": "gj-lahan-select",
       "name": "라한셀렉트 경주",
       "address": "경상북도 경주시 보문로 338 (신평동)",
-      "existing": null,
+      "existing": {
+        "lat": 35.850381,
+        "lng": 129.277152
+      },
       "kakaoAddress": {
         "none": true,
         "error": {
@@ -815,7 +867,10 @@
       "id": "gj-hilton",
       "name": "힐튼 경주",
       "address": "경상북도 경주시 보문로 484-7",
-      "existing": null,
+      "existing": {
+        "lat": 35.839999,
+        "lng": 129.285973
+      },
       "kakaoAddress": {
         "none": true,
         "error": {
@@ -846,7 +901,10 @@
       "id": "gj-hwangnamgwan",
       "name": "황남관 한옥마을",
       "address": "경상북도 경주시 포석로 1038 (황남동)",
-      "existing": null,
+      "existing": {
+        "lat": 35.833623,
+        "lng": 129.209821
+      },
       "kakaoAddress": {
         "none": true,
         "error": {
@@ -876,11 +934,17 @@
     {
       "id": "gj-bidanbeolle-car",
       "name": "비단벌레 전동차",
-      "address": null,
-      "existing": null,
+      "address": "경상북도 경주시 황남동 113-15",
+      "existing": {
+        "lat": 35.835051,
+        "lng": 129.216735
+      },
       "kakaoAddress": {
         "none": true,
-        "error": null
+        "error": {
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
+        }
       },
       "kakaoKeyword": {
         "none": true,
@@ -905,7 +969,10 @@
       "id": "gj-donggungwon",
       "name": "경주 동궁원",
       "address": "경상북도 경주시 보문로 74-14",
-      "existing": null,
+      "existing": {
+        "lat": 35.849873,
+        "lng": 129.26287
+      },
       "kakaoAddress": {
         "none": true,
         "error": {
@@ -944,7 +1011,10 @@
       "id": "gj-yeongyang-sutbul-galbi",
       "name": "영양숯불갈비",
       "address": "경상북도 경주시 봉황로 79",
-      "existing": null,
+      "existing": {
+        "lat": 35.8466,
+        "lng": 129.209979
+      },
       "kakaoAddress": {
         "none": true,
         "error": {
@@ -974,6 +1044,30 @@
           "토요일: 오전 10:30 ~ 오후 9:30",
           "일요일: 오전 10:30 ~ 오후 9:30"
         ]
+      },
+      "gapKakaoGoogleMeters": null,
+      "gapKakaoAddressKeywordMeters": null,
+      "gapExistingKakaoMeters": null
+    },
+    {
+      "id": "gj-maison-de-claire",
+      "name": "메종드클레어",
+      "address": null,
+      "existing": null,
+      "kakaoAddress": {
+        "none": true,
+        "error": null
+      },
+      "kakaoKeyword": {
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
+        }
+      },
+      "google": {
+        "none": true,
+        "error": null
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -1036,7 +1130,7 @@
     {
       "from": "대릉원·천마총",
       "to": "첨성대",
-      "straightMeters": 876,
+      "straightMeters": 829,
       "kakaoDrive": {
         "none": true,
         "error": {
