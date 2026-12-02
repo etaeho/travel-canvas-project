@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-02T02:17:59.088Z",
+  "ranAt": "2026-12-02T02:22:58.352Z",
   "keys": {
     "kakao": true,
     "google": true
@@ -824,7 +824,25 @@
     {
       "from": "대전 대흥동",
       "to": "영양숯불갈비",
-      "skipped": "좌표 없음"
+      "straightMeters": 168946,
+      "kakaoDrive": {
+        "minutes": 150,
+        "meters": 215313
+      },
+      "googleDrive": {
+        "none": true,
+        "error": {
+          "status": 200,
+          "message": "no route returned"
+        }
+      },
+      "googleWalk": {
+        "none": true,
+        "error": {
+          "status": 200,
+          "message": "no route returned"
+        }
+      }
     },
     {
       "from": "첨성대",
@@ -877,7 +895,7 @@
       "to": "석굴암",
       "straightMeters": 1627,
       "kakaoDrive": {
-        "minutes": 18,
+        "minutes": 17,
         "meters": 8699
       },
       "googleDrive": {
@@ -900,7 +918,7 @@
       "to": "동궁과 월지",
       "straightMeters": 2040,
       "kakaoDrive": {
-        "minutes": 8,
+        "minutes": 7,
         "meters": 3153
       },
       "googleDrive": {
@@ -951,11 +969,12 @@
       }
     },
     "google": {
-      "none": true,
-      "error": {
-        "status": 429,
-        "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
-      }
+      "lat": 36.3229238,
+      "lng": 127.4246503,
+      "name": "대흥동",
+      "address": "대전광역시 중구 대흥동",
+      "businessStatus": null,
+      "hours": null
     }
   }
 }
