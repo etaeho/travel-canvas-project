@@ -1107,22 +1107,23 @@
     "id": "gj-maison-de-claire",
     "name": "메종드클레어",
     "category": "stay",
-    "lat": null,
-    "lng": null,
+    "lat": 35.847023,
+    "lng": 129.212799,
     "address": null,
     "hours": null,
     "closedDays": [],
     "stayMinutes": null,
     "costPerPerson": null,
     "tags": [],
-    "elderNote": null,
+    "elderNote": "예약 사이트에 무료 전용 주차장이 있다고 나온다. 계단이 있는지는 확인하지 못했다.",
     "verification": {
-      "status": "unverified",
+      "status": "partial",
       "checkedAt": "2026-12-02",
       "sources": [
+        "Google Places API",
         "https://www.booking.com/hotel/kr/mejongdeukeulreeo.html"
       ],
-      "notes": "사용자가 정한 숙소다. 이름만 받았다. 구글 장소 검색에서는 찾지 못했다. 예약 사이트에 Maison de Clare라는 경주 숙소가 있고 경주역에서 걸어서 8분, 무료 전용 주차장이 있다고 나온다. 같은 곳인지와 주소는 확인하지 못했다."
+      "notes": "사용자가 정한 숙소다. 구글 장소 검색에 \"Maison de Clare 메종드클레어\"로 나오고 영업 중이다. 좌표는 구글 값이다. 주소는 \"경주시\"까지만 나왔다. 영양숯불갈비에서 250m쯤 떨어져 있다. 예약 사이트에는 무료 전용 주차장이 있다고 나온다. 입실·퇴실 시각은 확인하지 못했다."
     }
   }
 ]
