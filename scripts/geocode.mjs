@@ -1,4 +1,4 @@
-// Runs inside GitHub Actions. Reads the keys from the environment and never prints them.
+// Runs inside GitHub Actions. Reads the keys from the environment and never prints them. (run 2)
 // Looks up coordinates for every place with Kakao and Google, measures a few routes, and writes one result file.
 import fs from 'node:fs';
 
