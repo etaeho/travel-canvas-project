@@ -1,8 +1,11 @@
-import type { Place, Prefs, TripRequest } from '@needed/core';
+import type { Place, Prefs, TravelTable, TripRequest } from '@needed/core';
+import matrixJson from '../../../data/gyeongju/drive-matrix.json';
 import placesJson from '../../../data/gyeongju/places.json';
 import tripJson from '../../../data/gyeongju/trip-2026-12-05.json';
 
 export const PLACES = placesJson as Place[];
+/** Real driving times between places. Walking is still estimated. */
+export const TRAVEL_TABLE: TravelTable = { source: matrixJson.source, minutes: matrixJson.minutes, meters: matrixJson.meters };
 export const TRIP_TITLE: string = tripJson.title;
 export const DEFAULT_PREFS = tripJson.prefs as Prefs;
 export const DEFAULT_REQUEST = tripJson.request as TripRequest;

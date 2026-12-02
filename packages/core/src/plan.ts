@@ -24,6 +24,7 @@ import type {
   PlanContext,
   PlanDay,
   PlanItem,
+  PlanOptions,
   Prefs,
   TripRequest,
 } from './types';
@@ -132,10 +133,15 @@ export function dayCtxFor(
   };
 }
 
-export function planTrip(request: TripRequest, prefs: Prefs, places: Place[]): Plan {
-  const ctx: PlanContext = { request, prefs, places };
+export function planTrip(
+  request: TripRequest,
+  prefs: Prefs,
+  places: Place[],
+  opts: PlanOptions = {},
+): Plan {
+  const ctx: PlanContext = { request, prefs, places, travelTable: opts.travelTable };
   const byId = new Map(places.map((p) => [p.id, p]));
-  const leg = makeLegFn(request, prefs);
+  const leg = makeLegFn(request, prefs, opts.travelTable);
   const warnings: string[] = [];
   const dates = datesBetween(request.startDate, request.endDate);
   const days: DraftDay[] = dates.map((date, i) => ({
@@ -229,8 +235,9 @@ export function planTrip(request: TripRequest, prefs: Prefs, places: Place[]): P
     };
   };
   /** Where a day is centred: the stay, else the user's own items that day, else everything chosen so far. */
+  const stayAnchor = stay && hasCoords(stay) ? stay : null;
   const anchorOf = (day: DraftDay): Coords | null =>
-    (stay && hasCoords(stay) ? stay : null) ??
+    stayAnchor ??
     centroid(
       [...day.fixed, ...day.free].filter((e) => e.mine || e.kind === 'fixed').map((e) => e.place),
     ) ??
@@ -239,6 +246,14 @@ export function planTrip(request: TripRequest, prefs: Prefs, places: Place[]): P
   const tooFar = (p: Place, day: DraftDay): boolean => {
     const anchor = anchorOf(day);
     if (!anchor) return false;
+    if (stayAnchor) {
+      // A real place: use the same leg rule as the plan, so table minutes count.
+      const l = leg(stayAnchor, p);
+      if (!l) return false;
+      if (l.mode === 'car') return l.minutes > AUTO_PICK_MAX_DRIVE_MIN;
+      if (prefs.hasCar || prefs.maxWalkMin === null) return false;
+      return l.minutes > prefs.maxWalkMin * AUTO_PICK_WALK_FACTOR;
+    }
     if (prefs.hasCar) {
       return (estimateTravel(anchor, p, { mode: 'car' })?.minutes ?? 0) > AUTO_PICK_MAX_DRIVE_MIN;
     }
@@ -250,7 +265,9 @@ export function planTrip(request: TripRequest, prefs: Prefs, places: Place[]): P
   };
   const score = (p: Place, day: DraftDay): number => {
     const anchor = anchorOf(day);
-    const near = anchor
+    const near = stayAnchor
+      ? (leg(stayAnchor, p)?.minutes ?? 0)
+      : anchor
       ? (chooseTravel(anchor, p, { withElder, hasCar: prefs.hasCar, maxWalkMin: prefs.maxWalkMin })
           ?.minutes ?? 0)
       : 0;
@@ -404,11 +421,12 @@ const isMorningStay = (item: PlanItem, index: number, dayIndex: number): boolean
   item.category === 'stay' && index === 0 && dayIndex > 0;
 
 export function computeTotals(days: PlanDay[], byId: Map<string, Place>): Plan['totals'] {
-  const totals = { walkMinutes: 0, driveMinutes: 0, costPerPerson: 0 };
+  const totals = { walkMinutes: 0, driveMinutes: 0, costPerPerson: 0, estimatedLegs: 0 };
   days.forEach((day, d) =>
     day.items.forEach((item, i) => {
       if (item.legFromPrev?.mode === 'walk') totals.walkMinutes += item.legFromPrev.minutes;
       if (item.legFromPrev?.mode === 'car') totals.driveMinutes += item.legFromPrev.minutes;
+      if (item.legFromPrev?.source === 'estimate') totals.estimatedLegs++;
       if (!isMorningStay(item, i, d)) {
         totals.costPerPerson += byId.get(item.placeId)?.costPerPerson ?? 0;
       }

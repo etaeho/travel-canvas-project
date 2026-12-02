@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { mergePrefs, planTrip, swapItem, type Plan, type PlanContext, type Prefs } from '@needed/core';
-import { DEFAULT_PREFS, DEFAULT_REQUEST, PLACES, TRIP_TITLE, nameOf } from './data';
+import { DEFAULT_PREFS, DEFAULT_REQUEST, PLACES, TRAVEL_TABLE, TRIP_TITLE, nameOf } from './data';
 import { buildRequest, draftFromRequest, type Draft } from './lib/draft';
 import { minutesLabel, won } from './lib/format';
 import { loadDraft, loadPrefs, saveDraft, savePrefs } from './lib/storage';
@@ -50,7 +50,7 @@ export function App() {
     try {
       const request = buildRequest(next);
       const effective = mergePrefs(base, next.overrides).effective;
-      setResult({ plan: planTrip(request, effective, PLACES), ctx: { request, prefs: effective, places: PLACES } });
+      setResult({ plan: planTrip(request, effective, PLACES, { travelTable: TRAVEL_TABLE }), ctx: { request, prefs: effective, places: PLACES, travelTable: TRAVEL_TABLE } });
       setError(null);
       setNotice(null);
       return true;

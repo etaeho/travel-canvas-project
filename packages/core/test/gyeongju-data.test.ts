@@ -2,7 +2,16 @@
 import { describe, expect, it } from 'vitest';
 import raw from '../../../data/gyeongju/places.json';
 import trip from '../../../data/gyeongju/trip-2026-12-05.json';
-import { explainOrder, planTrip, type Place, type Plan, type Prefs, type TripRequest } from '../src/index';
+import matrix from '../../../data/gyeongju/drive-matrix.json';
+import {
+  explainOrder,
+  planTrip,
+  type Place,
+  type Plan,
+  type Prefs,
+  type TravelTable,
+  type TripRequest,
+} from '../src/index';
 
 const places = raw as unknown as Place[];
 declare const console: { log(...args: unknown[]): void };
@@ -26,7 +35,7 @@ function print(plan: Plan): string {
     lines.push(`■ ${day.date}`);
     for (const i of day.items) {
       const leg = i.legFromPrev
-        ? `${i.legFromPrev.mode === 'car' ? '차' : '걸어서'} ${i.legFromPrev.minutes}분`
+        ? `${i.legFromPrev.mode === 'car' ? '차' : '걸어서'} ${i.legFromPrev.minutes}분 (${i.legFromPrev.source})`
         : '-';
       const marks = [i.mine ? '꼭 갈 곳' : '', i.fixed ? '시간 고정' : '', i.status !== 'ok' ? i.status : '']
         .filter(Boolean)
@@ -36,7 +45,7 @@ function print(plan: Plan): string {
     }
     lines.push(`  ${explainOrder(plan, d)}`);
   });
-  lines.push(`합계: 걸어서 ${plan.totals.walkMinutes}분, 차로 ${plan.totals.driveMinutes}분, 한 사람 ${plan.totals.costPerPerson}원`);
+  lines.push(`합계: 걸어서 ${plan.totals.walkMinutes}분, 차로 ${plan.totals.driveMinutes}분, 한 사람 ${plan.totals.costPerPerson}원, 어림한 구간 ${plan.totals.estimatedLegs}개`);
   for (const w of plan.warnings) lines.push(`경고: ${w}`);
   return lines.join('\n');
 }
@@ -122,5 +131,51 @@ describe('data/gyeongju/trip-2026-12-05.json', () => {
         expect(item.legFromPrev !== null, `${a.name} → ${b.name}`).toBe(known);
       });
     }
+  });
+});
+
+describe('data/gyeongju/drive-matrix.json', () => {
+  const travelTable = matrix as unknown as TravelTable;
+  const tripReq = trip.request as unknown as TripRequest;
+  const tripPrefs = trip.prefs as unknown as Prefs;
+  const plan = planTrip(tripReq, tripPrefs, places, { travelTable });
+  const pairs = plan.days.flatMap((d) =>
+    d.items.flatMap((item, i) =>
+      i > 0 && item.legFromPrev ? [{ from: d.items[i - 1]!, to: item, leg: item.legFromPrev }] : [],
+    ),
+  );
+  const inMatrix = (a: string, b: string): number | undefined =>
+    travelTable.minutes[`${a}|${b}`] ?? travelTable.minutes[`${b}|${a}`];
+
+  const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env;
+  if (env?.PRINT_PLAN) console.log(`${trip.title} (운전 시간표 사용)\n${print(plan)}`);
+
+  it('uses the matrix for every car leg whose pair is in it', () => {
+    for (const { from, to, leg } of pairs) {
+      if (leg.mode !== 'car') continue;
+      const minutes = inMatrix(from.placeId, to.placeId);
+      const label = `${from.name} → ${to.name}`;
+      if (minutes === undefined) {
+        expect(leg.source, label).toBe('estimate');
+      } else {
+        expect(leg.source, label).toBe(travelTable.source);
+        expect(leg.minutes, label).toBe(minutes);
+      }
+    }
+  });
+
+  it('estimates every walking leg and counts the estimated legs', () => {
+    for (const { leg } of pairs) if (leg.mode === 'walk') expect(leg.source).toBe('estimate');
+    expect(plan.totals.estimatedLegs).toBe(pairs.filter((p) => p.leg.source === 'estimate').length);
+    expect(pairs.every((p) => !p.leg.overLimit)).toBe(true);
+  });
+
+  it('keeps the fixed items and the arrival time with the table', () => {
+    for (const f of tripReq.fixed) {
+      const item = plan.days.find((d) => d.date === f.date)!.items.find((i) => i.placeId === f.placeId);
+      expect([item?.start, item?.end, item?.fixed]).toEqual([f.start, f.end, true]);
+    }
+    const arriveAt = tripReq.arriveAt ?? '09:30';
+    for (const i of plan.days[0]!.items) expect(i.start >= arriveAt, i.name).toBe(true);
   });
 });

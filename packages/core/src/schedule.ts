@@ -1,7 +1,15 @@
 // Internal: placing items on a day's timeline and searching for the best order.
-import { chooseTravel } from './travel';
+import { chooseTravelWithTable } from './travel';
 import { isOpenDuring, openIntervals, toHHMM, toMin } from './time';
-import type { Category, Place, PlanItem, Prefs, TravelEstimate, TripRequest } from './types';
+import type {
+  Category,
+  Place,
+  PlanItem,
+  Prefs,
+  TravelEstimate,
+  TravelTable,
+  TripRequest,
+} from './types';
 
 export const DEFAULT_DAY_START = toMin('09:30');
 export const DEFAULT_DAY_END = toMin('20:30');
@@ -76,16 +84,17 @@ export interface Run {
   wait: number;
 }
 
-export function makeLegFn(request: TripRequest, prefs: Prefs): LegFn {
+export function makeLegFn(request: TripRequest, prefs: Prefs, table?: TravelTable): LegFn {
   const cache = new Map<string, TravelEstimate | null>();
   const opts = {
     withElder: request.party.withElder,
     hasCar: prefs.hasCar,
     maxWalkMin: prefs.maxWalkMin,
+    table,
   };
   return (a, b) => {
     const key = `${a.id}\u0000${b.id}`;
-    if (!cache.has(key)) cache.set(key, chooseTravel(a, b, opts));
+    if (!cache.has(key)) cache.set(key, chooseTravelWithTable(a, b, opts));
     return cache.get(key) ?? null;
   };
 }

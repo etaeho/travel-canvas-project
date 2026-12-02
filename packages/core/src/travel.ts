@@ -1,4 +1,4 @@
-import type { Place, TravelEstimate, TravelMode } from './types';
+import type { Place, TravelEstimate, TravelMode, TravelTable } from './types';
 
 export const WALK_DETOUR = 1.3;
 export const WALK_KMH = 4.5;
@@ -9,6 +9,8 @@ export const CAR_KMH = 30;
 export const CAR_FIXED_MIN = 5;
 /** with a car, walk a leg up to this long when maxWalkMin is null */
 export const DEFAULT_WALK_OR_DRIVE_MIN = 10;
+/** with a travel table, two places closer than this are a one-minute walk */
+export const SAME_SPOT_METERS = 30;
 
 const EARTH_RADIUS_M = 6_371_000;
 
@@ -52,6 +54,48 @@ export function estimateTravel(a: Coords, b: Coords, opts: TravelOptions = {}): 
     meters: Math.round(meters),
     mode: 'walk',
     source: 'estimate',
+  };
+}
+
+/** A pair is stored once; it is read in both directions. */
+export function lookupTravel(
+  table: TravelTable,
+  aId: string,
+  bId: string,
+): { minutes: number; meters: number | null } | null {
+  for (const key of [`${aId}|${bId}`, `${bId}|${aId}`]) {
+    const minutes = table.minutes[key];
+    if (typeof minutes === 'number') return { minutes, meters: table.meters?.[key] ?? null };
+  }
+  return null;
+}
+
+/**
+ * The leg between two known places, using a travel table for driving when there is one.
+ * Walking is always estimated from coordinates. Without a table this is chooseTravel.
+ */
+export function chooseTravelWithTable(
+  a: Coords & { id: string },
+  b: Coords & { id: string },
+  opts: { withElder: boolean; hasCar: boolean; maxWalkMin: number | null; table?: TravelTable },
+): TravelEstimate | null {
+  if (!opts.table) return chooseTravel(a, b, opts);
+  const walk = estimateTravel(a, b, { withElder: opts.withElder, mode: 'walk' });
+  if (walk === null) return null;
+  // Route services cannot route between two points this close. Nobody drives it either.
+  if (haversineMeters(a.lat!, a.lng!, b.lat!, b.lng!) < SAME_SPOT_METERS) {
+    return { ...walk, minutes: 1 };
+  }
+  if (!opts.hasCar) return walk;
+  if (walk.minutes <= (opts.maxWalkMin ?? DEFAULT_WALK_OR_DRIVE_MIN)) return walk;
+  const car = estimateTravel(a, b, { mode: 'car' });
+  const found = lookupTravel(opts.table, a.id, b.id);
+  if (!found || car === null) return car;
+  return {
+    minutes: found.minutes,
+    meters: found.meters ?? car.meters,
+    mode: 'car',
+    source: opts.table.source,
   };
 }
 

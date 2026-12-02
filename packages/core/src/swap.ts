@@ -67,7 +67,7 @@ export function swapItem(
     };
   });
 
-  const leg = makeLegFn(ctx.request, ctx.prefs);
+  const leg = makeLegFn(ctx.request, ctx.prefs, ctx.travelTable);
   const dctx = dayCtxFor(day.date, leg, ctx, dayIndex, plan.days.length);
   // A night-view place that was in the evening stays in the evening.
   const delayed = new Set(

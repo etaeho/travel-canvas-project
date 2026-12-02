@@ -41,7 +41,22 @@ export interface TravelEstimate {
   minutes: number;
   meters: number;
   mode: TravelMode;
-  source: 'estimate';
+  /** 'estimate' for a straight-line estimate, otherwise the travel table's source */
+  source: string;
+}
+
+/**
+ * Driving times from a route service. Keys are 'idA|idB'. A pair is stored once and read in
+ * both directions.
+ */
+export interface TravelTable {
+  source: string;
+  minutes: Record<string, number>;
+  meters?: Record<string, number>;
+}
+
+export interface PlanOptions {
+  travelTable?: TravelTable;
 }
 
 export interface TripRequest {
@@ -113,7 +128,13 @@ export interface PlanDay {
 
 export interface Plan {
   days: PlanDay[];
-  totals: { walkMinutes: number; driveMinutes: number; costPerPerson: number };
+  totals: {
+    walkMinutes: number;
+    driveMinutes: number;
+    costPerPerson: number;
+    /** legs whose time is a straight-line estimate, not a route-service value */
+    estimatedLegs: number;
+  };
   /** Korean, short */
   warnings: string[];
 }
@@ -123,4 +144,5 @@ export interface PlanContext {
   request: TripRequest;
   prefs: Prefs;
   places: Place[];
+  travelTable?: TravelTable;
 }

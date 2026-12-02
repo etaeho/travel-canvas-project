@@ -3,6 +3,9 @@ export { mergePrefs, type PrefsOverrides } from './prefs';
 export {
   estimateTravel,
   chooseTravel,
+  chooseTravelWithTable,
+  lookupTravel,
+  SAME_SPOT_METERS,
   haversineMeters,
   WALK_DETOUR,
   WALK_KMH,
