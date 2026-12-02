@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-02T02:11:05.446Z",
+  "ranAt": "2026-12-02T02:15:15.201Z",
   "keys": {
     "kakao": true,
     "google": true
@@ -23,23 +23,20 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "google": {
         "none": true,
-        "error": {
-          "status": 429,
-          "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
-        }
+        "skipped": "이미 좌표가 있다"
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -56,23 +53,20 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "google": {
         "none": true,
-        "error": {
-          "status": 429,
-          "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
-        }
+        "skipped": "이미 좌표가 있다"
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -89,23 +83,20 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "google": {
         "none": true,
-        "error": {
-          "status": 429,
-          "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
-        }
+        "skipped": "이미 좌표가 있다"
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -122,23 +113,20 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "google": {
         "none": true,
-        "error": {
-          "status": 429,
-          "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
-        }
+        "skipped": "이미 좌표가 있다"
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -155,23 +143,20 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "google": {
         "none": true,
-        "error": {
-          "status": 429,
-          "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
-        }
+        "skipped": "이미 좌표가 있다"
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -188,23 +173,20 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "google": {
         "none": true,
-        "error": {
-          "status": 429,
-          "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
-        }
+        "skipped": "이미 좌표가 있다"
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -221,23 +203,20 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "google": {
         "none": true,
-        "error": {
-          "status": 429,
-          "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
-        }
+        "skipped": "이미 좌표가 있다"
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -254,23 +233,20 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "google": {
         "none": true,
-        "error": {
-          "status": 429,
-          "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
-        }
+        "skipped": "이미 좌표가 있다"
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -287,23 +263,20 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "google": {
         "none": true,
-        "error": {
-          "status": 429,
-          "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
-        }
+        "skipped": "이미 좌표가 있다"
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -320,23 +293,20 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "google": {
         "none": true,
-        "error": {
-          "status": 429,
-          "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
-        }
+        "skipped": "이미 좌표가 있다"
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -353,23 +323,20 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "google": {
         "none": true,
-        "error": {
-          "status": 429,
-          "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
-        }
+        "skipped": "이미 좌표가 있다"
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -386,23 +353,20 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "google": {
         "none": true,
-        "error": {
-          "status": 429,
-          "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
-        }
+        "skipped": "이미 좌표가 있다"
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -419,23 +383,20 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "google": {
         "none": true,
-        "error": {
-          "status": 429,
-          "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
-        }
+        "skipped": "이미 좌표가 있다"
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -452,23 +413,20 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "google": {
         "none": true,
-        "error": {
-          "status": 429,
-          "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
-        }
+        "skipped": "이미 좌표가 있다"
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -485,23 +443,20 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "google": {
         "none": true,
-        "error": {
-          "status": 429,
-          "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
-        }
+        "skipped": "이미 좌표가 있다"
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -518,23 +473,20 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "google": {
         "none": true,
-        "error": {
-          "status": 429,
-          "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
-        }
+        "skipped": "이미 좌표가 있다"
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -551,23 +503,20 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "google": {
         "none": true,
-        "error": {
-          "status": 429,
-          "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
-        }
+        "skipped": "이미 좌표가 있다"
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -584,23 +533,20 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "google": {
         "none": true,
-        "error": {
-          "status": 429,
-          "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
-        }
+        "skipped": "이미 좌표가 있다"
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -617,23 +563,20 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "google": {
         "none": true,
-        "error": {
-          "status": 429,
-          "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
-        }
+        "skipped": "이미 좌표가 있다"
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -650,23 +593,20 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "google": {
         "none": true,
-        "error": {
-          "status": 429,
-          "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
-        }
+        "skipped": "이미 좌표가 있다"
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -683,23 +623,20 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "google": {
         "none": true,
-        "error": {
-          "status": 429,
-          "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
-        }
+        "skipped": "이미 좌표가 있다"
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -716,23 +653,20 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "google": {
         "none": true,
-        "error": {
-          "status": 429,
-          "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
-        }
+        "skipped": "이미 좌표가 있다"
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -749,23 +683,20 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "google": {
         "none": true,
-        "error": {
-          "status": 429,
-          "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
-        }
+        "skipped": "이미 좌표가 있다"
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -782,23 +713,20 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "google": {
         "none": true,
-        "error": {
-          "status": 429,
-          "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
-        }
+        "skipped": "이미 좌표가 있다"
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -815,23 +743,20 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "google": {
         "none": true,
-        "error": {
-          "status": 429,
-          "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
-        }
+        "skipped": "이미 좌표가 있다"
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -848,23 +773,20 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "google": {
         "none": true,
-        "error": {
-          "status": 429,
-          "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
-        }
+        "skipped": "이미 좌표가 있다"
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -882,16 +804,17 @@
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
+          "status": 403,
+          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
         }
       },
       "google": {
-        "none": true,
-        "error": {
-          "status": 429,
-          "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
-        }
+        "lat": 35.847023,
+        "lng": 129.21279909999998,
+        "name": "Maison de Clare 메종드클레어",
+        "address": "대한민국 경주시",
+        "businessStatus": "OPERATIONAL",
+        "hours": null
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -902,18 +825,33 @@
     {
       "from": "대전 대흥동",
       "to": "영양숯불갈비",
-      "skipped": "좌표 없음"
+      "straightMeters": 168946,
+      "kakaoDrive": {
+        "minutes": 151,
+        "meters": 215294
+      },
+      "googleDrive": {
+        "none": true,
+        "error": {
+          "status": 200,
+          "message": "no route returned"
+        }
+      },
+      "googleWalk": {
+        "none": true,
+        "error": {
+          "status": 200,
+          "message": "no route returned"
+        }
+      }
     },
     {
       "from": "첨성대",
       "to": "영양숯불갈비",
       "straightMeters": 1551,
       "kakaoDrive": {
-        "none": true,
-        "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
-        }
+        "minutes": 9,
+        "meters": 2998
       },
       "googleDrive": {
         "none": true,
@@ -935,11 +873,8 @@
       "to": "첨성대",
       "straightMeters": 737,
       "kakaoDrive": {
-        "none": true,
-        "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
-        }
+        "minutes": 5,
+        "meters": 1191
       },
       "googleDrive": {
         "none": true,
@@ -961,11 +896,8 @@
       "to": "석굴암",
       "straightMeters": 1627,
       "kakaoDrive": {
-        "none": true,
-        "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
-        }
+        "minutes": 18,
+        "meters": 8699
       },
       "googleDrive": {
         "none": true,
@@ -987,11 +919,8 @@
       "to": "동궁과 월지",
       "straightMeters": 2040,
       "kakaoDrive": {
-        "none": true,
-        "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
-        }
+        "minutes": 8,
+        "meters": 3153
       },
       "googleDrive": {
         "none": true,
@@ -1013,11 +942,8 @@
       "to": "불국사",
       "straightMeters": 10698,
       "kakaoDrive": {
-        "none": true,
-        "error": {
-          "status": 401,
-          "message": "KA Header is required but neither os nor origin field is given"
-        }
+        "minutes": 20,
+        "meters": 13641
       },
       "googleDrive": {
         "none": true,
@@ -1039,16 +965,17 @@
     "kakao": {
       "none": true,
       "error": {
-        "status": 401,
-        "message": "KA Header is required but neither os nor origin field is given"
+        "status": 403,
+        "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
       }
     },
     "google": {
-      "none": true,
-      "error": {
-        "status": 429,
-        "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
-      }
+      "lat": 36.3229238,
+      "lng": 127.4246503,
+      "name": "대흥동",
+      "address": "대전광역시 중구 대흥동",
+      "businessStatus": null,
+      "hours": null
     }
   }
 }
