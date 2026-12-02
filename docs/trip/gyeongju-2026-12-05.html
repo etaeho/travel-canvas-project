@@ -1,0 +1,165 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>경주 가족 여행 일정표</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* 배치: 휴대폰에서 보는 일정표. 날짜별 시간표가 중심이고, 곳마다 눌러서 주소와 주차를 본다. */
+:root{
+  --bg:#f5f7f9; --surface:#ffffff; --sunk:#e9eef2; --line:#d3dbe2;
+  --fg:#16222c; --muted:#566673; --accent:#0d5c75; --accent-soft:#d9ecf2; --on-accent:#ffffff;
+  --warn:#9a5b00; --warn-bg:#fbefd6; --idle:#45525d; --idle-bg:#e7ebee;
+  --display:"IBM Plex Sans KR","Noto Sans KR",system-ui,sans-serif;
+  --body:"Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0f161b; --surface:#172028; --sunk:#1f2a33; --line:#30404c;
+  --fg:#e6edf2; --muted:#9aabb8; --accent:#6cc4dc; --accent-soft:#17343f; --on-accent:#08222b;
+  --warn:#f0b452; --warn-bg:#3a2a0c; --idle:#b4c0ca; --idle-bg:#26323b; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0f161b; --surface:#172028; --sunk:#1f2a33; --line:#30404c;
+  --fg:#e6edf2; --muted:#9aabb8; --accent:#6cc4dc; --accent-soft:#17343f; --on-accent:#08222b;
+  --warn:#f0b452; --warn-bg:#3a2a0c; --idle:#b4c0ca; --idle-bg:#26323b; color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 64px}
+.wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:32px}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.3;text-wrap:balance}
+h1{font-size:1.8rem;font-weight:700}
+h2{font-size:1.25rem;font-weight:600}
+h3{font-size:1rem;font-weight:600}
+p{margin:0}
+a{color:var(--accent)}
+a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.eyebrow{font-family:var(--mono);font-size:.78rem;color:var(--muted);letter-spacing:.04em}
+.muted{color:var(--muted);font-size:.9rem}
+section,header{display:flex;flex-direction:column;gap:12px;min-width:0}
+.head{background:var(--accent);color:var(--on-accent);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.head p{font-size:.95rem}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sum div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.sum b{display:block;font-family:var(--mono);font-weight:500;font-size:1.1rem}
+.sum span{font-size:.78rem;color:var(--muted)}
+.tabs{display:flex;gap:6px}
+.tab{font:inherit;color:inherit;border:1px solid var(--line);background:var(--surface);padding:9px 14px;border-radius:8px;cursor:pointer;font-weight:500;min-height:44px}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.day{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.tl{display:flex;flex-direction:column;margin-left:6px;border-left:2px solid var(--line)}
+.it{position:relative;padding:0 0 4px 16px}
+.it::before{content:"";position:absolute;left:-7px;top:16px;width:10px;height:10px;border-radius:50%;background:var(--surface);border:2px solid var(--accent)}
+.it summary{display:grid;grid-template-columns:3.3em 1fr auto;gap:8px;align-items:center;min-height:44px;cursor:pointer;list-style:none}
+.it summary::-webkit-details-marker{display:none}
+.it time{font-family:var(--mono);font-size:.84rem;color:var(--muted)}
+.it b{font-weight:500}
+.it small{color:var(--muted);font-size:.8rem}
+.more{padding:2px 0 12px;display:flex;flex-direction:column;gap:6px;font-size:.9rem}
+.more dl{margin:0;display:grid;grid-template-columns:4.2em 1fr;gap:4px 10px}
+.more dt{color:var(--muted)} .more dd{margin:0}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+.links a{border:1px solid var(--line);border-radius:8px;padding:8px 12px;text-decoration:none;font-size:.88rem;background:var(--surface);min-height:40px;display:inline-flex;align-items:center}
+.leg{color:var(--muted);font-size:.8rem;padding:2px 0 6px 16px}
+.tag{font-size:.74rem;padding:2px 8px;border-radius:4px;white-space:nowrap;font-weight:500;background:var(--idle-bg);color:var(--idle)}
+.tag.opt{background:var(--warn-bg);color:var(--warn)}
+.check{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.check li{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.check strong{display:block}
+.note{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:12px 14px;font-size:.92rem}
+</style>
+
+<div class="wrap">
+<header>
+  <span class="eyebrow">경주 · 1박 2일</span>
+  <div class="head">
+    <h1>경주 가족 여행</h1>
+    <p>12월 5일(토) ~ 6일(일) · 다섯 명 · 자기 차</p>
+    <p>토요일 14:00 대전 대흥동 출발 → 일요일 15:30 경주 출발</p>
+  </div>
+  <div class="sum">
+    <div><b id="sDrive"></b><span>경주 안 운전</span></div>
+    <div><b id="sWalk"></b><span>곳 사이 걷기</span></div>
+    <div><b>2시간 30분</b><span>대전 ↔ 경주 편도</span></div>
+  </div>
+  <p class="muted">어머니가 덜 걸으시게 짰습니다. 곳을 누르면 주소와 주차가 나옵니다.</p>
+</header>
+
+<section>
+  <h2>일요일을 어떻게 보낼까요</h2>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <p class="muted" id="tabNote"></p>
+</section>
+
+<section id="days"></section>
+
+<section>
+  <h2>떠나기 전에 확인할 것</h2>
+  <ul class="check">
+    <li><strong>식당에 전화해 보세요</strong>영양숯불갈비는 주말에 줄을 선다는 후기가 있습니다. 다섯 명 자리와 예약이 되는지 물어보세요. 고도벌한정식도 같습니다.</li>
+    <li><strong>숙소 위치를 한 번 보세요</strong>지도에서 이름으로 찾은 자리입니다. 식당에서 457m로 나옵니다. 주소는 확인하지 못했습니다.</li>
+    <li><strong>대릉원과 첨성대는 주차가 붐빕니다</strong>둘이 같은 공영주차장을 씁니다. 주말에는 찹니다. 쪽샘 임시주차장은 무료입니다.</li>
+    <li><strong>동궁과 월지는 어머니 체력을 보고 정하세요</strong>밤 10시까지 엽니다. 입구에 턱이 없고 주차가 무료입니다. 연못을 도는 길에는 기운 곳이 있습니다.</li>
+    <li><strong>따뜻하게 입으세요</strong>12월 초 저녁입니다. 토요일은 바깥에 있는 시간이 깁니다.</li>
+  </ul>
+</section>
+
+<section>
+  <p class="note">운전 시간은 카카오 길찾기 값입니다. 주말 정체는 들어 있지 않습니다. 영업시간은 12월 2일에 구글 지도에서 확인했습니다. 가게 사정으로 바뀔 수 있습니다. 식당과 숙소 값은 모릅니다.</p>
+</section>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const h = (t, a = {}, ...kids) => { const e = document.createElement(t); for (const k in a) { if (k === 'class') e.className = a[k]; else if (k === 'text') e.textContent = a[k]; else e.setAttribute(k, a[k]); } kids.forEach(k => k != null && e.append(k)); return e; };
+const PL = {
+  daereung: {n:'대릉원·천마총', a:'경주시 계림로 14', hrs:'09:00~22:00', fee:'대릉원 무료, 천마총 3,000원', tip:'평지입니다. 정문 매표소에서 휠체어를 빌려줍니다.', park:'대릉원 공영주차장(유료). 쪽샘 임시주차장은 무료입니다.'},
+  galbi: {n:'영양숯불갈비', a:'경주시 봉황로 79', hrs:'토·일 10:30~21:30', fee:'갈비살 110g 28,000원이라는 후기가 있습니다', tip:'18:00~19:30으로 잡았습니다.', park:'건물 옆과 뒤에 주차장이 있다는 후기가 있습니다.'},
+  wolji: {n:'동궁과 월지', a:'경주시 원화로 102', hrs:'09:00~22:00', fee:'3,000원', tip:'야경이 좋습니다. 입구에 턱이 없습니다. 연못을 도는 길에는 기운 곳이 있습니다. 휠체어를 빌려줍니다.', park:'무료. 입구 맞은편에 장애인 주차 7면이 있습니다.'},
+  stay: {n:'메종드클레어', a:'주소 확인 전', hrs:'입실·퇴실 시각 확인 전', fee:'모름', tip:'영양숯불갈비에서 457m입니다.', park:'예약 사이트에 무료 전용 주차장이 있다고 나옵니다.', q:'경주 메종드클레어'},
+  cheom: {n:'첨성대', a:'경주시 인왕동 839-1', hrs:'09:00~21:00', fee:'무료', tip:'평지입니다. 단단히 다진 흙길입니다.', park:'전용 주차장이 없습니다. 대릉원 공영주차장에서 걸어서 3분입니다.'},
+  museum: {n:'국립경주박물관', a:'경주시 일정로 186', hrs:'10:00~18:00', fee:'무료', tip:'실내입니다. 엘리베이터가 있습니다. 휠체어를 빌려준다는 글이 있습니다.', park:'주차장이 있습니다. 요금은 확인하지 못했습니다.'},
+  godobeol: {n:'고도벌한정식', a:'경주시 숲머리길 112', hrs:'11:00~15:00, 17:00~20:40 · 화요일 쉼', fee:'모름', tip:'한정식입니다. 일요일 점심으로 잡았습니다.', park:'확인하지 못했습니다.'},
+  donggungwon: {n:'경주 동궁원', a:'경주시 보문로 74-14', hrs:'09:30~19:00 · 월요일 쉼', fee:'5,000원', tip:'식물원입니다. 실내라 따뜻합니다.', park:'확인하지 못했습니다.'},
+  bulguksa: {n:'불국사', a:'경주시 불국로 385', hrs:'09:00~17:00 (겨울)', fee:'무료', tip:'대웅전까지 경사로가 있습니다. 전각 둘레는 평탄합니다. 휠체어를 무료로 빌려줍니다. 대웅전은 수리 중일 수 있습니다.', park:'유료. 장애인이 탄 차는 매표소 앞까지 들어갑니다.'},
+  train: {n:'비단벌레 전동차', a:'경주시 황남동 113-15 (매표소)', hrs:'09:00~17:30', fee:'4,000원', tip:'앉아서 첨성대와 계림 둘레를 돕니다. 20분쯤 걸립니다. 겨울에도 다니는지 확인하지 못했습니다.', park:'대릉원 공영주차장을 씁니다.'}
+};
+const SAT = [
+  {t:'14:00', n:'대전 대흥동 출발', leg:'차로 2시간 30분 · 214km'},
+  {t:'16:30', p:'daereung', leg:'차로 10분'},
+  {t:'18:00', p:'galbi', leg:'차로 9분', fix:1},
+  {t:'19:50', p:'wolji', leg:'차로 7분', opt:1},
+  {t:'20:50', p:'stay'}
+];
+const PLANS = [
+  {name:'여유 있게', note:'차로 4~7분씩만 움직입니다. 걷는 구간이 없습니다. 14:20에 끝나 한 시간쯤 남습니다.', drive:47, walk:0, sun:[
+    {t:'09:30', n:'숙소 출발', leg:'차로 7분'},
+    {t:'09:37', p:'cheom', leg:'차로 4분'},
+    {t:'10:41', p:'museum', leg:'차로 6분'},
+    {t:'11:47', p:'godobeol', leg:'차로 4분'},
+    {t:'12:51', p:'donggungwon', leg:'14:21에 끝납니다'},
+    {t:'15:30', n:'경주 출발'}]},
+  {name:'불국사까지', note:'불국사를 넣었습니다. 점심 뒤 차로 18분 갑니다. 14:30에 끝나 바로 대전으로 떠납니다. 불국사에는 경사로가 있습니다.', drive:61, walk:5, sun:[
+    {t:'09:30', n:'숙소 출발', leg:'차로 7분'},
+    {t:'09:37', p:'cheom', leg:'걸어서 5분'},
+    {t:'10:42', p:'train', leg:'차로 4분'},
+    {t:'11:06', p:'museum', leg:'차로 6분'},
+    {t:'12:12', p:'godobeol', leg:'차로 18분'},
+    {t:'13:30', p:'bulguksa', leg:'14:30에 끝납니다'},
+    {t:'15:00', n:'불국사에서 대전으로 출발'}]}
+];
+let cur = 0;
+function item(x){
+  if (!x.p) return h('div', {}, h('div', {class:'it'}, h('summary', {style:'cursor:default'}, h('time', {text:x.t}), h('b', {text:x.n}), h('span'))), x.leg ? h('div', {class:'leg', text:'↓ ' + x.leg}) : null);
+  const p = PL[x.p], q = encodeURIComponent(p.q || ('경주 ' + p.n));
+  const tag = x.fix ? h('span', {class:'tag', text:'시간 고정'}) : x.opt ? h('span', {class:'tag opt', text:'골라서'}) : h('small', {text:'자세히'});
+  return h('div', {}, h('details', {class:'it'}, h('summary', {}, h('time', {text:x.t}), h('b', {text:p.n}), tag),
+    h('div', {class:'more'}, h('p', {text:p.tip}), h('dl', {}, h('dt', {text:'주소'}), h('dd', {text:p.a}), h('dt', {text:'여는 시간'}), h('dd', {text:p.hrs}), h('dt', {text:'값'}), h('dd', {text:p.fee}), h('dt', {text:'주차'}), h('dd', {text:p.park})),
+      h('div', {class:'links'}, h('a', {href:'https://map.kakao.com/link/search/' + q, target:'_blank', rel:'noopener', text:'카카오맵에서 보기'}), h('a', {href:'https://map.naver.com/p/search/' + q, target:'_blank', rel:'noopener', text:'네이버 지도에서 보기'})))),
+    x.leg ? h('div', {class:'leg', text:'↓ ' + x.leg}) : null);
+}
+function render(){ const t = $('tabs'); t.replaceChildren();
+  PLANS.forEach((p,i) => { const b = h('button', {class:'tab', role:'tab', 'aria-selected': String(i === cur), text:p.name}); b.onclick = () => { cur = i; render(); }; t.append(b); });
+  const P = PLANS[cur]; $('tabNote').textContent = P.note; $('sDrive').textContent = P.drive + '분'; $('sWalk').textContent = P.walk + '분';
+  const days = $('days'); days.replaceChildren(
+    h('div', {class:'day'}, h('h3', {text:'12월 5일 (토)'}), h('div', {class:'tl'}, ...SAT.map(item))),
+    h('div', {class:'day'}, h('h3', {text:'12월 6일 (일) · ' + P.name}), h('div', {class:'tl'}, ...P.sun.map(item))));
+}
+render();
+</script>
