@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-02T02:05:03.198Z",
+  "ranAt": "2026-12-02T02:08:49.198Z",
   "keys": {
     "kakao": true,
     "google": true
@@ -1066,8 +1066,12 @@
         }
       },
       "google": {
-        "none": true,
-        "error": null
+        "lat": 35.847023,
+        "lng": 129.21279909999998,
+        "name": "Maison de Clare 메종드클레어",
+        "address": "대한민국 경주시",
+        "businessStatus": "OPERATIONAL",
+        "hours": null
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
