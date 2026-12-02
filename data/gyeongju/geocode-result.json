@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-02T02:15:15.201Z",
+  "ranAt": "2026-12-02T02:17:59.088Z",
   "keys": {
     "kakao": true,
     "google": true
@@ -796,7 +796,10 @@
       "id": "gj-maison-de-claire",
       "name": "메종드클레어",
       "address": null,
-      "existing": null,
+      "existing": {
+        "lat": 35.847023,
+        "lng": 129.212799
+      },
       "kakaoAddress": {
         "none": true,
         "error": null
@@ -809,12 +812,8 @@
         }
       },
       "google": {
-        "lat": 35.847023,
-        "lng": 129.21279909999998,
-        "name": "Maison de Clare 메종드클레어",
-        "address": "대한민국 경주시",
-        "businessStatus": "OPERATIONAL",
-        "hours": null
+        "none": true,
+        "skipped": "이미 좌표가 있다"
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -825,25 +824,7 @@
     {
       "from": "대전 대흥동",
       "to": "영양숯불갈비",
-      "straightMeters": 168946,
-      "kakaoDrive": {
-        "minutes": 151,
-        "meters": 215294
-      },
-      "googleDrive": {
-        "none": true,
-        "error": {
-          "status": 200,
-          "message": "no route returned"
-        }
-      },
-      "googleWalk": {
-        "none": true,
-        "error": {
-          "status": 200,
-          "message": "no route returned"
-        }
-      }
+      "skipped": "좌표 없음"
     },
     {
       "from": "첨성대",
@@ -970,12 +951,11 @@
       }
     },
     "google": {
-      "lat": 36.3229238,
-      "lng": 127.4246503,
-      "name": "대흥동",
-      "address": "대전광역시 중구 대흥동",
-      "businessStatus": null,
-      "hours": null
+      "none": true,
+      "error": {
+        "status": 429,
+        "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
+      }
     }
   }
 }
