@@ -1119,8 +1119,10 @@
     "verification": {
       "status": "unverified",
       "checkedAt": "2026-12-02",
-      "sources": [],
-      "notes": "사용자가 정한 숙소다. 이름만 받았다."
+      "sources": [
+        "https://www.booking.com/hotel/kr/mejongdeukeulreeo.html"
+      ],
+      "notes": "사용자가 정한 숙소다. 이름만 받았다. 구글 장소 검색에서는 찾지 못했다. 예약 사이트에 Maison de Clare라는 경주 숙소가 있고 경주역에서 걸어서 8분, 무료 전용 주차장이 있다고 나온다. 같은 곳인지와 주소는 확인하지 못했다."
     }
   }
 ]

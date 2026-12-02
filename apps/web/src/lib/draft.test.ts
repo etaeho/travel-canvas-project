@@ -13,7 +13,7 @@ describe('draft', () => {
     expect(draft.count).toBe(5);
     expect(draft.withElder).toBe(true);
     expect(draft.arriveAt).toBe('16:30');
-    expect(draft.leaveBy).toBe('');
+    expect(draft.leaveBy).toBe(DEFAULT_REQUEST.leaveBy ?? '');
     expect(draft.picks).toEqual([
       { placeId: GALBI, fixed: { date: '2026-12-05', start: '18:00', end: '19:30' } },
     ]);
@@ -24,7 +24,10 @@ describe('draft', () => {
     expect(request.fixed).toEqual(DEFAULT_REQUEST.fixed);
     expect(request.mustVisit).toEqual([GALBI]);
     expect(request.arriveAt).toBe('16:30');
-    expect('leaveBy' in request).toBe(false);
+    expect(request.leaveBy).toBe(DEFAULT_REQUEST.leaveBy);
+    // A blank leave time must be left out of the request.
+    const blank = buildRequest({ ...draftFromRequest(DEFAULT_REQUEST), leaveBy: '' });
+    expect('leaveBy' in blank).toBe(false);
     const plan = planTrip(request, DEFAULT_PREFS, PLACES);
     const dinner = plan.days[0]!.items.find((i) => i.placeId === GALBI);
     expect(dinner?.start).toBe('18:00');

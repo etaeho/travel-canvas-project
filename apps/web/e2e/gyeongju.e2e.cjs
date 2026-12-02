@@ -192,7 +192,7 @@ test('경주 장면: 질문부터 일정표, 대안 바꾸기, 숙소와 경비�
   // 숙소: 고르면 일정을 다시 짠다.
   await page.getByRole('tab', { name: '숙소' }).click();
   const stays = page.getByTestId('stay');
-  assert.equal(await stays.count(), 3);
+  assert.equal(await stays.count(), require('../../../data/gyeongju/places.json').filter((p) => p.category === 'stay').length);
   assert.match(await stays.first().innerText(), /값 모름/);
   assert.ok(await noOverflow(page), '숙소 탭이 390px에서 가로로 넘친다');
   const hanok = page.locator('[data-testid="stay"][data-place="gj-hwangnamgwan"]');
