@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-02T02:09:54.796Z",
+  "ranAt": "2026-12-02T02:11:05.446Z",
   "keys": {
     "kakao": true,
     "google": true
@@ -23,32 +23,23 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
-        "lat": 35.7898804,
-        "lng": 129.3318909,
-        "name": "대한불교조계종 제11교구 본사 불국사",
-        "address": "경상북도 경주시 불국로 385",
-        "businessStatus": "OPERATIONAL",
-        "hours": [
-          "월요일: 오전 9:00 ~ 오후 6:00",
-          "화요일: 오전 9:00 ~ 오후 6:00",
-          "수요일: 오전 9:00 ~ 오후 6:00",
-          "목요일: 오전 9:00 ~ 오후 6:00",
-          "금요일: 오전 9:00 ~ 오후 6:00",
-          "토요일: 오전 9:00 ~ 오후 6:00",
-          "일요일: 오전 9:00 ~ 오후 6:00"
-        ]
+        "none": true,
+        "error": {
+          "status": 429,
+          "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
+        }
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -65,32 +56,23 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
-        "lat": 35.7951981,
-        "lng": 129.3503599,
-        "name": "대한불교조계종 석굴암(경주)",
-        "address": "경상북도 경주시 석굴로 238",
-        "businessStatus": "OPERATIONAL",
-        "hours": [
-          "월요일: 오전 9:00 ~ 오후 6:00",
-          "화요일: 오전 9:00 ~ 오후 6:00",
-          "수요일: 오전 9:00 ~ 오후 6:00",
-          "목요일: 오전 9:00 ~ 오후 6:00",
-          "금요일: 오전 9:00 ~ 오후 6:00",
-          "토요일: 오전 9:00 ~ 오후 6:00",
-          "일요일: 오전 9:00 ~ 오후 6:00"
-        ]
+        "none": true,
+        "error": {
+          "status": 429,
+          "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
+        }
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -107,32 +89,23 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
-        "lat": 35.8381282,
-        "lng": 129.2108206,
-        "name": "대릉원",
-        "address": "경상북도 경주시 황남동 31-1",
-        "businessStatus": "OPERATIONAL",
-        "hours": [
-          "월요일: 오전 9:00 ~ 오후 10:00",
-          "화요일: 오전 9:00 ~ 오후 10:00",
-          "수요일: 오전 9:00 ~ 오후 10:00",
-          "목요일: 오전 9:00 ~ 오후 10:00",
-          "금요일: 오전 9:00 ~ 오후 10:00",
-          "토요일: 오전 9:00 ~ 오후 10:00",
-          "일요일: 오전 9:00 ~ 오후 10:00"
-        ]
+        "none": true,
+        "error": {
+          "status": 429,
+          "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
+        }
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -149,32 +122,23 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
-        "lat": 35.8347306,
-        "lng": 129.2190014,
-        "name": "첨성대",
-        "address": "경상북도 경주시 인왕동 839-1",
-        "businessStatus": "OPERATIONAL",
-        "hours": [
-          "월요일: 오전 9:00 ~ 오후 10:00",
-          "화요일: 오전 9:00 ~ 오후 10:00",
-          "수요일: 오전 9:00 ~ 오후 10:00",
-          "목요일: 오전 9:00 ~ 오후 10:00",
-          "금요일: 오전 9:00 ~ 오후 10:00",
-          "토요일: 오전 9:00 ~ 오후 10:00",
-          "일요일: 오전 9:00 ~ 오후 10:00"
-        ]
+        "none": true,
+        "error": {
+          "status": 429,
+          "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
+        }
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -191,32 +155,23 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
-        "lat": 35.8348173,
-        "lng": 129.2265645,
-        "name": "동궁과 월지",
-        "address": "경상북도 경주시 원화로 102",
-        "businessStatus": "OPERATIONAL",
-        "hours": [
-          "월요일: 오전 9:00 ~ 오후 10:00",
-          "화요일: 오전 9:00 ~ 오후 10:00",
-          "수요일: 오전 9:00 ~ 오후 10:00",
-          "목요일: 오전 9:00 ~ 오후 10:00",
-          "금요일: 오전 9:00 ~ 오후 10:00",
-          "토요일: 오전 9:00 ~ 오후 10:00",
-          "일요일: 오전 9:00 ~ 오후 10:00"
-        ]
+        "none": true,
+        "error": {
+          "status": 429,
+          "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
+        }
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -233,32 +188,23 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
-        "lat": 35.8293965,
-        "lng": 129.2279056,
-        "name": "국립경주박물관",
-        "address": "경상북도 경주시 일정로 186",
-        "businessStatus": "OPERATIONAL",
-        "hours": [
-          "월요일: 오전 10:00 ~ 오후 6:00",
-          "화요일: 오전 10:00 ~ 오후 6:00",
-          "수요일: 오전 10:00 ~ 오후 6:00",
-          "목요일: 오전 10:00 ~ 오후 6:00",
-          "금요일: 오전 10:00 ~ 오후 6:00",
-          "토요일: 오전 10:00 ~ 오후 6:00",
-          "일요일: 오전 10:00 ~ 오후 6:00"
-        ]
+        "none": true,
+        "error": {
+          "status": 429,
+          "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
+        }
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -275,32 +221,23 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
-        "lat": 35.8291928,
-        "lng": 129.21812130000004,
-        "name": "경주 월정교",
-        "address": "경상북도 경주시 교동 48",
-        "businessStatus": "OPERATIONAL",
-        "hours": [
-          "월요일: 오전 9:00 ~ 오후 10:00",
-          "화요일: 오전 9:00 ~ 오후 10:00",
-          "수요일: 오전 9:00 ~ 오후 10:00",
-          "목요일: 오전 9:00 ~ 오후 10:00",
-          "금요일: 오전 9:00 ~ 오후 10:00",
-          "토요일: 오전 9:00 ~ 오후 10:00",
-          "일요일: 오전 9:00 ~ 오후 10:00"
-        ]
+        "none": true,
+        "error": {
+          "status": 429,
+          "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
+        }
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -317,24 +254,23 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
-        "lat": 35.8359155,
-        "lng": 129.2118338,
-        "name": "포석로 소갈비찜",
-        "address": "경상북도 경주시 포석로1068번길 22",
-        "businessStatus": "OPERATIONAL",
-        "hours": null
+        "none": true,
+        "error": {
+          "status": 429,
+          "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
+        }
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -351,32 +287,23 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
-        "lat": 35.8298626,
-        "lng": 129.2150361,
-        "name": "경주교촌마을",
-        "address": "경상북도 경주시 교동 교촌길 39-2",
-        "businessStatus": "OPERATIONAL",
-        "hours": [
-          "월요일: 24시간 영업",
-          "화요일: 24시간 영업",
-          "수요일: 24시간 영업",
-          "목요일: 24시간 영업",
-          "금요일: 24시간 영업",
-          "토요일: 24시간 영업",
-          "일요일: 24시간 영업"
-        ]
+        "none": true,
+        "error": {
+          "status": 429,
+          "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
+        }
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -393,32 +320,23 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
-        "lat": 36.002445,
-        "lng": 129.2550876,
-        "name": "경주 양동마을",
-        "address": "경상북도 경주시 강동면 양동마을안길 91",
-        "businessStatus": "OPERATIONAL",
-        "hours": [
-          "월요일: 오전 9:00 ~ 오후 5:00",
-          "화요일: 오전 9:00 ~ 오후 5:00",
-          "수요일: 오전 9:00 ~ 오후 5:00",
-          "목요일: 오전 9:00 ~ 오후 5:00",
-          "금요일: 오전 9:00 ~ 오후 5:00",
-          "토요일: 오전 9:00 ~ 오후 5:00",
-          "일요일: 오전 9:00 ~ 오후 5:00"
-        ]
+        "none": true,
+        "error": {
+          "status": 429,
+          "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
+        }
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -435,24 +353,23 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
-        "lat": 35.833050799999995,
-        "lng": 129.21344850000003,
-        "name": "황남맷돌순두부",
-        "address": "경상북도 경주시 놋전2길 3",
-        "businessStatus": "CLOSED_PERMANENTLY",
-        "hours": null
+        "none": true,
+        "error": {
+          "status": 429,
+          "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
+        }
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -469,32 +386,23 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
-        "lat": 35.8351173,
-        "lng": 129.2148305,
-        "name": "대릉원본가 Daereungwon bonga",
-        "address": "경상북도 경주시 황남동 포석로1050번길 39-21",
-        "businessStatus": "OPERATIONAL",
-        "hours": [
-          "월요일: 오전 10:00 ~ 오후 8:00",
-          "화요일: 오전 10:00 ~ 오후 8:00",
-          "수요일: 오전 10:00 ~ 오후 8:00",
-          "목요일: 오전 10:00 ~ 오후 8:00",
-          "금요일: 오전 10:00 ~ 오후 8:00",
-          "토요일: 오전 10:00 ~ 오후 8:00",
-          "일요일: 오전 10:00 ~ 오후 8:00"
-        ]
+        "none": true,
+        "error": {
+          "status": 429,
+          "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
+        }
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -511,32 +419,23 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
-        "lat": 35.8408052,
-        "lng": 129.2483993,
-        "name": "전통맷돌순두부",
-        "address": "경상북도 경주시 보문동 103",
-        "businessStatus": "OPERATIONAL",
-        "hours": [
-          "월요일: 오전 8:00 ~ 오후 9:00",
-          "화요일: 오전 8:00 ~ 오후 9:00",
-          "수요일: 오전 8:00 ~ 오후 9:00",
-          "목요일: 오전 8:00 ~ 오후 9:00",
-          "금요일: 오전 8:00 ~ 오후 9:00",
-          "토요일: 오전 8:00 ~ 오후 9:00",
-          "일요일: 오전 8:00 ~ 오후 9:00"
-        ]
+        "none": true,
+        "error": {
+          "status": 429,
+          "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
+        }
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -553,32 +452,23 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
-        "lat": 35.8404995,
-        "lng": 129.2486543,
-        "name": "고도벌한정식 | GODOBEOL HANJUNGSIK",
-        "address": "경상북도 경주시 숲머리길 112",
-        "businessStatus": "OPERATIONAL",
-        "hours": [
-          "월요일: 오전 11:00 ~ 오후 3:00, 오후 5:00~8:40",
-          "화요일: 휴무일",
-          "수요일: 오전 11:00 ~ 오후 3:00, 오후 5:00~8:40",
-          "목요일: 오전 11:00 ~ 오후 3:00, 오후 5:00~8:40",
-          "금요일: 오전 11:00 ~ 오후 3:00, 오후 5:00~8:40",
-          "토요일: 오전 11:00 ~ 오후 3:00, 오후 5:00~8:40",
-          "일요일: 오전 11:00 ~ 오후 3:00, 오후 5:00~8:40"
-        ]
+        "none": true,
+        "error": {
+          "status": 429,
+          "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
+        }
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -595,24 +485,23 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
-        "lat": 35.793823599999996,
-        "lng": 129.3130661,
-        "name": "늘봄",
-        "address": "경상북도 경주시 하동 681",
-        "businessStatus": "OPERATIONAL",
-        "hours": null
+        "none": true,
+        "error": {
+          "status": 429,
+          "message": "Quota exceeded for quota metric 'SearchTextRequest' and limit 'SearchTextRequest per day' of service 'places.googleapis.com' for consumer 'project_number:634667142755'."
+        }
       },
       "gapKakaoGoogleMeters": null,
       "gapKakaoAddressKeywordMeters": null,
@@ -629,15 +518,15 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
@@ -662,15 +551,15 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
@@ -695,15 +584,15 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
@@ -728,15 +617,15 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
@@ -761,15 +650,15 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
@@ -794,15 +683,15 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
@@ -827,15 +716,15 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
@@ -860,15 +749,15 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
@@ -893,15 +782,15 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
@@ -926,15 +815,15 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
@@ -959,15 +848,15 @@
       "kakaoAddress": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
@@ -993,8 +882,8 @@
       "kakaoKeyword": {
         "none": true,
         "error": {
-          "status": 403,
-          "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
         }
       },
       "google": {
@@ -1018,10 +907,13 @@
     {
       "from": "첨성대",
       "to": "영양숯불갈비",
-      "straightMeters": 1550,
+      "straightMeters": 1551,
       "kakaoDrive": {
-        "minutes": 9,
-        "meters": 2998
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
+        }
       },
       "googleDrive": {
         "none": true,
@@ -1041,10 +933,13 @@
     {
       "from": "대릉원·천마총",
       "to": "첨성대",
-      "straightMeters": 829,
+      "straightMeters": 737,
       "kakaoDrive": {
-        "minutes": 5,
-        "meters": 1261
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
+        }
       },
       "googleDrive": {
         "none": true,
@@ -1064,10 +959,13 @@
     {
       "from": "불국사",
       "to": "석굴암",
-      "straightMeters": 1768,
+      "straightMeters": 1627,
       "kakaoDrive": {
-        "minutes": 18,
-        "meters": 8699
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
+        }
       },
       "googleDrive": {
         "none": true,
@@ -1087,10 +985,13 @@
     {
       "from": "영양숯불갈비",
       "to": "동궁과 월지",
-      "straightMeters": 1988,
+      "straightMeters": 2040,
       "kakaoDrive": {
-        "minutes": 10,
-        "meters": 3866
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
+        }
       },
       "googleDrive": {
         "none": true,
@@ -1110,10 +1011,13 @@
     {
       "from": "동궁과 월지",
       "to": "불국사",
-      "straightMeters": 10732,
+      "straightMeters": 10698,
       "kakaoDrive": {
-        "minutes": 20,
-        "meters": 13475
+        "none": true,
+        "error": {
+          "status": 401,
+          "message": "KA Header is required but neither os nor origin field is given"
+        }
       },
       "googleDrive": {
         "none": true,
@@ -1135,8 +1039,8 @@
     "kakao": {
       "none": true,
       "error": {
-        "status": 403,
-        "message": "App(출퇴근알리미) disabled OPEN_MAP_AND_LOCAL service."
+        "status": 401,
+        "message": "KA Header is required but neither os nor origin field is given"
       }
     },
     "google": {

@@ -1,0 +1,2111 @@
+{
+ "fetchedAt": "2026-12-02T02:11:16.444Z",
+ "source": "kakao-mobility",
+ "note": "한 방향만 쟀다. 반대 방향도 같은 값으로 쓴다.",
+ "minutes": {},
+ "meters": {},
+ "failed": [
+  {
+   "key": "gj-bulguksa|gj-seokguram",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-bulguksa|gj-daereungwon",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-bulguksa|gj-cheomseongdae",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-bulguksa|gj-donggung-wolji",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-bulguksa|gj-national-museum",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-bulguksa|gj-woljeonggyo",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-bulguksa|gj-hwangnidan-gil",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-bulguksa|gj-gyochon-village",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-bulguksa|gj-yangdong-village",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-bulguksa|gj-daereungwon-bonga",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-bulguksa|gj-jeontong-maetdol-sundubu",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-bulguksa|gj-godobeol-hanjeongsik",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-bulguksa|gj-neulbom",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-bulguksa|gj-ureonggaksi-ssambap",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-bulguksa|gj-sugaseong-eupseong",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-bulguksa|gj-aden",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-bulguksa|gj-1894-sarangchae",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-bulguksa|gj-bitkkuri",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-bulguksa|gj-lahan-select",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-bulguksa|gj-hilton",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-bulguksa|gj-hwangnamgwan",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-bulguksa|gj-bidanbeolle-car",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-bulguksa|gj-donggungwon",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-bulguksa|gj-yeongyang-sutbul-galbi",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-seokguram|gj-daereungwon",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-seokguram|gj-cheomseongdae",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-seokguram|gj-donggung-wolji",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-seokguram|gj-national-museum",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-seokguram|gj-woljeonggyo",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-seokguram|gj-hwangnidan-gil",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-seokguram|gj-gyochon-village",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-seokguram|gj-yangdong-village",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-seokguram|gj-daereungwon-bonga",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-seokguram|gj-jeontong-maetdol-sundubu",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-seokguram|gj-godobeol-hanjeongsik",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-seokguram|gj-neulbom",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-seokguram|gj-ureonggaksi-ssambap",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-seokguram|gj-sugaseong-eupseong",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-seokguram|gj-aden",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-seokguram|gj-1894-sarangchae",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-seokguram|gj-bitkkuri",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-seokguram|gj-lahan-select",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-seokguram|gj-hilton",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-seokguram|gj-hwangnamgwan",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-seokguram|gj-bidanbeolle-car",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-seokguram|gj-donggungwon",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-seokguram|gj-yeongyang-sutbul-galbi",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-daereungwon|gj-cheomseongdae",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-daereungwon|gj-donggung-wolji",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-daereungwon|gj-national-museum",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-daereungwon|gj-woljeonggyo",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-daereungwon|gj-hwangnidan-gil",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-daereungwon|gj-gyochon-village",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-daereungwon|gj-yangdong-village",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-daereungwon|gj-daereungwon-bonga",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-daereungwon|gj-jeontong-maetdol-sundubu",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-daereungwon|gj-godobeol-hanjeongsik",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-daereungwon|gj-neulbom",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-daereungwon|gj-ureonggaksi-ssambap",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-daereungwon|gj-sugaseong-eupseong",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-daereungwon|gj-aden",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-daereungwon|gj-1894-sarangchae",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-daereungwon|gj-bitkkuri",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-daereungwon|gj-lahan-select",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-daereungwon|gj-hilton",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-daereungwon|gj-hwangnamgwan",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-daereungwon|gj-bidanbeolle-car",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-daereungwon|gj-donggungwon",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-daereungwon|gj-yeongyang-sutbul-galbi",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-cheomseongdae|gj-donggung-wolji",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-cheomseongdae|gj-national-museum",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-cheomseongdae|gj-woljeonggyo",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-cheomseongdae|gj-hwangnidan-gil",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-cheomseongdae|gj-gyochon-village",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-cheomseongdae|gj-yangdong-village",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-cheomseongdae|gj-daereungwon-bonga",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-cheomseongdae|gj-jeontong-maetdol-sundubu",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-cheomseongdae|gj-godobeol-hanjeongsik",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-cheomseongdae|gj-neulbom",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-cheomseongdae|gj-ureonggaksi-ssambap",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-cheomseongdae|gj-sugaseong-eupseong",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-cheomseongdae|gj-aden",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-cheomseongdae|gj-1894-sarangchae",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-cheomseongdae|gj-bitkkuri",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-cheomseongdae|gj-lahan-select",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-cheomseongdae|gj-hilton",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-cheomseongdae|gj-hwangnamgwan",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-cheomseongdae|gj-bidanbeolle-car",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-cheomseongdae|gj-donggungwon",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-cheomseongdae|gj-yeongyang-sutbul-galbi",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-donggung-wolji|gj-national-museum",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-donggung-wolji|gj-woljeonggyo",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-donggung-wolji|gj-hwangnidan-gil",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-donggung-wolji|gj-gyochon-village",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-donggung-wolji|gj-yangdong-village",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-donggung-wolji|gj-daereungwon-bonga",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-donggung-wolji|gj-jeontong-maetdol-sundubu",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-donggung-wolji|gj-godobeol-hanjeongsik",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-donggung-wolji|gj-neulbom",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-donggung-wolji|gj-ureonggaksi-ssambap",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-donggung-wolji|gj-sugaseong-eupseong",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-donggung-wolji|gj-aden",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-donggung-wolji|gj-1894-sarangchae",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-donggung-wolji|gj-bitkkuri",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-donggung-wolji|gj-lahan-select",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-donggung-wolji|gj-hilton",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-donggung-wolji|gj-hwangnamgwan",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-donggung-wolji|gj-bidanbeolle-car",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-donggung-wolji|gj-donggungwon",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-donggung-wolji|gj-yeongyang-sutbul-galbi",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-national-museum|gj-woljeonggyo",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-national-museum|gj-hwangnidan-gil",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-national-museum|gj-gyochon-village",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-national-museum|gj-yangdong-village",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-national-museum|gj-daereungwon-bonga",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-national-museum|gj-jeontong-maetdol-sundubu",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-national-museum|gj-godobeol-hanjeongsik",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-national-museum|gj-neulbom",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-national-museum|gj-ureonggaksi-ssambap",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-national-museum|gj-sugaseong-eupseong",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-national-museum|gj-aden",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-national-museum|gj-1894-sarangchae",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-national-museum|gj-bitkkuri",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-national-museum|gj-lahan-select",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-national-museum|gj-hilton",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-national-museum|gj-hwangnamgwan",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-national-museum|gj-bidanbeolle-car",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-national-museum|gj-donggungwon",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-national-museum|gj-yeongyang-sutbul-galbi",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-woljeonggyo|gj-hwangnidan-gil",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-woljeonggyo|gj-gyochon-village",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-woljeonggyo|gj-yangdong-village",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-woljeonggyo|gj-daereungwon-bonga",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-woljeonggyo|gj-jeontong-maetdol-sundubu",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-woljeonggyo|gj-godobeol-hanjeongsik",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-woljeonggyo|gj-neulbom",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-woljeonggyo|gj-ureonggaksi-ssambap",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-woljeonggyo|gj-sugaseong-eupseong",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-woljeonggyo|gj-aden",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-woljeonggyo|gj-1894-sarangchae",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-woljeonggyo|gj-bitkkuri",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-woljeonggyo|gj-lahan-select",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-woljeonggyo|gj-hilton",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-woljeonggyo|gj-hwangnamgwan",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-woljeonggyo|gj-bidanbeolle-car",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-woljeonggyo|gj-donggungwon",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-woljeonggyo|gj-yeongyang-sutbul-galbi",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-hwangnidan-gil|gj-gyochon-village",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-hwangnidan-gil|gj-yangdong-village",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-hwangnidan-gil|gj-daereungwon-bonga",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-hwangnidan-gil|gj-jeontong-maetdol-sundubu",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-hwangnidan-gil|gj-godobeol-hanjeongsik",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-hwangnidan-gil|gj-neulbom",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-hwangnidan-gil|gj-ureonggaksi-ssambap",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-hwangnidan-gil|gj-sugaseong-eupseong",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-hwangnidan-gil|gj-aden",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-hwangnidan-gil|gj-1894-sarangchae",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-hwangnidan-gil|gj-bitkkuri",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-hwangnidan-gil|gj-lahan-select",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-hwangnidan-gil|gj-hilton",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-hwangnidan-gil|gj-hwangnamgwan",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-hwangnidan-gil|gj-bidanbeolle-car",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-hwangnidan-gil|gj-donggungwon",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-hwangnidan-gil|gj-yeongyang-sutbul-galbi",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-gyochon-village|gj-yangdong-village",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-gyochon-village|gj-daereungwon-bonga",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-gyochon-village|gj-jeontong-maetdol-sundubu",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-gyochon-village|gj-godobeol-hanjeongsik",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-gyochon-village|gj-neulbom",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-gyochon-village|gj-ureonggaksi-ssambap",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-gyochon-village|gj-sugaseong-eupseong",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-gyochon-village|gj-aden",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-gyochon-village|gj-1894-sarangchae",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-gyochon-village|gj-bitkkuri",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-gyochon-village|gj-lahan-select",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-gyochon-village|gj-hilton",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-gyochon-village|gj-hwangnamgwan",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-gyochon-village|gj-bidanbeolle-car",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-gyochon-village|gj-donggungwon",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-gyochon-village|gj-yeongyang-sutbul-galbi",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-yangdong-village|gj-daereungwon-bonga",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-yangdong-village|gj-jeontong-maetdol-sundubu",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-yangdong-village|gj-godobeol-hanjeongsik",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-yangdong-village|gj-neulbom",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-yangdong-village|gj-ureonggaksi-ssambap",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-yangdong-village|gj-sugaseong-eupseong",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-yangdong-village|gj-aden",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-yangdong-village|gj-1894-sarangchae",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-yangdong-village|gj-bitkkuri",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-yangdong-village|gj-lahan-select",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-yangdong-village|gj-hilton",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-yangdong-village|gj-hwangnamgwan",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-yangdong-village|gj-bidanbeolle-car",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-yangdong-village|gj-donggungwon",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-yangdong-village|gj-yeongyang-sutbul-galbi",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-daereungwon-bonga|gj-jeontong-maetdol-sundubu",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-daereungwon-bonga|gj-godobeol-hanjeongsik",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-daereungwon-bonga|gj-neulbom",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-daereungwon-bonga|gj-ureonggaksi-ssambap",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-daereungwon-bonga|gj-sugaseong-eupseong",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-daereungwon-bonga|gj-aden",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-daereungwon-bonga|gj-1894-sarangchae",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-daereungwon-bonga|gj-bitkkuri",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-daereungwon-bonga|gj-lahan-select",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-daereungwon-bonga|gj-hilton",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-daereungwon-bonga|gj-hwangnamgwan",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-daereungwon-bonga|gj-bidanbeolle-car",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-daereungwon-bonga|gj-donggungwon",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-daereungwon-bonga|gj-yeongyang-sutbul-galbi",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-jeontong-maetdol-sundubu|gj-godobeol-hanjeongsik",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-jeontong-maetdol-sundubu|gj-neulbom",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-jeontong-maetdol-sundubu|gj-ureonggaksi-ssambap",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-jeontong-maetdol-sundubu|gj-sugaseong-eupseong",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-jeontong-maetdol-sundubu|gj-aden",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-jeontong-maetdol-sundubu|gj-1894-sarangchae",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-jeontong-maetdol-sundubu|gj-bitkkuri",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-jeontong-maetdol-sundubu|gj-lahan-select",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-jeontong-maetdol-sundubu|gj-hilton",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-jeontong-maetdol-sundubu|gj-hwangnamgwan",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-jeontong-maetdol-sundubu|gj-bidanbeolle-car",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-jeontong-maetdol-sundubu|gj-donggungwon",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-jeontong-maetdol-sundubu|gj-yeongyang-sutbul-galbi",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-godobeol-hanjeongsik|gj-neulbom",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-godobeol-hanjeongsik|gj-ureonggaksi-ssambap",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-godobeol-hanjeongsik|gj-sugaseong-eupseong",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-godobeol-hanjeongsik|gj-aden",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-godobeol-hanjeongsik|gj-1894-sarangchae",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-godobeol-hanjeongsik|gj-bitkkuri",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-godobeol-hanjeongsik|gj-lahan-select",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-godobeol-hanjeongsik|gj-hilton",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-godobeol-hanjeongsik|gj-hwangnamgwan",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-godobeol-hanjeongsik|gj-bidanbeolle-car",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-godobeol-hanjeongsik|gj-donggungwon",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-godobeol-hanjeongsik|gj-yeongyang-sutbul-galbi",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-neulbom|gj-ureonggaksi-ssambap",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-neulbom|gj-sugaseong-eupseong",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-neulbom|gj-aden",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-neulbom|gj-1894-sarangchae",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-neulbom|gj-bitkkuri",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-neulbom|gj-lahan-select",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-neulbom|gj-hilton",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-neulbom|gj-hwangnamgwan",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-neulbom|gj-bidanbeolle-car",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-neulbom|gj-donggungwon",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-neulbom|gj-yeongyang-sutbul-galbi",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-ureonggaksi-ssambap|gj-sugaseong-eupseong",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-ureonggaksi-ssambap|gj-aden",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-ureonggaksi-ssambap|gj-1894-sarangchae",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-ureonggaksi-ssambap|gj-bitkkuri",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-ureonggaksi-ssambap|gj-lahan-select",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-ureonggaksi-ssambap|gj-hilton",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-ureonggaksi-ssambap|gj-hwangnamgwan",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-ureonggaksi-ssambap|gj-bidanbeolle-car",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-ureonggaksi-ssambap|gj-donggungwon",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-ureonggaksi-ssambap|gj-yeongyang-sutbul-galbi",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-sugaseong-eupseong|gj-aden",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-sugaseong-eupseong|gj-1894-sarangchae",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-sugaseong-eupseong|gj-bitkkuri",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-sugaseong-eupseong|gj-lahan-select",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-sugaseong-eupseong|gj-hilton",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-sugaseong-eupseong|gj-hwangnamgwan",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-sugaseong-eupseong|gj-bidanbeolle-car",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-sugaseong-eupseong|gj-donggungwon",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-sugaseong-eupseong|gj-yeongyang-sutbul-galbi",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-aden|gj-1894-sarangchae",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-aden|gj-bitkkuri",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-aden|gj-lahan-select",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-aden|gj-hilton",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-aden|gj-hwangnamgwan",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-aden|gj-bidanbeolle-car",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-aden|gj-donggungwon",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-aden|gj-yeongyang-sutbul-galbi",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-1894-sarangchae|gj-bitkkuri",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-1894-sarangchae|gj-lahan-select",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-1894-sarangchae|gj-hilton",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-1894-sarangchae|gj-hwangnamgwan",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-1894-sarangchae|gj-bidanbeolle-car",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-1894-sarangchae|gj-donggungwon",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-1894-sarangchae|gj-yeongyang-sutbul-galbi",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-bitkkuri|gj-lahan-select",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-bitkkuri|gj-hilton",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-bitkkuri|gj-hwangnamgwan",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-bitkkuri|gj-bidanbeolle-car",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-bitkkuri|gj-donggungwon",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-bitkkuri|gj-yeongyang-sutbul-galbi",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-lahan-select|gj-hilton",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-lahan-select|gj-hwangnamgwan",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-lahan-select|gj-bidanbeolle-car",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-lahan-select|gj-donggungwon",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-lahan-select|gj-yeongyang-sutbul-galbi",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-hilton|gj-hwangnamgwan",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-hilton|gj-bidanbeolle-car",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-hilton|gj-donggungwon",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-hilton|gj-yeongyang-sutbul-galbi",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-hwangnamgwan|gj-bidanbeolle-car",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-hwangnamgwan|gj-donggungwon",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-hwangnamgwan|gj-yeongyang-sutbul-galbi",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-bidanbeolle-car|gj-donggungwon",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-bidanbeolle-car|gj-yeongyang-sutbul-galbi",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  },
+  {
+   "key": "gj-donggungwon|gj-yeongyang-sutbul-galbi",
+   "error": {
+    "status": 401,
+    "message": "KA Header is required but neither os nor origin field is given"
+   }
+  }
+ ],
+ "fromOrigin": {},
+ "origin": null
+}
