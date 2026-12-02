@@ -11,7 +11,7 @@ describe('warnings name the real cause', () => {
 
   it('(a) says there is no restaurant when the list has none', () => {
     const plan = planTrip(request({ mustVisit: ['A'] }), prefs(), [sight]);
-    expect(plan.warnings).toContain('12월 5일(토) 점심: 장소 목록에 넣을 식당이 없다.');
+    expect(plan.warnings).toContain('12월 5일(토) 점심: 장소 목록에 넣을 식당이 없습니다.');
     expect(plan.warnings.some((w) => w.includes('좌표'))).toBe(false);
   });
 
@@ -22,8 +22,8 @@ describe('warnings name the real cause', () => {
       place('M2', 'meal', 0.001, 0, { hours: [{ days: [6], open: '15:00', close: '16:30' }] }),
     ];
     const plan = planTrip(request({ mustVisit: ['A'] }), prefs(), places);
-    expect(plan.warnings).toContain('12월 5일(토) 점심: 그 시간에 문 여는 식당이 없다.');
-    expect(plan.warnings).toContain('12월 5일(토) 저녁: 그 시간에 문 여는 식당이 없다.');
+    expect(plan.warnings).toContain('12월 5일(토) 점심: 그 시간에 문 여는 식당이 없습니다.');
+    expect(plan.warnings).toContain('12월 5일(토) 저녁: 그 시간에 문 여는 식당이 없습니다.');
   });
 
   it('(c) says how many restaurants were skipped for missing coordinates', () => {
@@ -36,11 +36,11 @@ describe('warnings name the real cause', () => {
       place('H1', 'stay', 0, 0, noCoords),
     ];
     const plan = planTrip(request({ mustVisit: ['A'] }), prefs(), places);
-    expect(plan.warnings).toContain('12월 5일(토) 점심: 좌표가 없어 넣지 못한 식당이 2곳이다.');
+    expect(plan.warnings).toContain('12월 5일(토) 점심: 좌표가 없어 넣지 못한 식당이 2곳입니다.');
     expect(allItems(plan).some((i) => i.category === 'meal')).toBe(false);
     // One trip-level line with the count per category.
     const tripLevel = plan.warnings.filter((w) => w.startsWith('좌표가 없는 곳'));
-    expect(tripLevel).toEqual(['좌표가 없는 곳은 자동으로 넣지 못했다: 숙소 1곳, 식당 3곳, 카페 1곳.']);
+    expect(tripLevel).toEqual(['좌표가 없는 곳은 자동으로 넣지 못했습니다: 숙소 1곳, 식당 3곳, 카페 1곳.']);
   });
 
   it('does not count a place without coordinates that the user put in the plan', () => {
@@ -48,7 +48,7 @@ describe('warnings name the real cause', () => {
     const plan = planTrip(request({ mustVisit: ['A', 'M1'] }), prefs(), places);
     expect(find(plan, 'M1')).toBeDefined();
     expect(plan.warnings.some((w) => w.startsWith('좌표가 없는 곳'))).toBe(false);
-    expect(plan.warnings.some((w) => w.includes('좌표가 없어 이동 시간을 계산하지 못했다'))).toBe(true);
+    expect(plan.warnings.some((w) => w.includes('좌표가 없어 이동 시간을 계산하지 못했습니다'))).toBe(true);
   });
 
   it('keeps the trip-level line after a swap', () => {
@@ -60,7 +60,7 @@ describe('warnings name the real cause', () => {
     ];
     const req = request({ mustVisit: ['A'] });
     const plan = planTrip(req, prefs(), places);
-    const line = '좌표가 없는 곳은 자동으로 넣지 못했다: 카페 1곳.';
+    const line = '좌표가 없는 곳은 자동으로 넣지 못했습니다: 카페 1곳.';
     expect(plan.warnings).toContain(line);
     expect(plan.warnings.filter((w) => w === line)).toHaveLength(1);
   });
@@ -110,7 +110,7 @@ describe('arrival and departure', () => {
       places.slice(0, 5),
     );
     for (const id of ['A', 'B', 'C']) expect(find(plan, id)).toBeDefined();
-    expect(plan.warnings.some((w) => w.includes('10:30까지 끝나지 않는다'))).toBe(true);
+    expect(plan.warnings.some((w) => w.includes('10:30까지 끝나지 않습니다'))).toBe(true);
     // Nothing is added on top of a day that is already too full.
     expect(allItems(plan)).toHaveLength(3);
   });
@@ -149,11 +149,11 @@ describe('elder care', () => {
   it('keeps such a place when it is a must-visit and quotes its elderNote', () => {
     const plan = planTrip(request({ party: elder, mustVisit: ['S'] }), prefs(), [flat, steep]);
     expect(find(plan, 'S')!.mine).toBe(true);
-    expect(plan.warnings).toContain('테스트 장소 S: 어르신이 다니기 어려울 수 있다. "계단이 108개다."');
+    expect(plan.warnings).toContain('테스트 장소 S: 어르신이 다니기 어려울 수 있습니다. "계단이 108개다."');
 
     const noNote = { ...steep, elderNote: null };
     const plan2 = planTrip(request({ party: elder, mustVisit: ['S'] }), prefs(), [flat, noNote]);
-    expect(plan2.warnings).toContain('테스트 장소 S: 어르신이 다니기 어려울 수 있다.');
+    expect(plan2.warnings).toContain('테스트 장소 S: 어르신이 다니기 어려울 수 있습니다.');
 
     const young = planTrip(request({ mustVisit: ['S'] }), prefs(), [flat, steep]);
     expect(young.warnings.some((w) => w.includes('어르신'))).toBe(false);
@@ -192,8 +192,8 @@ describe('night views', () => {
     expect(find(plan, 'N')!.start >= '17:00').toBe(true);
     expect(find(plan, 'N')!.status).toBe('ok');
     expect(plan.days[0]!.order.nightMoved).toBe(true);
-    expect(explainOrder(plan, 0)).toContain('야경이 좋은 곳은 저녁으로 옮겼다');
-    expect(plan.warnings).toEqual(expect.not.arrayContaining([expect.stringContaining('끝나지 않는다')]));
+    expect(explainOrder(plan, 0)).toContain('야경이 좋은 곳은 저녁으로 옮겼습니다');
+    expect(plan.warnings).toEqual(expect.not.arrayContaining([expect.stringContaining('끝나지 않습니다')]));
 
     const plain = planTrip(request({ mustVisit: must }), prefs(), line({ tags: [] }));
     expect(find(plain, 'N')!.start < '17:00').toBe(true);
@@ -222,7 +222,7 @@ describe('night views', () => {
     expect(find(plan, 'N')!.start < '17:00').toBe(true);
     const fixed = find(plan, 'M1')!;
     expect([fixed.start, fixed.end]).toEqual(['16:50', '20:20']);
-    expect(plan.warnings.some((w) => w.includes('가기 어렵다'))).toBe(false);
+    expect(plan.warnings.some((w) => w.includes('가기 어렵습니다'))).toBe(false);
   });
 
   it('keeps the daytime slot when the party leaves before evening', () => {

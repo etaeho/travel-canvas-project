@@ -88,7 +88,7 @@ describe('auto-pick distance cap', () => {
     const farMeal = place('FM', 'meal', 0.09, 0);
     const plan = planTrip(request(twoDays), prefs({ hasCar: true }), [stay, near, farMeal]);
     expect(ids(plan)).not.toContain('FM');
-    expect(plan.warnings).toContain('12월 5일(토) 점심: 차로 30분 안에 있는 식당이 없다.');
+    expect(plan.warnings).toContain('12월 5일(토) 점심: 차로 30분 안에 있는 식당이 없습니다.');
   });
 });
 
@@ -117,10 +117,10 @@ describe('a fixed item without coordinates', () => {
   it('has null legs to and from it, each with a warning', () => {
     expect(items[at]!.legFromPrev).toBeNull();
     expect(items[at + 1]!.legFromPrev).toBeNull();
-    const missing = plan.warnings.filter((w) => w.includes('좌표가 없어 이동 시간을 계산하지 못했다'));
+    const missing = plan.warnings.filter((w) => w.includes('좌표가 없어 이동 시간을 계산하지 못했습니다'));
     expect(missing).toHaveLength(2);
     expect(missing.every((w) => w.includes('테스트 장소 M'))).toBe(true);
-    expect(plan.warnings.some((w) => w.includes('가기 어렵다'))).toBe(false);
+    expect(plan.warnings.some((w) => w.includes('가기 어렵습니다'))).toBe(false);
   });
 
   it('still orders the neighbours along the line', () => {

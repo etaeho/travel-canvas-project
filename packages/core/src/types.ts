@@ -86,8 +86,16 @@ export interface Alternative {
   name: string;
   /** Korean, one line */
   reason: string;
-  delta: { walkMinutes: number; driveMinutes: number; costPerPerson: number };
+  delta: {
+    walkMinutes: number;
+    driveMinutes: number;
+    costPerPerson: number;
+    /** true when that part could not be computed. The number is then not a real difference. */
+    unknown: { travel: boolean; cost: boolean };
+  };
 }
+
+export type ItemStatus = 'ok' | 'closed' | 'afterHours' | 'unverified';
 
 export interface PlanItem {
   placeId: string;
@@ -101,7 +109,10 @@ export interface PlanItem {
   /** user-fixed time */
   fixed: boolean;
   legFromPrev: Leg | null;
-  status: 'ok' | 'closed' | 'unverified';
+  /**
+   * closed: the place does not open that day. afterHours: it opens that day, but not at this time.
+   */
+  status: ItemStatus;
   alternatives: Alternative[];
 }
 
@@ -118,6 +129,8 @@ export interface OrderStats {
   method: 'exhaustive' | 'heuristic';
   /** a night-view place was moved to the evening, changing the order */
   nightMoved: boolean;
+  /** ids of night-view places that day that still start before 17:00 */
+  nightDaytime: string[];
 }
 
 export interface PlanDay {
@@ -145,4 +158,15 @@ export interface PlanContext {
   prefs: Prefs;
   places: Place[];
   travelTable?: TravelTable;
+}
+
+export interface CostBreakdown {
+  /** KRW per person. A stay is counted once per night. */
+  byCategory: Record<Category, number>;
+  /** places in the plan whose price is not known; they add 0 */
+  unknownPlaceIds: string[];
+  /** per person; equals plan.totals.costPerPerson */
+  total: number;
+  /** total x party.count */
+  totalForParty: number;
 }

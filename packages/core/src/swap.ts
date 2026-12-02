@@ -37,17 +37,17 @@ export function swapItem(
 ): Plan {
   const day = plan.days[dayIndex];
   const target = day?.items[itemIndex];
-  if (!day || !target) throw new SwapError('OUT_OF_RANGE', '바꿀 일정을 찾지 못했다.');
-  if (target.fixed) throw new SwapError('FIXED', `${target.name}: 시간을 정한 일정은 바꿀 수 없다.`);
-  if (target.mine) throw new SwapError('MINE', `${target.name}: 꼭 갈 곳은 바꿀 수 없다.`);
+  if (!day || !target) throw new SwapError('OUT_OF_RANGE', '바꿀 일정을 찾지 못했습니다.');
+  if (target.fixed) throw new SwapError('FIXED', `${target.name}: 시간을 정한 일정은 바꿀 수 없습니다.`);
+  if (target.mine) throw new SwapError('MINE', `${target.name}: 꼭 갈 곳은 바꿀 수 없습니다.`);
   if (!target.alternatives.some((a) => a.placeId === altPlaceId)) {
-    throw new SwapError('NOT_ALTERNATIVE', `${target.name}: 추천한 대안이 아니다. (${altPlaceId})`);
+    throw new SwapError('NOT_ALTERNATIVE', `${target.name}: 추천한 대안이 아닙니다. (${altPlaceId})`);
   }
 
   const byId = new Map(ctx.places.map((p) => [p.id, p]));
   const lookup = (id: string) => {
     const p = byId.get(id);
-    if (!p) throw new SwapError('UNKNOWN_PLACE', `장소 목록에 없는 곳이다: ${id}`);
+    if (!p) throw new SwapError('UNKNOWN_PLACE', `장소 목록에 없는 곳입니다: ${id}`);
     return p;
   };
 
@@ -96,7 +96,7 @@ export function swapItem(
 
   const days = plan.days.map((d, i) =>
     i === dayIndex
-      ? { date: d.date, items, order: orderStats(items, { ...search, nightMoved: d.order.nightMoved }) }
+      ? { date: d.date, items, order: orderStats(items, { ...search, nightMoved: d.order.nightMoved }, byId) }
       : (JSON.parse(JSON.stringify(d)) as typeof d),
   );
   fillAlternatives(days, ctx, leg, { dayIndex, itemIndex, placeId: target.placeId });

@@ -11,8 +11,11 @@ import type {
   TripRequest,
 } from './types';
 
-export const DEFAULT_DAY_START = toMin('09:30');
-export const DEFAULT_DAY_END = toMin('20:30');
+/** 'HH:MM'. A day starts and ends here unless arriveAt or leaveBy says otherwise. */
+export const DAY_START_DEFAULT = '09:30';
+export const DAY_END_DEFAULT = '20:30';
+export const DEFAULT_DAY_START = toMin(DAY_START_DEFAULT);
+export const DEFAULT_DAY_END = toMin(DAY_END_DEFAULT);
 /** a place with this tag is best seen in the evening */
 export const NIGHT_TAG = '야경';
 export const NIGHT_START = toMin('17:00');
@@ -111,7 +114,7 @@ const isNightEntry = (e: Entry): boolean =>
   e.kind === 'free' && e.slot === null && e.place.tags.includes(NIGHT_TAG);
 
 /** true when the place's hours and the day's end allow a visit starting at 17:00 or later */
-function nightPossible(place: Place, ctx: DayCtx): boolean {
+export function nightPossible(place: Place, ctx: Pick<DayCtx, 'weekday' | 'dayEnd'>): boolean {
   const duration = stayOf(place);
   const ivs = openIntervals(place, ctx.weekday);
   if (ivs === null) return NIGHT_START + duration <= ctx.dayEnd;
@@ -160,8 +163,9 @@ function placeOne(cur: Cursor, entry: Entry, ctx: DayCtx, delayed: Delayed): Pla
   return { entry, start, end, leg, violations, wait };
 }
 
-const advance = (p: Placed): Cursor => ({
-  time: p.entry.kind === 'fixed' ? Math.max(p.end, p.start) : p.end,
+/** A fixed item never pulls the clock back, e.g. when it is set before the arrival time. */
+const advance = (p: Placed, cur: Cursor): Cursor => ({
+  time: p.entry.kind === 'fixed' ? Math.max(p.end, cur.time) : p.end,
   prev: p.entry.place,
 });
 
@@ -180,7 +184,7 @@ export function runSequence(seq: Entry[], ctx: DayCtx, delayed: Delayed = NONE):
     violations += p.violations;
     travel += p.leg?.minutes ?? 0;
     wait += p.wait;
-    cur = advance(p);
+    cur = advance(p, cur);
   }
   return { placed, violations, nightMiss, travel, wait };
 }
@@ -200,7 +204,7 @@ function buildSequence(order: Entry[], parts: DayParts, ctx: DayCtx, delayed: De
   const push = (e: Entry) => {
     const p = placeOne(cur, e, ctx, delayed);
     seq.push(e);
-    cur = advance(p);
+    cur = advance(p, cur);
   };
   if (parts.startStay) push(parts.startStay);
   for (const f of order) {
@@ -373,7 +377,9 @@ export function searchOrders(parts: DayParts, ctx: DayCtx): SearchResult {
 export function toItems(run: Run, ctx: DayCtx): PlanItem[] {
   return run.placed.map((p): PlanItem => {
     const { place, kind } = p.entry;
-    const closed = kind !== 'stay' && !isOpenDuring(place, ctx.weekday, p.start, p.end);
+    const dayOff = kind !== 'stay' && openIntervals(place, ctx.weekday)?.length === 0;
+    const afterHours =
+      kind !== 'stay' && !dayOff && !isOpenDuring(place, ctx.weekday, p.start, p.end);
     return {
       placeId: place.id,
       name: place.name,
@@ -389,7 +395,13 @@ export function toItems(run: Run, ctx: DayCtx): PlanItem[] {
               p.leg.mode === 'walk' && ctx.maxWalkMin !== null && p.leg.minutes > ctx.maxWalkMin,
           }
         : null,
-      status: closed ? 'closed' : place.verification.status === 'unverified' ? 'unverified' : 'ok',
+      status: dayOff
+        ? 'closed'
+        : afterHours
+          ? 'afterHours'
+          : place.verification.status === 'unverified'
+            ? 'unverified'
+            : 'ok',
       alternatives: [],
     };
   });

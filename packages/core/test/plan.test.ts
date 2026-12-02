@@ -245,7 +245,7 @@ describe('planTrip', () => {
     expect(allItems(plan).every((i) => i.legFromPrev === null)).toBe(true);
     expect(plan.totals.walkMinutes).toBe(0);
     expect(plan.totals.driveMinutes).toBe(0);
-    expect(plan.warnings.some((w) => w.includes('계산하지 못했다'))).toBe(true);
+    expect(plan.warnings.some((w) => w.includes('계산하지 못했습니다'))).toBe(true);
   });
 
   it('warns instead of dropping silently when a mustVisit id is unknown', () => {

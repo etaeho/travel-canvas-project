@@ -19,15 +19,15 @@ export function explainOrder(plan: Plan, dayIndex: number): string {
   const roughCar = day.items.filter(
     (i) => i.legFromPrev?.mode === 'car' && i.legFromPrev.source === 'estimate',
   ).length;
-  const rough = roughCar > 0 ? ` 차 구간 ${roughCar}개는 어림한 값이다.` : '';
+  const rough = roughCar > 0 ? ` 차 구간 ${roughCar}개는 어림한 값입니다.` : '';
   const fromTable =
-    sources.length > 0 ? ` 운전 시간은 ${sources.join(', ')} 값이다.${rough}` : '';
-  const night = `${fromTable}${day.order.nightMoved ? ' 야경이 좋은 곳은 저녁으로 옮겼다.' : ''}`;
+    sources.length > 0 ? ` 운전 시간은 ${sources.join(', ')} 값입니다.${rough}` : '';
+  const night = `${fromTable}${day.order.nightMoved && (day.order.nightDaytime ?? []).length === 0 ? ' 야경이 좋은 곳은 저녁으로 옮겼습니다.' : ''}`;
   const parts = [`걸어서 ${walkMinutes}분`];
   if (driveMinutes > 0) parts.push(`차로 ${driveMinutes}분`);
-  const head = `${dateLabel(day.date)} 순서는 ${parts.join(', ')} 걸린다.`;
-  if (considered <= 1) return `${head} 견줄 다른 순서가 없다.${night}`;
+  const head = `${dateLabel(day.date)} 순서는 ${parts.join(', ')} 걸립니다.`;
+  if (considered <= 1) return `${head} 견줄 다른 순서가 없습니다.${night}`;
   const saved = worstTravelMinutes - travelMinutes;
-  if (saved <= 0) return `${head} 견준 다른 순서와 차이가 없다.${night}`;
-  return `${head} 가장 오래 걸리는 순서보다 ${saved}분 짧다.${night}`;
+  if (saved <= 0) return `${head} 견준 다른 순서와 차이가 없습니다.${night}`;
+  return `${head} 가장 오래 걸리는 순서보다 ${saved}분 짧습니다.${night}`;
 }

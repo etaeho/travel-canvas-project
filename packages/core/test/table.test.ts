@@ -32,7 +32,7 @@ describe('travel table', () => {
     expect(legs(plan)).toEqual([{ ...estimate, overLimit: false }]);
     expect(planTrip(req, car, [a, b], {})).toEqual(plan);
     expect(plan.totals.estimatedLegs).toBe(1);
-    expect(explainOrder(plan, 0)).not.toContain('값이다');
+    expect(explainOrder(plan, 0)).not.toContain('값입니다');
   });
 
   it('takes the table value over the estimate for a car leg', () => {
@@ -128,15 +128,15 @@ describe('travel table', () => {
       travelTable: { source: 'kakao-mobility', minutes: { 'A|B': 17 } },
     });
     expect(explainOrder(named, 0)).toContain('차로 17분');
-    expect(explainOrder(named, 0)).toContain('운전 시간은 카카오 길찾기 값이다.');
+    expect(explainOrder(named, 0)).toContain('운전 시간은 카카오 길찾기 값입니다.');
     const other = planTrip(req, car, [a, b], { travelTable: table({ 'A|B': 17 }) });
-    expect(explainOrder(other, 0)).toContain('운전 시간은 test-table 값이다.');
+    expect(explainOrder(other, 0)).toContain('운전 시간은 test-table 값입니다.');
     // A day that mixes table legs and estimated car legs says how many are rough.
     const c = place('C', 'sight', 0.04, 0);
     const mixed = planTrip(request({ mustVisit: ['A', 'B', 'C'] }), car, [a, b, c], {
       travelTable: table({ 'A|B': 17 }),
     });
-    expect(explainOrder(mixed, 0)).toContain('운전 시간은 test-table 값이다. 차 구간 1개는 어림한 값이다.');
+    expect(explainOrder(mixed, 0)).toContain('운전 시간은 test-table 값입니다. 차 구간 1개는 어림한 값입니다.');
     expect(explainOrder(other, 0)).not.toContain('어림한');
     // A day whose legs are all estimates keeps the old sentence.
     const none = planTrip(req, car, [a, b], { travelTable: table({}) });
