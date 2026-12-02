@@ -11,6 +11,9 @@ const SHOTS = path.join(__dirname, '__screens__');
 const PORT = 4173;
 const URL = `http://localhost:${PORT}/`;
 const GALBI = 'gj-yeongyang-sutbul-galbi';
+// The example trip comes from the data file. Count its picks from there.
+const EXAMPLE = require('../../../data/gyeongju/trip-2026-12-05.json').request;
+const EXAMPLE_PICKS = new Set([...EXAMPLE.fixed.map((f) => f.placeId), ...EXAMPLE.mustVisit]).size;
 
 let server;
 let browser;
@@ -243,8 +246,9 @@ test('예시 불러오기: 경주 가족 여행, 대안 바꾸기, 새로 고침
   await page.getByRole('button', { name: '다음', exact: true }).click();
   await heading(page, H_PICKS);
   const picked = page.getByTestId('picked');
-  assert.equal(await picked.count(), 1);
-  assert.match(await picked.first().innerText(), /영양숯불갈비/);
+  assert.equal(await picked.count(), EXAMPLE_PICKS);
+  const galbiPick = picked.filter({ hasText: '영양숯불갈비' });
+  assert.equal(await galbiPick.count(), 1);
   assert.equal(await page.locator(`[id="fix-${GALBI}-start"]`).inputValue(), '18:00');
 
   // 이번만 다른 것: 펴서 켜면 표시가 붙는다.
@@ -264,7 +268,7 @@ test('예시 불러오기: 경주 가족 여행, 대안 바꾸기, 새로 고침
   assert.equal(await page.locator('.planhead h1').innerText(), '경주 가족 여행');
   assert.match(await page.locator('.planhead').innerText(), /5명 · 어르신 동행/);
   const conds = await page.getByTestId('conditions').innerText();
-  for (const want of [/걷는 한도\s*10분까지/, /어르신\s*함께 감/, /도착\s*16:30/, /꼭 갈 곳\s*1곳/]) assert.match(conds, want);
+  for (const want of [/걷는 한도\s*10분까지/, /어르신\s*함께 감/, /도착\s*16:30/, new RegExp(`꼭 갈 곳\\s*${EXAMPLE_PICKS}곳`)]) assert.match(conds, want);
   const day1 = page.locator('[data-testid="day"][data-date="2026-12-05"]');
   assert.match(await day1.locator('.dayhead').innerText(), /12월 5일\(토\)/);
   const dinner = day1.locator(`[data-testid="item"][data-place="${GALBI}"]`);
@@ -384,9 +388,10 @@ test('예시 불러오기: 경주 가족 여행, 대안 바꾸기, 새로 고침
   await page.locator('#trip-budget').fill('10');
   await page.getByRole('button', { name: '다음', exact: true }).click();
   await heading(page, H_PICKS);
-  assert.equal(await page.getByTestId('picked').count(), 1);
-  assert.match(await page.getByTestId('picked').first().innerText(), /영양숯불갈비/);
-  assert.equal(await page.getByTestId('picked').first().getByRole('checkbox').isChecked(), false);
+  assert.equal(await page.getByTestId('picked').count(), EXAMPLE_PICKS);
+  const galbiAgain = page.getByTestId('picked').filter({ hasText: '영양숯불갈비' });
+  assert.equal(await galbiAgain.count(), 1);
+  assert.equal(await galbiAgain.getByRole('checkbox').isChecked(), false);
   assert.match(await page.getByTestId('unfixed').innerText(), /영양숯불갈비/);
   assert.equal(await page.locator('.problems').count(), 0);
   const makeAgain = page.getByRole('button', { name: '일정 만들기' });

@@ -59,7 +59,7 @@ describe('conditionList', () => {
       도착: '16:30',
       출발: EXAMPLE_REQUEST.leaveBy ?? '정하지 않음',
       예산: '없음',
-      '꼭 갈 곳': '1곳',
+      '꼭 갈 곳': `${request.mustVisit.length}곳`,
       '좋아하는 것': '고르지 않음',
     });
   });

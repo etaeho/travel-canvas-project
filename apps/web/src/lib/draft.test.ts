@@ -19,6 +19,10 @@ import {
 import { won } from './format';
 
 const GALBI = 'gj-yeongyang-sutbul-galbi';
+// The example trip lives in the data file and changes with it. Derive expectations from it.
+const FIXED_IDS = DEFAULT_REQUEST.fixed.map((f) => f.placeId);
+const PICK_IDS = [...new Set([...FIXED_IDS, ...DEFAULT_REQUEST.mustVisit])];
+const galbiIndex = (picks: { placeId: string }[]) => picks.findIndex((p) => p.placeId === GALBI);
 
 describe('draft', () => {
   it('starts from the family request with the fixed dinner as a pick', () => {
@@ -28,15 +32,14 @@ describe('draft', () => {
     expect(draft.withElder).toBe(true);
     expect(draft.arriveAt).toBe('16:30');
     expect(draft.leaveBy).toBe(DEFAULT_REQUEST.leaveBy ?? '');
-    expect(draft.picks).toEqual([
-      { placeId: GALBI, fixed: { date: '2026-12-05', start: '18:00', end: '19:30' } },
-    ]);
+    expect(draft.picks.map((p) => p.placeId).sort()).toEqual([...PICK_IDS].sort());
+    expect(draft.picks[galbiIndex(draft.picks)]).toEqual({ placeId: GALBI, fixed: { date: '2026-12-05', start: '18:00', end: '19:30' } });
   });
 
   it('builds a request the planner accepts, and leaves unknown times out', () => {
     const request = buildRequest(draftFromRequest(DEFAULT_REQUEST));
     expect(request.fixed).toEqual(DEFAULT_REQUEST.fixed);
-    expect(request.mustVisit).toEqual([GALBI]);
+    expect([...request.mustVisit].sort()).toEqual([...PICK_IDS].sort());
     expect(request.arriveAt).toBe('16:30');
     expect(request.leaveBy).toBe(DEFAULT_REQUEST.leaveBy);
     // A blank leave time must be left out of the request.
@@ -53,8 +56,9 @@ describe('draft', () => {
     const draft = draftFromRequest(DEFAULT_REQUEST);
     draft.picks.push({ placeId: 'gj-bulguksa', fixed: null });
     const request = buildRequest(draft);
-    expect(request.mustVisit).toEqual([GALBI, 'gj-bulguksa']);
-    expect(request.fixed).toHaveLength(1);
+    expect(request.mustVisit).toContain('gj-bulguksa');
+    expect(request.mustVisit).toHaveLength(PICK_IDS.length + 1);
+    expect(request.fixed).toHaveLength(DEFAULT_REQUEST.fixed.length);
   });
 
   it('finds problems on the trip screen, in the words on the screen', () => {
@@ -69,7 +73,7 @@ describe('draft', () => {
   it('finds problems with a fixed time', () => {
     const draft = draftFromRequest(DEFAULT_REQUEST);
     expect(pickProblems(draft, nameOf)).toEqual([]);
-    draft.picks[0]!.fixed = { date: '2026-12-05', start: '19:00', end: '18:00' };
+    draft.picks[galbiIndex(draft.picks)]!.fixed = { date: '2026-12-05', start: '19:00', end: '18:00' };
     const problems = pickProblems(draft, nameOf);
     expect(problems).toHaveLength(1);
     expect(problems[0]).toContain('영양숯불갈비');
@@ -77,11 +81,12 @@ describe('draft', () => {
 
   it('never blocks on a date outside the trip: the request leaves that time out', () => {
     const draft = draftFromRequest(DEFAULT_REQUEST);
-    draft.picks[0]!.fixed = { date: '2026-12-09', start: '18:00', end: '19:30' };
+    draft.picks[galbiIndex(draft.picks)]!.fixed = { date: '2026-12-09', start: '18:00', end: '19:30' };
     expect(pickProblems(draft, nameOf)).toEqual([]);
     const request = buildRequest(draft);
-    expect(request.fixed).toEqual([]);
-    expect(request.mustVisit).toEqual([GALBI]);
+    expect(request.fixed.map((f) => f.placeId)).not.toContain(GALBI);
+    expect(request.fixed).toHaveLength(DEFAULT_REQUEST.fixed.length - 1);
+    expect(request.mustVisit).toContain(GALBI);
   });
 
   it('marks only the switched-on keys as this-trip-only', () => {
