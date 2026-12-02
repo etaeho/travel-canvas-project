@@ -1,4 +1,4 @@
-// Runs inside GitHub Actions. Reads the keys from the environment and never prints them. (run 5)
+// Runs inside GitHub Actions. Reads the keys from the environment and never prints them. (run 6)
 // Looks up coordinates for every place with Kakao and Google, measures a few routes, and writes one result file.
 import fs from 'node:fs';
 
@@ -98,5 +98,16 @@ for (const [fromName, a, toName, b] of legs) {
   if (!a || !b) { out.routes.push({ from: fromName, to: toName, skipped: '좌표 없음' }); continue; }
   out.routes.push({ from: fromName, to: toName, straightMeters: meters(a, b), kakaoDrive: await kakaoDrive(a, b), googleDrive: await googleRoute(a, b, 'DRIVE'), googleWalk: await googleRoute(a, b, 'WALK') });
 }
+// Driving time between every pair of places, one direction each, from Kakao Mobility.
+const withXY = places.filter((p) => p.lat != null && p.lng != null && !p.tags.includes('폐업 표시'));
+const matrix = { fetchedAt: new Date().toISOString(), source: 'kakao-mobility', note: '한 방향만 쟀다. 반대 방향도 같은 값으로 쓴다.', minutes: {}, meters: {}, failed: [], fromOrigin: {} };
+for (let i = 0; i < withXY.length; i++) for (let k = i + 1; k < withXY.length; k++) {
+  const r = await kakaoDrive(withXY[i], withXY[k]); const key = withXY[i].id + '|' + withXY[k].id;
+  if (r.none) matrix.failed.push({ key, error: r.error }); else { matrix.minutes[key] = r.minutes; matrix.meters[key] = r.meters; }
+}
+if (O) for (const p of withXY) { const r = await kakaoDrive(O, p); if (!r.none) matrix.fromOrigin[p.id] = { minutes: r.minutes, meters: r.meters }; }
+matrix.origin = O ? { name: '대전 대흥동', lat: O.lat, lng: O.lng } : null;
+fs.writeFileSync('data/gyeongju/drive-matrix.json', JSON.stringify(matrix, null, 1) + '\n');
+console.log('matrix pairs', Object.keys(matrix.minutes).length, 'failed', matrix.failed.length);
 fs.writeFileSync('data/gyeongju/geocode-result.json', JSON.stringify(out, null, 2) + '\n');
 console.log('places', out.places.length, 'routes', out.routes.length, 'keys', JSON.stringify(out.keys));
