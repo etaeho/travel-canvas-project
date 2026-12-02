@@ -1102,5 +1102,25 @@
       ],
       "notes": "사용자가 주소와 지도 링크를 주었다. 영업시간은 출처가 엇갈린다. 매일 10:30~21:00이라는 글과 주말 10:30~21:30이라는 글이 있어 이른 쪽을 적었다. 평일 15~17시에 쉰다는 글도 있다. 쉬는 날은 찾지 못했다. 좌표는 없다. 값은 갈비살 110g 28,000원, 치마살 31,000원이라는 후기가 있으나 한 사람 값은 정하지 못했다. 주말에 줄을 선다는 후기가 있다. 모두 후기 글에서 옮겼고 가게 안내는 보지 못했다. 구글 장소 검색으로 2026-12-02에 좌표와 영업 상태를 받았다. 영업시간을 구글 값으로 바꿨다."
     }
+  },
+  {
+    "id": "gj-maison-de-claire",
+    "name": "메종드클레어",
+    "category": "stay",
+    "lat": null,
+    "lng": null,
+    "address": null,
+    "hours": null,
+    "closedDays": [],
+    "stayMinutes": null,
+    "costPerPerson": null,
+    "tags": [],
+    "elderNote": null,
+    "verification": {
+      "status": "unverified",
+      "checkedAt": "2026-12-02",
+      "sources": [],
+      "notes": "사용자가 정한 숙소다. 이름만 받았다."
+    }
   }
 ]
