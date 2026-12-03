@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-02T02:22:58.352Z",
+  "ranAt": "2026-12-03T02:56:03.190Z",
   "keys": {
     "kakao": true,
     "google": true
@@ -826,8 +826,8 @@
       "to": "영양숯불갈비",
       "straightMeters": 168946,
       "kakaoDrive": {
-        "minutes": 150,
-        "meters": 215313
+        "minutes": 151,
+        "meters": 215294
       },
       "googleDrive": {
         "none": true,
@@ -895,7 +895,7 @@
       "to": "석굴암",
       "straightMeters": 1627,
       "kakaoDrive": {
-        "minutes": 17,
+        "minutes": 18,
         "meters": 8699
       },
       "googleDrive": {
@@ -918,7 +918,7 @@
       "to": "동궁과 월지",
       "straightMeters": 2040,
       "kakaoDrive": {
-        "minutes": 7,
+        "minutes": 8,
         "meters": 3153
       },
       "googleDrive": {
@@ -941,7 +941,7 @@
       "to": "불국사",
       "straightMeters": 10698,
       "kakaoDrive": {
-        "minutes": 20,
+        "minutes": 21,
         "meters": 13641
       },
       "googleDrive": {
