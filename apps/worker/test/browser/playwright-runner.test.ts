@@ -37,7 +37,10 @@ const ROUTES: RouteTable = {
   // 브라우저 정보를 보여 준다
   'https://ua.example.test/': html('<p id="ua"></p><script>document.getElementById("ua").textContent = navigator.userAgent;</script>'),
   // 숨긴 글
-  'https://hidden.example.test/': html('<p>보이는 글</p><p style="display:none">숨긴 글</p>'),
+  'https://hidden.example.test/': html(
+    '<p>보이는 글</p><p style="display:none">숨긴 글</p>' +
+      '<p style="color:#fff;background:#fff">흰 글씨</p><p style="opacity:0">투명한 글</p>',
+  ),
 };
 
 /** 주소 검사와 같은 기준. 실제 실행기에서는 서버 코드가 넣는다 */
@@ -199,7 +202,7 @@ describe('Playwright 실행기', () => {
 });
 
 describe('Playwright 실행기: 그 밖', () => {
-  it('visibleText()는 숨긴 글을 넣지 않는다', async () => {
+  it('visibleText()는 숨긴 글, 흰 바탕의 흰 글씨, 투명한 글을 넣지 않는다', async () => {
     const ctx = await open('hidden');
     const raw = await ctx.perform({ kind: 'navigate', url: 'https://hidden.example.test/' });
     expect(raw.status).toBe(200);
@@ -209,6 +212,8 @@ describe('Playwright 실행기: 그 밖', () => {
     expect(page.status).toBe(200);
     expect(page.text).toContain('보이는 글');
     expect(page.text).not.toContain('숨긴 글');
+    expect(page.text).not.toContain('흰 글씨');
+    expect(page.text).not.toContain('투명한 글');
     await ctx.close();
   }, 30_000);
 

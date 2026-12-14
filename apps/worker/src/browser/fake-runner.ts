@@ -91,12 +91,18 @@ function createHandle(
 
     async perform(action: BrowserAction): Promise<RawActionResult> {
       ensureOpen();
-      const nav = action.kind === 'navigate' ? await navigate(action.url) : { blockedNavigations: [], error: null };
+      const nav =
+        action.kind === 'navigate'
+          ? await navigate(action.url)
+          : action.kind === 'read' || action.kind === 'screenshot'
+            ? { blockedNavigations: [], error: null }
+            : { blockedNavigations: [], error: '가짜 실행기는 누르기·입력을 하지 않습니다' };
       return {
         url: page.url,
         status: page.status,
         html: page.html,
         ...(action.kind === 'read' ? { text: visibleTextOf(page.html) } : {}),
+        ...(action.kind === 'screenshot' ? { image: FAKE_JPEG.slice() } : {}),
         blockedNavigations: nav.blockedNavigations,
         blockedDownloads: [],
         error: nav.error,
@@ -113,6 +119,20 @@ function createHandle(
       return FAKE_JPEG.slice();
     },
 
+    // 화면 배치가 없어 누를 대상을 찾지 못한다. 누르기·입력 시험은 Playwright 실행기로 한다
+    async elements() {
+      ensureOpen();
+      return [];
+    },
+    async elementAt() {
+      ensureOpen();
+      return null;
+    },
+    async focusedElement() {
+      ensureOpen();
+      return null;
+    },
+
     setNavigationGuard(next) {
       guard = next;
     },
@@ -125,13 +145,15 @@ function createHandle(
   };
 }
 
-/** HTML에서 보이는 글을 흉내 낸다. 머리, 스크립트, 스타일, display:none 요소를 뺀다 */
+/** HTML에서 보이는 글을 흉내 낸다. 머리, 스크립트, 스타일, display:none 요소, 흰 바탕의 흰 글씨를 뺀다 */
 export function visibleTextOf(html: string): string {
   return html
     .replace(/<!--[\s\S]*?-->/g, ' ')
     .replace(/<(head|script|style|noscript|template)\b[\s\S]*?<\/\1>/gi, ' ')
     .replace(/<(\w+)\b[^>]*\bstyle\s*=\s*["'][^"']*display\s*:\s*none[^"']*["'][^>]*>[\s\S]*?<\/\1>/gi, ' ')
     .replace(/<(\w+)\b[^>]*\shidden(?:\s|>|=)[^>]*>[\s\S]*?<\/\1>/gi, ' ')
+    // 흰 바탕에 흰 글씨
+    .replace(/<(\w+)\b[^>]*\bstyle\s*=\s*["'](?=[^"']*(?<![-\w])color\s*:\s*(?:#fff\b|#ffffff\b|white\b))(?=[^"']*background(?:-color)?\s*:\s*(?:#fff\b|#ffffff\b|white\b))[^"']*["'][^>]*>[\s\S]*?<\/\1>/gi, ' ')
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<\/(p|div|li|h[1-6]|tr|section|article|header|footer|main)>/gi, '\n')
     .replace(/<[^>]+>/g, ' ')

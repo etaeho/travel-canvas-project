@@ -13,6 +13,7 @@ import {
   type BrowserAction,
   type BrowserContextHandle,
   type BrowserRunner,
+  type ElementInfo,
   type NavigationGuard,
   type RawActionResult,
   type RequestEvent,
@@ -214,13 +215,38 @@ async function openHandle(
     async perform(action: BrowserAction): Promise<RawActionResult> {
       ensureOpen();
       let error: string | null = null;
-      if (action.kind === 'navigate') error = await navigate(action.url);
+      let image: Uint8Array | undefined;
+      try {
+        switch (action.kind) {
+          case 'navigate':
+            error = await navigate(action.url);
+            break;
+          case 'click':
+            await page.mouse.click(action.x, action.y);
+            await settle(page);
+            break;
+          case 'type':
+            await page.keyboard.type(action.text);
+            await settle(page);
+            break;
+          case 'screenshot':
+            // 창 크기 1280×800 그대로. Claude에게만 돌려주고 저장하지 않는다
+            image = new Uint8Array(await page.screenshot({ type: 'jpeg', quality: 70 }));
+            break;
+          case 'read':
+            break;
+        }
+      } catch (e) {
+        ensureOpen();
+        error = e instanceof Error ? (e.message.split('\n')[0] ?? e.message) : String(e);
+      }
       ensureOpen();
       const content = await snapshot(action.kind === 'read');
       const result: RawActionResult = {
         url: currentUrl(),
         status: lastStatus,
         ...content,
+        ...(image ? { image } : {}),
         blockedNavigations,
         blockedDownloads,
         error,
@@ -262,6 +288,21 @@ async function openHandle(
       await context.close().catch(() => {});
     },
 
+    async elements() {
+      ensureOpen();
+      return settled(page, () => inspect<ElementInfo[]>(page, { mode: 'list' }));
+    },
+
+    async elementAt(x, y) {
+      ensureOpen();
+      return settled(page, () => inspect<ElementInfo | null>(page, { mode: 'point', x, y }));
+    },
+
+    async focusedElement() {
+      ensureOpen();
+      return settled(page, () => inspect<ElementInfo | null>(page, { mode: 'focused' }));
+    },
+
     pageCount() {
       return context.pages().length;
     },
@@ -287,6 +328,102 @@ async function settled<T>(page: Page, read: () => Promise<T>): Promise<T> {
 
 /** 보이는 글. 서버 코드가 읽는다. AI의 자바스크립트 실행과 다르다 */
 async function innerText(page: Page): Promise<string> {
-  // 이 패키지의 tsconfig에는 DOM 타입이 없어 글로 넘긴다
-  return page.evaluate<string>('document.body ? document.body.innerText : ""');
+  return page.evaluate<string>(VISIBLE_TEXT_JS);
 }
+
+/** 누르기·입력 뒤 이동이 있으면 끝날 때까지 기다린다 */
+async function settle(page: Page): Promise<void> {
+  await new Promise((r) => setTimeout(r, 150));
+  await page.waitForLoadState('load').catch(() => {});
+}
+
+async function inspect<T>(page: Page, arg: { mode: 'list' } | { mode: 'point'; x: number; y: number } | { mode: 'focused' }): Promise<T> {
+  return page.evaluate<T>(`(${INSPECT_JS})(${JSON.stringify(arg)})`);
+}
+
+// 아래 두 스크립트는 서버 코드가 페이지를 읽는 데 쓴다. AI의 자바스크립트 실행과 다르다.
+// 이 패키지의 tsconfig에는 DOM 타입이 없어 글로 넘긴다.
+
+/**
+ * 보이는 글. innerText에서 흰 바탕의 흰 글씨처럼 배경과 같은 색 글, 투명한 글,
+ * 아주 작은 글을 뺀다. display:none은 innerText가 이미 뺀다.
+ */
+const VISIBLE_TEXT_JS = `(() => {
+  const body = document.body;
+  if (!body) return '';
+  let text = body.innerText;
+  const parse = (c) => {
+    const m = /rgba?\\(([^)]+)\\)/.exec(c || '');
+    if (!m) return null;
+    const p = m[1].split(',').map((s) => parseFloat(s));
+    return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 };
+  };
+  const backgroundOf = (el) => {
+    for (let e = el; e; e = e.parentElement) {
+      const c = parse(getComputedStyle(e).backgroundColor);
+      if (c && c.a > 0) return c;
+    }
+    return { r: 255, g: 255, b: 255, a: 1 };
+  };
+  const near = (a, b) => Math.abs(a.r - b.r) + Math.abs(a.g - b.g) + Math.abs(a.b - b.b) < 30;
+  for (const el of body.querySelectorAll('*')) {
+    const own = Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim() !== '');
+    if (!own) continue;
+    const s = getComputedStyle(el);
+    const fg = parse(s.color);
+    const hidden = (fg && (fg.a === 0 || near(fg, backgroundOf(el)))) || parseFloat(s.opacity) === 0 || parseFloat(s.fontSize) < 2;
+    if (!hidden) continue;
+    const t = (el.innerText || '').trim();
+    if (t) text = text.replace(t, '');
+  }
+  return text;
+})()`;
+
+/** 누를 수 있는 요소 목록, 좌표의 요소, 초점이 있는 요소 */
+const INSPECT_JS = `(arg) => {
+  const SEL = 'a[href],button,input,select,textarea,summary,label,[role=button],[role=link],[role=searchbox],[role=textbox],[onclick]';
+  const attr = (el, n) => el.getAttribute(n);
+  const visible = (el) => {
+    const r = el.getBoundingClientRect();
+    const s = getComputedStyle(el);
+    return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none';
+  };
+  const clean = (s) => (s || '').replace(/\\s+/g, ' ').trim().slice(0, 200);
+  const inputInfo = (el) => ({
+    tag: el.tagName.toLowerCase(),
+    type: (attr(el, 'type') || '').toLowerCase() || null,
+    role: attr(el, 'role'),
+    name: attr(el, 'name'),
+    id: el.id || null,
+    placeholder: attr(el, 'placeholder'),
+    autocomplete: attr(el, 'autocomplete'),
+    ariaLabel: attr(el, 'aria-label'),
+  });
+  const all = Array.from(document.querySelectorAll(SEL)).filter(visible);
+  const describe = (el) => {
+    const r = el.getBoundingClientRect();
+    const form = el.form || el.closest('form');
+    const i = all.indexOf(el);
+    return Object.assign(inputInfo(el), {
+      ref: i >= 0 ? 'e' + (i + 1) : null,
+      text: clean(el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' ? '' : el.innerText || el.textContent),
+      value: el.tagName === 'INPUT' || el.tagName === 'BUTTON' ? attr(el, 'value') : null,
+      title: attr(el, 'title'),
+      href: el.tagName === 'A' ? el.href : null,
+      x: Math.round(r.left + r.width / 2),
+      y: Math.round(r.top + r.height / 2),
+      form: form ? {
+        role: attr(form, 'role'),
+        action: form.action || null,
+        method: (attr(form, 'method') || 'get').toLowerCase(),
+        inputs: Array.from(form.querySelectorAll('input,textarea')).map(inputInfo),
+      } : null,
+    });
+  };
+  if (arg.mode === 'list') return all.map(describe);
+  let el = arg.mode === 'focused' ? document.activeElement : document.elementFromPoint(arg.x, arg.y);
+  if (!el || el === document.body || el === document.documentElement) return null;
+  el = el.closest(SEL) || el;
+  if (el.tagName === 'LABEL' && el.control) el = el.control;
+  return describe(el);
+}`;

@@ -27,3 +27,19 @@ export type {
   RouteResponse,
   RouteTable,
 } from './browser/runner';
+export { createExecutor } from './browser/executor';
+export type { ExecOutcome, ExecResult, Executor, ExecutorOptions } from './browser/executor';
+export {
+  BROWSER_TOOL_TYPE,
+  BROWSER_TOOLSET_NAME,
+  DISABLED_MEMBERS,
+  NOT_EXECUTED_TEXT,
+  SUPPORTED_MEMBERS,
+  parseBrowserAction,
+} from './browser/actions';
+export type { BrowserToolUse, ParsedAction } from './browser/actions';
+export { BLOCKED_CLICK_WORDS, checkClickTarget } from './browser/click-guard';
+export { isSearchInput, isSecretInput } from './browser/input-guard';
+export { notExecutedToolResult, toToolResult } from './browser/tool-result';
+export type { BrowserToolResult, ToolResultContent } from './browser/tool-result';
+export type { ElementInfo, FormInfo, InputInfo } from './browser/runner';

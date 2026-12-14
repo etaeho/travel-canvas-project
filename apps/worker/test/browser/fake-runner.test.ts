@@ -29,7 +29,9 @@ describe('가짜 실행기', () => {
         'https://hidden.example.test/': {
           status: 200,
           headers: {},
-          body: '<p>보이는 글</p><p style="display: none">숨긴 글</p><script>var x = "스크립트";</script>',
+          body:
+            '<p>보이는 글</p><p style="display: none">숨긴 글</p><script>var x = "스크립트";</script>' +
+            '<p style="color:#fff;background:#fff">흰 글씨</p>',
         },
       },
     });
@@ -40,6 +42,7 @@ describe('가짜 실행기', () => {
     expect(text).toContain('보이는 글');
     expect(text).not.toContain('숨긴 글');
     expect(text).not.toContain('스크립트');
+    expect(text).not.toContain('흰 글씨');
   });
 
   it('검사에 걸린 주소와 넘겨진 로그인 주소는 끊는다', async () => {

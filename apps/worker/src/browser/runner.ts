@@ -5,11 +5,52 @@
 
 /**
  * 실행기가 하는 동작. 검사를 통과한 것만 들어온다.
- * 지금은 주소 열기와 읽기뿐이다. 누르기·입력 등은 WT09에서 더한다.
+ * Claude의 브라우저 도구 입력(actions.ts)을 동작 실행기가 이 모양으로 바꾼다.
  */
 export type BrowserAction =
   | { kind: 'navigate'; url: string }
-  | { kind: 'read' };
+  | { kind: 'read' }
+  /** 화면 좌표(창 기준 CSS 픽셀)를 누른다 */
+  | { kind: 'click'; x: number; y: number }
+  /** 초점이 있는 칸에 글자를 친다 */
+  | { kind: 'type'; text: string }
+  /** Claude에게 돌려줄 화면 사진. 저장하지 않는다 */
+  | { kind: 'screenshot' };
+
+/** 폼 안의 입력 칸. 검색 폼인지 서버가 판단하는 데 쓴다 */
+export interface InputInfo {
+  tag: string;
+  type: string | null;
+  role: string | null;
+  name: string | null;
+  id: string | null;
+  placeholder: string | null;
+  autocomplete: string | null;
+  ariaLabel: string | null;
+}
+
+export interface FormInfo {
+  role: string | null;
+  action: string | null;
+  method: string;
+  inputs: InputInfo[];
+}
+
+/** 누를 수 있는 요소 하나. 서버 코드가 읽는다(AI의 자바스크립트 실행과 다르다) */
+export interface ElementInfo extends InputInfo {
+  /** 이 페이지에서 붙인 번호. 예: 'e3'. 목록에 없으면 null */
+  ref: string | null;
+  /** 보이는 글자. 200자까지 */
+  text: string;
+  /** value 속성(버튼 글자 등). 입력한 값은 읽지 않는다 */
+  value: string | null;
+  title: string | null;
+  href: string | null;
+  /** 요소 가운데 좌표 */
+  x: number;
+  y: number;
+  form: FormInfo | null;
+}
 
 /** 동작 하나를 실행한 날것의 결과. 차단 판단은 하지 않는다 */
 export interface RawActionResult {
@@ -21,6 +62,8 @@ export interface RawActionResult {
   html: string;
   /** 보이는 글. 'read'일 때만 */
   text?: string;
+  /** 화면 사진(JPEG). 'screenshot'일 때만 */
+  image?: Uint8Array;
   /** 주소 검사로 끊은 문서 요청. 지난 동작 뒤 페이지가 스스로 가려던 것도 들어간다 */
   blockedNavigations: string[];
   /** 막은 내려받기 주소 */
@@ -46,6 +89,12 @@ export interface BrowserContextHandle {
   visibleText(): Promise<{ url: string; text: string; status: number | null }>;
   /** 작업 화면용 작은 사진. JPEG */
   thumbnail(): Promise<Uint8Array>;
+  /** 지금 페이지에서 누를 수 있는 요소 목록 */
+  elements(): Promise<ElementInfo[]>;
+  /** 그 좌표의 요소. 없으면 null */
+  elementAt(x: number, y: number): Promise<ElementInfo | null>;
+  /** 초점이 있는 요소. 없으면 null */
+  focusedElement(): Promise<ElementInfo | null>;
   /** 문서 요청마다 부른다. false면 끊는다 */
   setNavigationGuard(guard: NavigationGuard): void;
   close(): Promise<void>;
