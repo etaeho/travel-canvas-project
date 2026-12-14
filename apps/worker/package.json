@@ -11,7 +11,8 @@
   },
   "dependencies": {
     "@needed/core": "*",
-    "@needed/lookup": "*"
+    "@needed/lookup": "*",
+    "playwright": "1.63.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

@@ -11,3 +11,19 @@ export {
   DEFAULT_BLOCK_COOLDOWN_MS,
 } from './guard/rate-limit';
 export type { AcquireResult, RateLimiter, RateLimiterOptions, SiteCount } from './guard/rate-limit';
+export { createPlaywrightRunner } from './browser/playwright-runner';
+export type { PlaywrightRunner, PlaywrightRunnerOptions, PlaywrightContextHandle } from './browser/playwright-runner';
+export { createFakeRunner } from './browser/fake-runner';
+export type { FakeRunner, FakeRunnerOptions } from './browser/fake-runner';
+export { NEEDED_BOT_TOKEN, withNeededBot } from './browser/user-agent';
+export { ContextClosedError } from './browser/runner';
+export type {
+  BrowserAction,
+  BrowserContextHandle,
+  BrowserRunner,
+  NavigationGuard,
+  RawActionResult,
+  RequestEvent,
+  RouteResponse,
+  RouteTable,
+} from './browser/runner';
