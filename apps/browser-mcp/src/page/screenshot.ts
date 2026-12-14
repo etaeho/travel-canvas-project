@@ -5,7 +5,7 @@ import { classifyField } from '@needed/browser-core';
 import type { Space } from '../browser/space';
 import { ToolError } from '../types';
 import { openPage } from './read';
-import { inspectList, secretPaths, settled } from './scripts';
+import { inspectList, elementPaths, settled } from './scripts';
 
 export const SCREENSHOT_QUALITY = 70;
 export const MASK_COLOR = '#000000';
@@ -30,7 +30,7 @@ export interface ScreenshotResult {
 async function frameMasks(frame: Frame): Promise<Locator[] | null> {
   const list = await inspectList(frame);
   const secrets = list.filter((el) => classifyField(el) === 'secret');
-  const paths = await secretPaths(frame, secrets);
+  const paths = await elementPaths(frame, secrets);
   if (paths === null) return null;
   return [frame.locator(ALWAYS_MASK), ...paths.map((p) => frame.locator(`xpath=${p}`))];
 }

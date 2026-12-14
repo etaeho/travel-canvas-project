@@ -47,6 +47,8 @@ export interface NetworkGuardOptions {
   onFinalStepHit(page: Page, url: string): void;
   /** AI 동작 중 사이트 간격·하루 한도·쉬는 사이트로 이동을 끊었다 */
   onLimited(page: Page, url: string, reason: LimitReason): void;
+  /** 탭 문서 요청을 내부망·넘기기 검사·대응표 없음으로 끊었다(마지막 단계·간격 말고) */
+  onBlocked?(page: Page, url: string, why: string): void;
   onRequest?: (event: RequestEvent) => void;
   now?: () => number;
   timeoutMs?: number;
@@ -171,6 +173,7 @@ export async function installNetworkGuard(context: BrowserContext, options: Netw
     }
     const abort = async (why: string) => {
       report({ url, method, resourceType, outcome: 'aborted', why });
+      if (mainFrame && page && why !== 'final-step' && !why.startsWith('limit:')) options.onBlocked?.(page, url, why);
       await route.abort('blockedbyclient').catch(() => {});
     };
 

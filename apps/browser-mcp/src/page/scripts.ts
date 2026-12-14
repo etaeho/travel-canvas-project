@@ -71,10 +71,10 @@ export const READ_VALUES_JS = `(arg) => {
 }`;
 
 /**
- * 사진에서 덮을 요소의 XPath. 인자: { items: [{ index, info }] }.
- * 그 자리의 요소가 info와 다르면 null을 돌려준다(덮을 칸을 못 찾았다).
+ * 요소의 XPath. 사진에서 덮을 칸과 누를 요소의 locator를 만든다. 인자: { items: [{ index, info }] }.
+ * 그 자리의 요소가 info와 다르면 null을 돌려준다(같은 요소를 못 찾았다).
  */
-export const SECRET_PATHS_JS = `(arg) => {
+export const ELEMENT_PATHS_JS = `(arg) => {
   ${LIST_PRELUDE}
   const pathOf = (el) => {
     const steps = [];
@@ -99,7 +99,7 @@ export interface InspectedElement extends ElementInfo {
   index: number;
 }
 
-/** 칸 정보만 뗀다. READ_VALUES_JS와 SECRET_PATHS_JS가 같은 요소인지 견주는 데 쓴다 */
+/** 칸 정보만 뗀다. READ_VALUES_JS와 ELEMENT_PATHS_JS가 같은 요소인지 견주는 데 쓴다 */
 export function inputInfoOf(el: ElementInfo): InputInfo {
   return {
     tag: el.tag,
@@ -116,6 +116,11 @@ export function inputInfoOf(el: ElementInfo): InputInfo {
 
 type Target = Page | Frame;
 
+/** 좌표의 요소, 초점이 있는 요소 */
+export async function inspectOne(target: Target, arg: { mode: 'point'; x: number; y: number } | { mode: 'focused' }): Promise<ElementInfo | null> {
+  return target.evaluate<ElementInfo | null>(`(${INSPECT_JS})(${JSON.stringify(arg)})`);
+}
+
 /** 보이는 요소 목록 */
 export async function inspectList(target: Target): Promise<InspectedElement[]> {
   const list = await target.evaluate<ElementInfo[]>(`(${INSPECT_JS})(${JSON.stringify({ mode: 'list' })})`);
@@ -130,11 +135,11 @@ export async function readValues(target: Target, elements: readonly InspectedEle
   return new Map(values.map((v) => [v.index, v.value]));
 }
 
-/** 덮을 요소의 XPath. 같은 요소를 못 찾으면 null */
-export async function secretPaths(target: Target, elements: readonly InspectedElement[]): Promise<string[] | null> {
+/** 요소의 XPath. 같은 요소를 못 찾으면 null */
+export async function elementPaths(target: Target, elements: readonly InspectedElement[]): Promise<string[] | null> {
   if (elements.length === 0) return [];
   const items = elements.map((el) => ({ index: el.index, info: inputInfoOf(el) }));
-  return target.evaluate<string[] | null>(`(${SECRET_PATHS_JS})(${JSON.stringify({ items })})`);
+  return target.evaluate<string[] | null>(`(${ELEMENT_PATHS_JS})(${JSON.stringify({ items })})`);
 }
 
 /**

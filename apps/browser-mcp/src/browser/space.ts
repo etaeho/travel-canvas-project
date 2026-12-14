@@ -49,6 +49,10 @@ export class Space {
   limitHits: { url: string; reason: LimitReason }[] = [];
   /** 받지 않은 내려받기 주소 */
   downloadHits: string[] = [];
+  /** AI 동작 중 요청 검사가 끊은 탭 이동(내부망, 넘기기, 대응표 없음) */
+  navBlocks: { url: string; why: string }[] = [];
+  /** 마지막 탭 이동의 응답 코드. 모르면 null */
+  lastStatus: number | null = null;
 
   private readonly guard: NetworkGuard;
   private readonly now: () => number;
@@ -92,6 +96,14 @@ export class Space {
     // 파일 고르기 창은 듣기만 하고 파일을 넣지 않는다. 듣는 동안 창이 뜨지 않는다
     page.on('filechooser', () => {});
     page.on('close', () => this.onPageClosed(page));
+    page.on('response', (response) => {
+      try {
+        const request = response.request();
+        if (request.isNavigationRequest() && request.frame() === page.mainFrame()) this.lastStatus = response.status();
+      } catch {
+        // 닫히는 중
+      }
+    });
   }
 
   private onPageClosed(page: Page): void {
@@ -126,6 +138,8 @@ export class Space {
     this.aiActing = true;
     this.finalStepHits = [];
     this.limitHits = [];
+    this.navBlocks = [];
+    this.downloadHits = [];
     this.touch();
   }
 

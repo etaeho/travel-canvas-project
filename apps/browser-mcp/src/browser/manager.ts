@@ -110,6 +110,10 @@ export function createBrowserManager(config: Config, deps: TestDeps = {}): Brows
         isAiActing: (page) => spaceOf(page)?.aiActing ?? false,
         onFinalStepHit: (page, url) => spaceOf(page)?.finalStepHits.push(url),
         onLimited: (page, url, reason) => spaceOf(page)?.limitHits.push({ url, reason }),
+        onBlocked: (page, url, why) => {
+          const space = spaceOf(page);
+          if (space?.aiActing) space.navBlocks.push({ url, why });
+        },
       });
     } catch (error) {
       await ctx.close().catch(() => {});
