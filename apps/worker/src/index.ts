@@ -55,3 +55,7 @@ export { userMessage } from './agent/user-message';
 export { FIELD_NAMES, QUOTE_MAX, REPORT_TOOL_NAME, buildFields, parseReport, reportToolDefinition } from './agent/report-tool';
 export type { BuiltFields, ParseReportResult } from './agent/report-tool';
 export { isBlogHost, siteLabel } from './agent/site-labels';
+export { PRICES } from './log/prices';
+export type { ModelPrice } from './log/prices';
+export { costUsd, createRunLog, defaultLogDir, writeRunLog } from './log/run-log';
+export type { RunLogBuilder, RunLogOptions, UsageEntry } from './log/run-log';
