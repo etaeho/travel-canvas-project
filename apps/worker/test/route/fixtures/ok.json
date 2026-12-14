@@ -1,0 +1,19 @@
+{
+  "trans_id": "test-trans-0001",
+  "routes": [
+    {
+      "result_code": 0,
+      "result_msg": "길 찾기 성공",
+      "summary": {
+        "origin": { "name": "", "x": 129.2105, "y": 35.8350 },
+        "destination": { "name": "", "x": 129.2190, "y": 35.8347 },
+        "waypoints": [],
+        "priority": "RECOMMEND",
+        "fare": { "taxi": 4800, "toll": 0 },
+        "distance": 2431,
+        "duration": 412
+      },
+      "sections": []
+    }
+  ]
+}

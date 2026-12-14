@@ -71,3 +71,5 @@ export { DEFAULT_MAX_AGENTS, createAgentPool, maxAgentsFromEnv } from './agent/p
 export type { AgentPool, PoolJob, PoolOutcome } from './agent/pool';
 export { runBatch, sharedRateLimiter, stateFor } from './run-batch';
 export type { BatchContext, BatchInput, BatchOutcome } from './run-batch';
+export { KAKAO_DIRECTIONS_URL, kakaoDriveTime, kakaoRouteTask } from './route/kakao';
+export type { KakaoDriveOptions, KakaoFailure, KakaoResult, KakaoRouteOptions } from './route/kakao';

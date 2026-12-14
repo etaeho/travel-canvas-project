@@ -49,6 +49,8 @@ export interface BatchContext {
   writeLog?: (log: RunLog) => void;
   gradeOptions?: GradeOptions;
   preTasks?: PreTask[];
+  /** 카카오모빌리티 차 길찾기(runLookup에 넘긴다) */
+  kakao?: { key: string | undefined; fetch?: typeof globalThis.fetch };
   now?: () => Date;
   timeLimitMs?: number;
   maxActions?: number;
@@ -149,6 +151,7 @@ export async function runBatch(batch: BatchInput, ctx: BatchContext): Promise<Ba
             writeLog,
             gradeOptions: ctx.gradeOptions,
             preTasks: ctx.preTasks,
+            kakao: ctx.kakao,
             now,
             timeLimitMs: ctx.timeLimitMs,
             maxActions: ctx.maxActions,

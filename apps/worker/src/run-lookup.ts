@@ -24,6 +24,7 @@ import type { ClaudeClient } from './claude/client';
 import type { RateLimiter } from './guard/rate-limit';
 import { createRunLog, writeRunLog, type RunLogBuilder } from './log/run-log';
 import { kstIso } from './time';
+import { kakaoRouteTask } from './route/kakao';
 import { createTrailRecorder } from './trail/recorder';
 
 /** 한 번 알아보기의 시간 상한(04의 7절) */
@@ -67,6 +68,8 @@ export interface LookupContext {
    * 끝낸 할 일과 채운 칸을 돌려준다. 끝낸 할 일은 Claude에게 맡기지 않는다.
    */
   preTasks?: PreTask[];
+  /** 카카오모빌리티 차 길찾기. 있을 때만 부른다. 키는 환경 변수에서 받아 넘긴다 */
+  kakao?: { key: string | undefined; fetch?: typeof globalThis.fetch };
 }
 
 export interface PreTaskResult {
@@ -120,7 +123,8 @@ export async function runLookup(request: LookupRequest, ctx: LookupContext): Pro
 
   try {
     // 먼저 할 일(길찾기 등). 끝낸 일은 Claude에게 맡기지 않는다
-    for (const pre of ctx.preTasks ?? []) {
+    const preTasks = [...(ctx.kakao ? [kakaoRouteTask({ ...ctx.kakao, now })] : []), ...(ctx.preTasks ?? [])];
+    for (const pre of preTasks) {
       const done = await pre(request, claudeTasks, work.signal);
       if (!done) continue;
       claudeTasks = claudeTasks.filter((t) => !done.done.includes(t));
