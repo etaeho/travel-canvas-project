@@ -29,7 +29,7 @@
 | BT07 | 브라우저 관리자와 요청 검사 | 완료 | 서버 | 2026-12-15 | `npm test --workspace @needed/browser-mcp -- lock browser` 27개 통과(세 번 돌려 모두 통과). `typecheck` 통과 | 커밋 f4f0917. 아래 "단위별 메모" BT07 |
 | BT08 | 페이지 읽기와 화면 사진 | 완료 | 서버 | 2026-12-15 | `npm test --workspace @needed/browser-mcp -- page` 14개 통과. `browser-core` 276개, 워커 307개 통과. 세 패키지 `typecheck` 통과 | 커밋 53ca3a0. 아래 "단위별 메모" BT08 |
 | BT09 | 동작: 주소로 가기, 누르기, 쓰기, 키 누르기 | 완료 | 서버 | 2026-12-15 | `npm test --workspace @needed/browser-mcp -- actions` 33개 통과(두 번 돌려 모두 통과). `typecheck` 통과. 루트 `npm test` 통과 | 커밋 2ed1180. 아래 "단위별 메모" BT09 |
-| BT10 | 작업 기록 | 완료 | 서버 | 2026-12-15 | `npm test --workspace @needed/browser-mcp -- log` 9개 통과. `typecheck` 통과. 루트 `npm test` 통과 | 아래 "단위별 메모" BT10 |
+| BT10 | 작업 기록 | 완료 | 서버 | 2026-12-15 | `npm test --workspace @needed/browser-mcp -- log` 9개 통과. `typecheck` 통과. 루트 `npm test` 통과 | 커밋 7a5806b. 아래 "단위별 메모" BT10 |
 | BT11 | MCP 서버와 도구 등록 | 대기 | 서버 | | | |
 | BT12 | 사람에게 묻기(elicitation과 대기 결과) | 대기 | 서버 | | | |
 | BT13 | 비밀값 끝까지 시험과 예약 시나리오 | 대기 | 검수 | | | |
