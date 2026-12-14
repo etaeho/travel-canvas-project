@@ -5,6 +5,7 @@ import { blankDraft, draftFromRequest, pickProblems, reconcilePicks, tripProblem
 import { dateRangeLabel, minutesLabel, partyLabel, won } from './lib/format';
 import { buildPlan, type Built } from './lib/plan';
 import { parseRoute, resolveScreen, type Screen } from './lib/route';
+import { lookupApiBase } from './lookup/client';
 import { addSwap, loadPrefs, loadSession, newSpaceId, savePrefs, saveSession, type AppliedSwap } from './lib/session';
 import { PicksScreen } from './screens/PicksScreen';
 import { PlanScreen } from './screens/PlanScreen';
@@ -205,6 +206,8 @@ export function App() {
           onSwap={swap}
           onChooseStay={chooseStay}
           onEdit={() => go('trip')}
+          spaceId={spaceId}
+          lookupBase={lookupApiBase()}
         />
       ) : (
         <button type="button" className="btn" onClick={() => go('trip')}>

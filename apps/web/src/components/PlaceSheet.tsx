@@ -1,11 +1,11 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import type { Place } from '@needed/core';
 import { CATEGORY_LABEL, costLabel, hoursLines, sourceHost } from '../lib/format';
 import { verificationBadge } from '../lib/status';
 import { Tag } from './controls';
 
-export function PlaceSheet(props: { place: Place; onClose: () => void }) {
-  const { place, onClose } = props;
+export function PlaceSheet(props: { place: Place; onClose: () => void; lookup?: ReactNode }) {
+  const { place, onClose, lookup } = props;
   const ref = useRef<HTMLDialogElement>(null);
   const badge = verificationBadge(place.verification.status);
 
@@ -35,6 +35,7 @@ export function PlaceSheet(props: { place: Place; onClose: () => void }) {
           </button>
         </div>
 
+        {lookup}
         <dl className="facts">
           <dt>확인 상태</dt>
           <dd>

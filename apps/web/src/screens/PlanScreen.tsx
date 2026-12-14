@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { explainOrder, type Place, type Plan, type PlanContext, type PlanItem } from '@needed/core';
+import type { LookupRequest, LookupResult } from '@needed/lookup';
 import { PlaceSheet } from '../components/PlaceSheet';
 import { Tag } from '../components/controls';
 import { PLACES, placeOf } from '../data';
@@ -18,6 +19,17 @@ import {
   won,
 } from '../lib/format';
 import { itemBadge, verificationBadge } from '../lib/status';
+import { getSpace } from '../lookup/client';
+import { loadInvite } from '../lookup/invite';
+import { LookupPanel } from '../lookup/LookupPanel';
+import { fromPlace, lookupRequest, resultKey } from '../lookup/request';
+
+/** 장소 시트를 연 자리. 날짜와 그날 바로 앞 장소가 알아보기 요청에 들어간다 */
+interface SheetAt {
+  place: Place;
+  date: string;
+  from: LookupRequest['from'];
+}
 
 type TabKey = 'plan' | 'stay' | 'cost';
 const TABS: [TabKey, string][] = [
@@ -34,12 +46,34 @@ export function PlanScreen(props: {
   onSwap: (dayIndex: number, itemIndex: number, altPlaceId: string) => void;
   onChooseStay: (stayId: string | null) => void;
   onEdit: () => void;
+  /** 여행 묶음 번호 */
+  spaceId: string;
+  /** AI 알아보기 서버 주소. null이면 알아보기를 보이지 않는다 */
+  lookupBase: string | null;
 }) {
-  const { title, ctx, plan, notice, onSwap, onChooseStay, onEdit } = props;
+  const { title, ctx, plan, notice, onSwap, onChooseStay, onEdit, spaceId, lookupBase } = props;
   const request = ctx.request;
   const party = partyTotal(plan, ctx);
   const [tab, setTab] = useState<TabKey>('plan');
-  const [sheet, setSheet] = useState<Place | null>(null);
+  const [sheet, setSheet] = useState<SheetAt | null>(null);
+  /** 이 여행 묶음의 장소별 최근 결과 */
+  const [results, setResults] = useState<Record<string, LookupResult>>({});
+  const keep = (r: LookupResult) => setResults((all) => ({ ...all, [resultKey(r.request)]: r }));
+
+  // 다른 여행을 열면 그 여행의 결과만 보인다(03의 S16). 암호를 아직 모르면 묻지 않고 넘어간다.
+  useEffect(() => {
+    setResults({});
+    const invite = loadInvite();
+    if (!lookupBase || !invite) return;
+    let live = true;
+    getSpace(spaceId, { invite, base: lookupBase })
+      .then((space) => live && space && setResults((all) => ({ ...space.latest, ...all })))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [spaceId, lookupBase]);
+  const openSheet = (place: Place, date: string, from: LookupRequest['from']) => setSheet({ place, date, from });
   const cost = costView(plan, PLACES);
   const unknownLegs = unknownLegCount(plan);
   const stay = request.stayId ? placeOf(request.stayId) : undefined;
@@ -122,20 +156,42 @@ export function PlanScreen(props: {
       </div>
 
       <div className="panel" role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
-        {tab === 'plan' ? <DaysTab plan={plan} onSwap={onSwap} onOpen={setSheet} /> : null}
-        {tab === 'stay' ? <StayTab stayId={request.stayId} onChoose={onChooseStay} onOpen={setSheet} /> : null}
+        {tab === 'plan' ? <DaysTab plan={plan} onSwap={onSwap} onOpen={openSheet} /> : null}
+        {tab === 'stay' ? (
+          <StayTab stayId={request.stayId} onChoose={onChooseStay} onOpen={(p) => openSheet(p, request.startDate, null)} />
+        ) : null}
         {tab === 'cost' ? <CostTab plan={plan} budget={request.budgetPerPerson} party={party} count={request.party.count} /> : null}
       </div>
 
-      {sheet ? <PlaceSheet key={sheet.id} place={sheet} onClose={() => setSheet(null)} /> : null}
+      {sheet ? (
+        <PlaceSheet
+          key={sheet.place.id}
+          place={sheet.place}
+          onClose={() => setSheet(null)}
+          lookup={(() => {
+            const req = lookupRequest(sheet.place, request.city, sheet.date, sheet.from);
+            return (
+              <LookupPanel
+                base={lookupBase}
+                spaceId={spaceId}
+                request={req}
+                latest={results[resultKey(req)] ?? null}
+                onResult={keep}
+              />
+            );
+          })()}
+        />
+      ) : null}
     </div>
   );
 }
 
+type OpenSheet = (place: Place, date: string, from: LookupRequest['from']) => void;
+
 function DaysTab(props: {
   plan: Plan;
   onSwap: (dayIndex: number, itemIndex: number, altPlaceId: string) => void;
-  onOpen: (place: Place) => void;
+  onOpen: OpenSheet;
 }) {
   const { plan, onSwap, onOpen } = props;
   const [closed, setClosed] = useState<Record<number, boolean>>({});
@@ -172,6 +228,8 @@ function DaysTab(props: {
                     <Item
                       key={`${item.placeId}-${i}`}
                       item={item}
+                      date={day.date}
+                      prev={day.items[i - 1]}
                       first={i === 0}
                       altOpen={altOpen === `${d}-${i}`}
                       onToggleAlts={() => setAltOpen(altOpen === `${d}-${i}` ? null : `${d}-${i}`)}
@@ -194,13 +252,16 @@ function DaysTab(props: {
 
 function Item(props: {
   item: PlanItem;
+  date: string;
+  /** 그날 바로 앞 항목 */
+  prev: PlanItem | undefined;
   first: boolean;
   altOpen: boolean;
   onToggleAlts: () => void;
   onSwap: (altPlaceId: string) => void;
-  onOpen: (place: Place) => void;
+  onOpen: OpenSheet;
 }) {
-  const { item, first, altOpen, onToggleAlts, onSwap, onOpen } = props;
+  const { item, date, prev, first, altOpen, onToggleAlts, onSwap, onOpen } = props;
   const place = placeOf(item.placeId);
   const badge = itemBadge(item.status, place?.verification.status);
   const canSwap = !item.mine && !item.fixed;
@@ -224,7 +285,10 @@ function Item(props: {
             type="button"
             className="namebtn"
             disabled={!place}
-            onClick={() => place && onOpen(place)}
+            onClick={() =>
+              place &&
+              onOpen(place, date, prev ? fromPlace(placeOf(prev.placeId), prev.name, item.legFromPrev?.mode ?? 'car') : null)
+            }
             aria-label={`${item.name} 자세히 보기`}
           >
             {item.name}

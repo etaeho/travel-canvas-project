@@ -2,6 +2,9 @@
 
 const KEY = 'needed.invite.v1';
 
+/** 저장이 막힌 브라우저에서도 이번 방문 동안은 다시 묻지 않게 메모리에도 둔다 */
+let memory: string | null = null;
+
 /** localStorage와 같은 모양. 시험에서 바꿔 끼운다 */
 export interface InviteStorage {
   getItem(key: string): string | null;
@@ -22,13 +25,15 @@ function browserStorage(): InviteStorage | null {
 export function loadInvite(storage: InviteStorage | null = browserStorage()): string | null {
   try {
     const v = storage?.getItem(KEY)?.trim();
-    return v ? v : null;
+    if (v) return v;
   } catch {
-    return null;
+    // 읽지 못하면 메모리의 것을 쓴다
   }
+  return memory;
 }
 
 export function saveInvite(invite: string, storage: InviteStorage | null = browserStorage()): void {
+  memory = invite.trim() || null;
   try {
     storage?.setItem(KEY, invite.trim());
   } catch {
@@ -37,6 +42,7 @@ export function saveInvite(invite: string, storage: InviteStorage | null = brows
 }
 
 export function clearInvite(storage: InviteStorage | null = browserStorage()): void {
+  memory = null;
   try {
     storage?.removeItem(KEY);
   } catch {
