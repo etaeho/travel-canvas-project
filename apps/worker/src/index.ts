@@ -1,4 +1,4 @@
-// 웹 에이전트 작업 패키지. 탐색 루프는 다음 단위에서 더한다.
+// 웹 에이전트 작업 패키지.
 export { checkUrl, checkResolvedHost, isPrivateAddress } from './guard/url-guard';
 export type { Resolve, UrlBlockReason, UrlCheck } from './guard/url-guard';
 export { detectBlock, CAPTCHA_PHRASES, BLOCK_NOTICE_PHRASES } from './guard/block-detect';
@@ -59,3 +59,6 @@ export { PRICES } from './log/prices';
 export type { ModelPrice } from './log/prices';
 export { costUsd, createRunLog, defaultLogDir, writeRunLog } from './log/run-log';
 export type { RunLogBuilder, RunLogOptions, UsageEntry } from './log/run-log';
+export { createTrailRecorder } from './trail/recorder';
+export type { TrailRecorder, TrailRecorderOptions } from './trail/recorder';
+export { stepLabel } from './trail/step-label';
