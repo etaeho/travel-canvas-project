@@ -22,7 +22,7 @@
 
 | 번호 | 이름 | 상태 | 맡은 역할 | 끝난 날 | 확인 명령과 결과 | 이슈 |
 |---|---|---|---|---|---|---|
-| WT01 | `packages/lookup` 뼈대와 타입 | 대기 | 서버 | | | `packages/lookup` 역할 미정(X7) |
+| WT01 | `packages/lookup` 뼈대와 타입 | 완료 | 서버 | 2026-12-14 | `npm test --workspace @needed/lookup` 6개 통과, `typecheck` 통과, 루트 `npm test` core 126·lookup 6·web 81 통과. 커밋 COMMIT_WT01 | `packages/lookup` 역할 미정(X7). 시험 파일의 타입 검사(`@ts-expect-error`, `expectTypeOf`)는 `typecheck`에서 걸린다. `vitest run`만으로는 잡히지 않는다 |
 | WT02 | 확인 상태 매기기와 광고 판단 | 대기 | 서버 | | | |
 | WT03 | 충돌 찾기와 종류별 할 일 | 대기 | 서버 | | | |
 | WT04 | 저장 페이지 묶음과 `apps/worker` 뼈대 | 대기 | 서버 | | | |
