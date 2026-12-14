@@ -1,2 +1,3 @@
-// 웹 에이전트 작업 패키지. 안전 장치와 탐색 루프는 다음 단위에서 더한다.
-export {};
+// 웹 에이전트 작업 패키지. 탐색 루프는 다음 단위에서 더한다.
+export { checkUrl, checkResolvedHost, isPrivateAddress } from './guard/url-guard';
+export type { Resolve, UrlBlockReason, UrlCheck } from './guard/url-guard';
