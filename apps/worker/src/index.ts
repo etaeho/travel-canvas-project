@@ -67,3 +67,7 @@ export type { AgentLoopOptions, AgentLoopResult } from './agent/loop';
 export { blockedLabel, openingLabel } from './agent/progress';
 export { DEFAULT_MAX_ACTIONS, DEFAULT_TIME_LIMIT_MS, resolveTasks, runLookup } from './run-lookup';
 export type { LookupContext, LookupOutcome, PreTask, PreTaskResult } from './run-lookup';
+export { DEFAULT_MAX_AGENTS, createAgentPool, maxAgentsFromEnv } from './agent/pool';
+export type { AgentPool, PoolJob, PoolOutcome } from './agent/pool';
+export { runBatch, sharedRateLimiter, stateFor } from './run-batch';
+export type { BatchContext, BatchInput, BatchOutcome } from './run-batch';
