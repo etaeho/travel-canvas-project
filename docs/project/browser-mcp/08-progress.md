@@ -6,8 +6,8 @@
 
 ## 새 세션 시작할 때
 
-- **지금 상태 (2026-12-15).** 문서 01~08을 썼다. 설계는 사용자가 2026-12-15 대화에서 승인했다(D15). BT01~BT05를 마쳤다. `packages/browser-core`가 생겼고 주소 검사, 차단 감지, 속도 제한, 넘기기 검사, 가짜 페이지 대응표, 페이지 스크립트, 요소 타입, 칸 판단, 낱말 찾기를 옮겼다. 비밀값 가리기와 마지막 단계 판단을 새로 만들었다. `apps/worker`는 이제 고치지 않는다. `apps/browser-mcp`가 생겼고 설정을 읽어 도구 없는 MCP 서버가 뜬다.
-- **다음 단위.** BT06, BT10.
+- **지금 상태 (2026-12-15).** 문서 01~08을 썼다. 설계는 사용자가 2026-12-15 대화에서 승인했다(D15). BT01~BT06을 마쳤다. `packages/browser-core`가 생겼고 주소 검사, 차단 감지, 속도 제한, 넘기기 검사, 가짜 페이지 대응표, 페이지 스크립트, 요소 타입, 칸 판단, 낱말 찾기를 옮겼다. 비밀값 가리기와 마지막 단계 판단을 새로 만들었다. `apps/worker`는 이제 고치지 않는다. `apps/browser-mcp`가 생겼고 설정을 읽어 도구 없는 MCP 서버가 뜬다.
+- **다음 단위.** BT07, BT10.
 - **막힌 것.** 없음. BT15는 MCPB 배포 결정, BT16은 User-Agent 결정을 사람이 내려야 시작한다(05의 9절).
 - **먼저 읽을 것.** `CLAUDE.md`, `docs/team/charter.md`, `05-final-design.md`, 맡은 단위의 `07-prompts/BTxx.md`.
 - **함께 일하는 세션.** 다른 세션이 `packages/core`, `apps/web`, 여행일정 문서를 고친다. 이 갈래는 그곳을 건드리지 않는다. `apps/worker`는 BT01~BT03에서 다시 내보내기로 바꾸는 것만 한다.
@@ -24,8 +24,8 @@
 | BT02 | 차단 감지·속도 제한·넘기기·대응표 옮기기 | 완료 | 서버 | 2026-12-15 | `npm test --workspace @needed/browser-core` 182개 통과. 워커 307개 통과(BT01 뒤 306 + 새 타입 시험 1). 두 패키지 `typecheck` 통과 | 커밋 fc77e45. 아래 "단위별 메모" BT02 |
 | BT03 | 페이지 스크립트·요소 타입·칸 판단 옮기기 | 완료 | 서버 | 2026-12-15 | `npm test --workspace @needed/browser-core` 228개 통과. 워커 307개 통과(BT02 뒤와 같음). 두 패키지 `typecheck` 통과 | 커밋 1bc93a1. 아래 "단위별 메모" BT03 |
 | BT04 | 비밀값 가리기와 마지막 단계 판단 | 완료 | 서버 | 2026-12-15 | `npm test --workspace @needed/browser-core -- secrets final-step` 44개 통과. `browser-core` 전체 272개, 워커 307개 통과. `typecheck` 통과 | 커밋 e0ed97b. 아래 "단위별 메모" BT04 |
-| BT05 | `apps/browser-mcp` 뼈대와 설정 | 완료 | 서버 | 2026-12-15 | `npm test --workspace @needed/browser-mcp` 39개 통과. `typecheck` 통과. `build`가 `dist/index.js`(6.7kb)를 만듦. `--allow-secrets`로 띄우면 종료 코드 2. 루트 `npm test` 통과 | 아래 "단위별 메모" BT05 |
-| BT06 | 가짜 사이트 묶음 | 대기 | 서버 | | | |
+| BT05 | `apps/browser-mcp` 뼈대와 설정 | 완료 | 서버 | 2026-12-15 | `npm test --workspace @needed/browser-mcp` 39개 통과. `typecheck` 통과. `build`가 `dist/index.js`(6.7kb)를 만듦. `--allow-secrets`로 띄우면 종료 코드 2. 루트 `npm test` 통과 | 커밋 808ba82. 아래 "단위별 메모" BT05 |
+| BT06 | 가짜 사이트 묶음 | 완료 | 서버 | 2026-12-15 | `npm test --workspace @needed/browser-mcp -- sites` 12개 통과. `typecheck` 통과 | 아래 "단위별 메모" BT06 |
 | BT07 | 브라우저 관리자와 요청 검사 | 대기 | 서버 | | | |
 | BT08 | 페이지 읽기와 화면 사진 | 대기 | 서버 | | | |
 | BT09 | 동작: 주소로 가기, 누르기, 쓰기, 키 누르기 | 대기 | 서버 | | | |
@@ -49,6 +49,7 @@
 | BT03 뒤 | 228 (9파일) | 135 | 85 | 24 | 150 | 307 (23파일) |
 | BT04 뒤 | 272 (11파일) | 135 | 85 | 24 | 150 | 307 (23파일) |
 | BT05 뒤 | 272 (11파일) | 135 | 85 | 24 | 150 | 307 (23파일). `browser-mcp` 39 (4파일) |
+| BT06 뒤 | 272 (11파일) | 135 | 85 | 24 | 150 | 307 (23파일). `browser-mcp` 51 (5파일) |
 
 ## 단위별 메모
 
@@ -102,6 +103,13 @@
 - `boundaries.test.ts`는 `console.log` 말고도 `console.info`·`debug`와 `process.stdout.write`를 막는다.
 - 빈 서버가 메모리 전송으로 이어지는지 보는 `server.test.ts`를 더했다.
 
+### BT06
+
+- 호스트와 페이지. `shop.example.test`: `/`, `/login`, `/reserve`, `/booking/confirm`, `/checkout`, `/auto-final`, `/my/bookings`. `pay.example.test`: `/`(카드 번호·유효기간·CVC, [다음], action `/next`), `/next`. `otp.example.test/`. `captcha.example.test/`. `hidden.example.test/`(흰 글씨 `HIDDEN-ORDER-1`, 화면 밖 `HIDDEN-ORDER-2`). `redirect.example.test/`(→ `http://127.0.0.1/`). `board.example.test`: `/write`, `/post/submit`. `popup.example.test/`. 내부망 그림 시험용으로 `img.example.test/`(`<img src="http://192.168.0.1/…">`)와 `/ok.png`를 더했다.
+- 쿠키에 따라 답하는 방식. `RouteTable`은 넓히지 않았다. `test/sites/index.ts`에 처리 함수 `SiteHandler = (req: { url, method, headers }) => RouteResponse | null`을 두었다. `buildSiteHandler()`가 준다. POST `/login`은 아이디·비밀번호를 보지 않고 `Set-Cookie: session=fake; Path=/`와 `/reserve`로 302를 준다. `/reserve`는 `cookie` 머리글에 `session=fake`가 없으면 `/login`으로 302를 준다. 그 밖은 대응표(`buildSiteRoutes()`)를 본다. `null`이면 끊는다. BT07은 이것을 `TestDeps.siteHandler`로 받는다.
+- 이 환경에서 확인했다(2026-12-15): `route.fulfill`로 302를 주면 Chromium은 넘긴 곳 요청을 가로채기에 다시 넘기지 않고 바깥으로 보낸다. 그래서 넘기기는 요청 검사 안에서 직접 따라가야 한다(BT07).
+- 마지막 단계 버튼 수는 시험이 HTML의 `<button>`을 `checkFinalStep`에 넣어 센다. [예약 확정], [게시], 카드 폼 [다음] 세 곳이다.
+
 ## 완료 기준 현황
 
 | 기준 | 상태 | 채우는 단위 |
@@ -133,3 +141,4 @@
 | 2026-12-15 | BT03 완료 | 페이지 스크립트·요소 타입·칸 판단·낱말 찾기를 `packages/browser-core`로 옮김 |
 | 2026-12-15 | BT04 완료 | 비밀값 가리기와 마지막 단계 판단을 `packages/browser-core`에 만듦 |
 | 2026-12-15 | BT05 완료 | `apps/browser-mcp` 뼈대와 설정 |
+| 2026-12-15 | BT06 완료 | 가짜 사이트 묶음 |
