@@ -3,7 +3,6 @@ import { explainOrder, type Place, type Plan, type PlanContext, type PlanItem } 
 import type { LookupRequest, LookupResult } from '@needed/lookup';
 import { PlaceSheet } from '../components/PlaceSheet';
 import { Tag } from '../components/controls';
-import { PLACES, placeOf } from '../data';
 import { conditionList } from '../lib/conditions';
 import { partyTotal } from '../lib/core-extra';
 import { budgetLine, costView, unknownLegCount } from '../lib/cost';
@@ -27,6 +26,10 @@ import { loadInvite } from '../lookup/invite';
 import { LookupPanel } from '../lookup/LookupPanel';
 import { fromPlace, lookupRequest, resultKey } from '../lookup/request';
 import { useBatch } from '../lookup/useBatch';
+import { ConflictChooser } from '../lookup/ConflictChooser';
+import { chosenSide, type ChosenValue, type OverrideField, type PlaceOverrides } from '../lib/overrides';
+
+type PlaceOf = (id: string) => Place | undefined;
 
 /** 장소 시트를 연 자리. 날짜와 그날 바로 앞 장소가 알아보기 요청에 들어간다 */
 interface SheetAt {
@@ -54,8 +57,15 @@ export function PlanScreen(props: {
   spaceId: string;
   /** AI 알아보기 서버 주소. null이면 알아보기를 보이지 않는다 */
   lookupBase: string | null;
+  /** 이 여행에서 고른 값(충돌 값 고르기) */
+  placeOverrides: PlaceOverrides;
+  onChooseValue: (placeId: string, change: ChosenValue | { field: OverrideField; remove: true }) => void;
 }) {
-  const { title, ctx, plan, notice, onSwap, onChooseStay, onEdit, spaceId, lookupBase } = props;
+  const { title, ctx, plan, notice, onSwap, onChooseStay, onEdit, spaceId, lookupBase, placeOverrides, onChooseValue } = props;
+  // 고른 값을 덮어쓴 장소 목록. 일정도 이것으로 짰다
+  const places = ctx.places;
+  const byId = useMemo(() => new Map(places.map((p) => [p.id, p])), [places]);
+  const placeOf: PlaceOf = (id) => byId.get(id);
   const request = ctx.request;
   const party = partyTotal(plan, ctx);
   const [tab, setTab] = useState<TabKey>('plan');
@@ -81,12 +91,12 @@ export function PlanScreen(props: {
   const batch = useBatch({ base: lookupBase, spaceId, onResult: keep });
   const [batchOpen, setBatchOpen] = useState(false);
   const [workspaceOpen, setWorkspaceOpen] = useState(false);
-  const batchItems = useMemo(() => batchItemsFromPlan(plan, request, PLACES), [plan, request]);
+  const batchItems = useMemo(() => batchItemsFromPlan(plan, request, places), [plan, request, places]);
   const openResult = (r: LookupResult) => {
     const place = r.request.placeId ? placeOf(r.request.placeId) : undefined;
     if (place) openSheet(place, r.request.date, r.request.from);
   };
-  const cost = costView(plan, PLACES);
+  const cost = costView(plan, places);
   const unknownLegs = unknownLegCount(plan);
   const stay = request.stayId ? placeOf(request.stayId) : undefined;
 
@@ -189,11 +199,13 @@ export function PlanScreen(props: {
       </div>
 
       <div className="panel" role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
-        {tab === 'plan' ? <DaysTab plan={plan} onSwap={onSwap} onOpen={openSheet} /> : null}
+        {tab === 'plan' ? <DaysTab plan={plan} placeOf={placeOf} chosen={placeOverrides} onSwap={onSwap} onOpen={openSheet} /> : null}
         {tab === 'stay' ? (
-          <StayTab stayId={request.stayId} onChoose={onChooseStay} onOpen={(p) => openSheet(p, request.startDate, null)} />
+          <StayTab places={places} stayId={request.stayId} onChoose={onChooseStay} onOpen={(p) => openSheet(p, request.startDate, null)} />
         ) : null}
-        {tab === 'cost' ? <CostTab plan={plan} budget={request.budgetPerPerson} party={party} count={request.party.count} /> : null}
+        {tab === 'cost' ? (
+          <CostTab places={places} plan={plan} budget={request.budgetPerPerson} party={party} count={request.party.count} />
+        ) : null}
       </div>
 
       {lookupBase && workspaceOpen ? (
@@ -208,7 +220,7 @@ export function PlanScreen(props: {
       {sheet ? (
         <PlaceSheet
           key={sheet.place.id}
-          place={sheet.place}
+          place={placeOf(sheet.place.id) ?? sheet.place}
           onClose={() => setSheet(null)}
           lookup={(() => {
             const req = lookupRequest(sheet.place, request.city, sheet.date, sheet.from);
@@ -219,6 +231,19 @@ export function PlanScreen(props: {
                 request={req}
                 latest={results[resultKey(req)] ?? null}
                 onResult={keep}
+                below={(row, result) => {
+                  const placeId = result.request.placeId;
+                  const conflict = result.conflicts.find((c) => c.field === row.key);
+                  if (!placeId || !conflict) return null;
+                  return (
+                    <ConflictChooser
+                      label={row.label}
+                      conflict={conflict}
+                      side={chosenSide(placeOverrides, placeId, conflict)}
+                      onApply={(change) => onChooseValue(placeId, change)}
+                    />
+                  );
+                }}
               />
             );
           })()}
@@ -232,10 +257,12 @@ type OpenSheet = (place: Place, date: string, from: LookupRequest['from']) => vo
 
 function DaysTab(props: {
   plan: Plan;
+  placeOf: PlaceOf;
+  chosen: PlaceOverrides;
   onSwap: (dayIndex: number, itemIndex: number, altPlaceId: string) => void;
   onOpen: OpenSheet;
 }) {
-  const { plan, onSwap, onOpen } = props;
+  const { plan, placeOf, chosen, onSwap, onOpen } = props;
   const [closed, setClosed] = useState<Record<number, boolean>>({});
   const [altOpen, setAltOpen] = useState<string | null>(null);
 
@@ -270,6 +297,8 @@ function DaysTab(props: {
                     <Item
                       key={`${item.placeId}-${i}`}
                       item={item}
+                      placeOf={placeOf}
+                      chosen={chosen[item.placeId] !== undefined}
                       date={day.date}
                       prev={day.items[i - 1]}
                       first={i === 0}
@@ -294,6 +323,9 @@ function DaysTab(props: {
 
 function Item(props: {
   item: PlanItem;
+  placeOf: PlaceOf;
+  /** 이 장소에 직접 고른 값이 있다 */
+  chosen: boolean;
   date: string;
   /** 그날 바로 앞 항목 */
   prev: PlanItem | undefined;
@@ -303,7 +335,7 @@ function Item(props: {
   onSwap: (altPlaceId: string) => void;
   onOpen: OpenSheet;
 }) {
-  const { item, date, prev, first, altOpen, onToggleAlts, onSwap, onOpen } = props;
+  const { item, placeOf, chosen, date, prev, first, altOpen, onToggleAlts, onSwap, onOpen } = props;
   const place = placeOf(item.placeId);
   const badge = itemBadge(item.status, place?.verification.status);
   const canSwap = !item.mine && !item.fixed;
@@ -338,6 +370,7 @@ function Item(props: {
           <div className="badges">
             {item.mine ? <Tag tone="info">내가 고른 곳</Tag> : null}
             {item.fixed ? <Tag tone="info">시간 고정</Tag> : null}
+            {chosen ? <Tag tone="info">직접 고른 값</Tag> : null}
             <Tag tone={badge.tone}>{badge.label}</Tag>
             <span className="mv">{costLabel(place?.costPerPerson ?? null)}</span>
           </div>
@@ -379,12 +412,13 @@ function Item(props: {
 }
 
 function StayTab(props: {
+  places: Place[];
   stayId: string | null;
   onChoose: (stayId: string | null) => void;
   onOpen: (place: Place) => void;
 }) {
-  const { stayId, onChoose, onOpen } = props;
-  const stays = PLACES.filter((p) => p.category === 'stay');
+  const { places, stayId, onChoose, onOpen } = props;
+  const stays = places.filter((p) => p.category === 'stay');
   return (
     <>
       <p className="sumbox">숙소를 고르면 일정을 다시 짭니다. 바꿔 둔 대안은 그대로 둘 수 있으면 둡니다.</p>
@@ -425,9 +459,9 @@ function StayTab(props: {
   );
 }
 
-function CostTab(props: { plan: Plan; budget: number | null; party: number | null; count: number }) {
-  const { plan, budget, party, count } = props;
-  const view = costView(plan, PLACES);
+function CostTab(props: { places: Place[]; plan: Plan; budget: number | null; party: number | null; count: number }) {
+  const { places, plan, budget, party, count } = props;
+  const view = costView(plan, places);
   const total = plan.totals.costPerPerson;
   const line = budgetLine(total, budget, view.unknownCount, won);
   return (

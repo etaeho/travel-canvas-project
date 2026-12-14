@@ -71,7 +71,7 @@ function travelText(v: TravelValue): string {
   return v.meters === null ? head : `${head}, ${meters(v.meters)}`;
 }
 
-function closedText(days: number[]): string {
+export function closedText(days: number[]): string {
   const sorted = [...new Set(days)].filter((d) => d >= 0 && d <= 6).sort((a, b) => a - b);
   if (sorted.length === 0) return '없음';
   return `매주 ${sorted.map((d) => WEEKDAY[d]).join('·')}요일`;

@@ -35,6 +35,7 @@ describe('stored values', () => {
       swaps: [{ date: '2026-12-06', fromPlaceId: 'a', toPlaceId: 'b' }],
       planned: true,
       spaceId: '6f1f5c1e-8a51-4c43-9d3c-2b6f7d0c4a11',
+      placeOverrides: {},
     };
     expect(parseSession(JSON.parse(JSON.stringify(session)))).toEqual(session);
   });

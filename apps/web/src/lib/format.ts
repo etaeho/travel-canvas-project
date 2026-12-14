@@ -139,3 +139,22 @@ export function sourceHost(url: string): string {
     return url;
   }
 }
+
+/** 끝 글자에 받침이 있는가. 한글이 아니면 null */
+function hasFinal(word: string): boolean | null {
+  const code = word.trim().charCodeAt(word.trim().length - 1) - 0xac00;
+  if (Number.isNaN(code) || code < 0 || code > 11171) return null;
+  return code % 28 !== 0;
+}
+
+/** '영업시간' → '영업시간이', '주소' → '주소가'. 한글이 아니면 '이(가)' */
+export function subjectParticle(word: string): string {
+  const f = hasFinal(word);
+  return `${word}${f === null ? '이(가)' : f ? '이' : '가'}`;
+}
+
+/** '영업시간' → '영업시간을', '주소' → '주소를'. 한글이 아니면 '을(를)' */
+export function objectParticle(word: string): string {
+  const f = hasFinal(word);
+  return `${word}${f === null ? '을(를)' : f ? '을' : '를'}`;
+}

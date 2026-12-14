@@ -175,11 +175,11 @@ const noOverflow = (page) =>
     return pageOk && (!sheet || sheet.scrollWidth <= sheet.clientWidth);
   });
 
-/** 누르는 곳이 44px보다 작은 것 */
+/** 누르는 곳이 44px보다 작은 것. 체크·라디오는 감싼 label이 누르는 곳이다 */
 const smallTargets = (page, scope) =>
   page.evaluate(
     (sel) =>
-      [...document.querySelectorAll(`${sel} button, ${sel} input, ${sel} a[href]`)]
+      [...document.querySelectorAll(`${sel} button, ${sel} input:not([type="checkbox"]):not([type="radio"]), ${sel} a[href]`)]
         .map((el) => ({ el, r: el.getBoundingClientRect() }))
         .filter(({ r }) => r.width > 0 && r.height > 0 && (r.height < 44 || r.width < 44))
         .map(({ el, r }) => `${el.tagName} "${(el.textContent || '').trim().slice(0, 20)}" ${Math.round(r.width)}x${Math.round(r.height)}`),
@@ -587,6 +587,105 @@ test('일정 전체 알아보기와 AI 작업 화면, 정리하기 (360px)', asy
   await ws.getByRole('button', { name: '닫기', exact: true }).click();
   await openPlace(page, DAEREUNG);
   await page.locator('dialog[open]').getByTestId('lookup-card').waitFor();
+
+  assert.deepEqual(seen.outside, [], '밖으로 나간 요청이 있다');
+  assert.deepEqual(seen.errors, [], '브라우저 오류가 있다');
+  await context.close();
+});
+
+test('충돌 값 고르기: 새 값으로 다시 짜고, 다시 열어도 남고, 니디드 정보로 돌린다 (360px)', async () => {
+  api.requests.length = 0;
+  const museum = require('../../../data/gyeongju/places.json').find((p) => p.id === 'gj-national-museum');
+  const SAT_LATE = {
+    hours: [
+      { days: [0, 1, 2, 3, 4, 5], open: '10:00', close: '18:00' },
+      { days: [6], open: '09:00', close: '21:00' },
+    ],
+    text: '일~금 10:00~18:00, 토 09:00~21:00',
+  };
+  let latest = null;
+  api.lookup = async (_req, res, body) => {
+    const request = body.items[0];
+    const r = resultFor(request, 'c1', {
+      fields: { name: fv(request.place.name, 'verified', 'https://gyeongju.museum.go.kr/a'), hours: fv(SAT_LATE, 'verified', 'https://gyeongju.museum.go.kr/kor/html/sub01/0101.html') },
+      notFound: [],
+      blockedHosts: [],
+      conflicts: [
+        {
+          field: 'hours',
+          ours: { value: museum.hours, status: museum.verification.status, sources: museum.verification.sources },
+          found: fv(SAT_LATE, 'verified', 'https://gyeongju.museum.go.kr/kor/html/sub01/0101.html'),
+        },
+      ],
+    });
+    latest = r;
+    openStream(res);
+    sse(res, 'agent', { agentId: 'c1', placeName: request.place.name, state: 'running' });
+    sse(res, 'result', { agentId: 'c1', result: r });
+    sse(res, 'agent', { agentId: 'c1', placeName: request.place.name, state: 'done' });
+    sse(res, 'batch-done', { done: 1, failed: 0, stopped: 0 });
+    res.end();
+  };
+  api.route = async (req, res) => {
+    const m = req.url.match(/^\/api\/spaces\/([^/]+)$/);
+    if (req.method !== 'GET' || !m) return false;
+    if (!latest) jsonRes(res, 404, { error: { code: 'not_found', message: '없음' } });
+    else jsonRes(res, 200, { spaceId: m[1], agents: [], latest: { 'gj-national-museum': latest }, lastUsedAt: 'x' });
+    return true;
+  };
+
+  const context = await browser.newContext({ viewport: { width: 360, height: 780 }, locale: 'ko-KR' });
+  await context.addInitScript((code) => localStorage.setItem('needed.invite.v1', code), INVITE);
+  const page = await context.newPage();
+  const seen = watch(page, ON);
+  await toPlan(page, ON);
+  const museumItem = page.locator('[data-testid="item"][data-place="gj-national-museum"]');
+  assert.equal(await museumItem.getByText('직접 고른 값').count(), 0);
+  const before = await page.evaluate(() => JSON.parse(localStorage.getItem('needed.session.v2')).placeOverrides);
+  assert.deepEqual(before, {});
+
+  await openPlace(page, '국립경주박물관');
+  let sheet = page.locator('dialog[open]');
+  await sheet.getByRole('button', { name: 'AI가 알아보기' }).click();
+  const chooser = sheet.getByTestId('conflict');
+  await chooser.waitFor();
+  // 카드의 영업시간 줄 바로 아래에 있다
+  assert.equal(await sheet.locator('[data-key="hours"] [data-testid="conflict"]').count(), 1);
+  assert.match(await chooser.locator('legend').innerText(), /^영업시간이 다릅니다$/);
+  assert.match(await chooser.innerText(), /니디드 정보[\s\S]*매일 10:00~18:00[\s\S]*확인됨[\s\S]*새로 찾은 값[\s\S]*토 09:00~21:00[\s\S]*확인됨[\s\S]*12-14 21:10/);
+  const apply = chooser.getByRole('button', { name: '이 값으로 일정 다시 짜기' });
+  // 고르지 않으면 아무것도 바뀌지 않는다
+  assert.ok(await apply.isDisabled());
+  await chooser.getByRole('radio', { name: /새로 찾은 값/ }).check();
+  await apply.click();
+  await chooser.getByText('직접 고른 값').waitFor();
+  assert.match(await page.getByTestId('notice').innerText(), /국립경주박물관 영업시간을 직접 고른 값으로 바꿔 일정을 다시 짰습니다/);
+  // 시트의 장소 정보도 고른 값으로 보인다
+  assert.match(await sheet.locator('dl.facts').innerText(), /토 09:00~21:00/);
+  assert.ok(await noOverflow(page), '충돌 값 고르기가 360px에서 가로로 넘친다');
+  await chooser.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: path.join(SHOTS, 'lookup-conflict-360.png') });
+  await closeSheet(page);
+  await museumItem.getByText('직접 고른 값').waitFor();
+
+  // 다시 열어도(새로 고침) 고른 값이 남는다. 결과 카드는 서버의 최근 결과로 다시 보인다
+  await page.reload();
+  await page.getByRole('tab', { name: '일정' }).waitFor();
+  await museumItem.getByText('직접 고른 값').waitFor();
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('needed.session.v2')).placeOverrides);
+  assert.deepEqual(saved['gj-national-museum'].hours.value, SAT_LATE.hours);
+  await openPlace(page, '국립경주박물관');
+  sheet = page.locator('dialog[open]');
+  await sheet.getByTestId('conflict').waitFor();
+  assert.ok(await sheet.getByRole('radio', { name: /새로 찾은 값/ }).isChecked());
+
+  // 니디드 정보로 돌린다
+  await sheet.getByRole('radio', { name: /니디드 정보/ }).check();
+  await sheet.getByRole('button', { name: '이 값으로 일정 다시 짜기' }).click();
+  assert.match(await page.getByTestId('notice').innerText(), /국립경주박물관 영업시간을 니디드 정보로 돌려 일정을 다시 짰습니다/);
+  await closeSheet(page);
+  assert.equal(await museumItem.getByText('직접 고른 값').count(), 0);
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('needed.session.v2')).placeOverrides), {});
 
   assert.deepEqual(seen.outside, [], '밖으로 나간 요청이 있다');
   assert.deepEqual(seen.errors, [], '브라우저 오류가 있다');

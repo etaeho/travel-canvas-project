@@ -10,8 +10,10 @@ import {
   manwon,
   minutesLabel,
   nightsLabel,
+  objectParticle,
   partyLabel,
   sourceHost,
+  subjectParticle,
   tripDates,
   won,
 } from './format';
@@ -120,5 +122,16 @@ describe('hoursLines', () => {
   });
   it('says so when hours are not known', () => {
     expect(hoursLines({ hours: null, closedDays: [] })).toEqual(['여는 시간 모름']);
+  });
+});
+
+describe('조사', () => {
+  it('받침에 따라 이·가, 을·를을 붙인다', () => {
+    expect(subjectParticle('영업시간')).toBe('영업시간이');
+    expect(subjectParticle('휴무일')).toBe('휴무일이');
+    expect(subjectParticle('주소')).toBe('주소가');
+    expect(objectParticle('영업시간')).toBe('영업시간을');
+    expect(objectParticle('주소')).toBe('주소를');
+    expect(subjectParticle('Map')).toBe('Map이(가)');
   });
 });

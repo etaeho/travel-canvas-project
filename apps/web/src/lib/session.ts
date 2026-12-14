@@ -1,5 +1,6 @@
 import type { Prefs } from '@needed/core';
 import type { Draft } from './draft';
+import { parsePlaceOverrides, type PlaceOverrides } from './overrides';
 
 /** One alternative the person took. Kept by date and place so it can be replayed on a fresh plan. */
 export interface AppliedSwap {
@@ -16,6 +17,8 @@ export interface Session {
   planned: boolean;
   /** 여행 묶음 번호(05의 5절). AI 알아보기 결과와 작업 기록을 이 여행에 묶는다 */
   spaceId: string;
+  /** 충돌 값 고르기에서 고른 값(05의 4-7절). 이 여행에만 쓴다 */
+  placeOverrides: PlaceOverrides;
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -75,7 +78,7 @@ function parseDraft(v: unknown): Draft | null {
 
 /**
  * A stored session, or null when it cannot be trusted. Swaps that are not well formed are left out.
- * 옛 세션에는 spaceId가 없다. 그때는 새 번호를 만든다.
+ * 옛 세션에는 spaceId와 placeOverrides가 없다. 번호는 새로 만들고, 고른 값은 비운다.
  */
 export function parseSession(v: unknown): Session | null {
   if (!isObject(v)) return null;
@@ -85,7 +88,13 @@ export function parseSession(v: unknown): Session | null {
     (s): s is AppliedSwap =>
       isObject(s) && typeof s.date === 'string' && typeof s.fromPlaceId === 'string' && typeof s.toPlaceId === 'string',
   );
-  return { draft, swaps, planned: v.planned === true, spaceId: isSpaceId(v.spaceId) ? v.spaceId : newSpaceId() };
+  return {
+    draft,
+    swaps,
+    planned: v.planned === true,
+    spaceId: isSpaceId(v.spaceId) ? v.spaceId : newSpaceId(),
+    placeOverrides: parsePlaceOverrides(v.placeOverrides),
+  };
 }
 
 /** Adds a swap. Going straight back to the place just left cancels the earlier swap. */

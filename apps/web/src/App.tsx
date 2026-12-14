@@ -2,10 +2,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { swapItem, type Plan, type Prefs } from '@needed/core';
 import { EXAMPLE_REQUEST, EXAMPLE_TITLE, PLACES, START_PREFS, TRAVEL_TABLE, nameOf } from './data';
 import { blankDraft, draftFromRequest, pickProblems, reconcilePicks, tripProblems, tripTitle, type Draft } from './lib/draft';
-import { dateRangeLabel, minutesLabel, partyLabel, won } from './lib/format';
+import { dateRangeLabel, minutesLabel, objectParticle, partyLabel, won } from './lib/format';
 import { buildPlan, type Built } from './lib/plan';
 import { parseRoute, resolveScreen, type Screen } from './lib/route';
 import { lookupApiBase } from './lookup/client';
+import { applyOverrides, setOverride, type ChosenValue, type OverrideField, type PlaceOverrides } from './lib/overrides';
 import { addSwap, loadPrefs, loadSession, newSpaceId, savePrefs, saveSession, type AppliedSwap } from './lib/session';
 import { PicksScreen } from './screens/PicksScreen';
 import { PlanScreen } from './screens/PlanScreen';
@@ -27,6 +28,8 @@ function swapNotice(from: string, to: string, before: Plan['totals'], after: Pla
   const head = `${from} 대신 ${to}에 갑니다.`;
   return parts.length > 0 ? `${head} ${parts.join(', ')}.` : `${head} 합계는 그대로입니다.`;
 }
+
+const FIELD_LABEL: Record<OverrideField, string> = { hours: '영업시간', closedDays: '휴무일', address: '주소' };
 
 const todayLocal = (): string => {
   const d = new Date();
@@ -52,6 +55,9 @@ export function App() {
   const [planned, setPlanned] = useState(() => stored?.planned ?? false);
   /** 여행 묶음 번호. 여행을 새로 만들면 바뀐다 */
   const [spaceId, setSpaceId] = useState(() => stored?.spaceId ?? newSpaceId());
+  /** 충돌 값 고르기에서 고른 값. 이 여행에만 쓴다 */
+  const [placeOverrides, setPlaceOverrides] = useState<PlaceOverrides>(() => stored?.placeOverrides ?? {});
+  const places = useMemo(() => applyOverrides(PLACES, placeOverrides), [placeOverrides]);
   const [hash, setHash] = useState(() => window.location.hash);
   const [notice, setNotice] = useState<string | null>(null);
   const [unfixed, setUnfixed] = useState<string[]>([]);
@@ -80,8 +86,8 @@ export function App() {
   };
 
   useEffect(() => {
-    saveSession({ draft, swaps, planned, spaceId });
-  }, [draft, swaps, planned, spaceId]);
+    saveSession({ draft, swaps, planned, spaceId, placeOverrides });
+  }, [draft, swaps, planned, spaceId, placeOverrides]);
   useEffect(() => {
     window.scrollTo(0, 0);
     if (screen !== 'plan') {
@@ -103,6 +109,7 @@ export function App() {
   const replaceDraft = (next: Draft) => {
     setDraft(next);
     setSpaceId(newSpaceId());
+    setPlaceOverrides({});
     setSwaps([]);
     setPlanned(false);
     setUnfixed([]);
@@ -113,11 +120,11 @@ export function App() {
   const built = useMemo<Built | { error: string } | null>(() => {
     if (screen !== 'plan' || !prefs) return null;
     try {
-      return buildPlan(draft, prefs, swaps, PLACES, TRAVEL_TABLE);
+      return buildPlan(draft, prefs, swaps, places, TRAVEL_TABLE);
     } catch (e) {
       return { error: e instanceof Error ? e.message : String(e) };
     }
-  }, [screen, draft, prefs, swaps]);
+  }, [screen, draft, prefs, swaps, places]);
   const result = built && 'plan' in built ? built : null;
 
   // Swaps that no longer fit the new plan are taken out, and the person is told which.
@@ -145,6 +152,13 @@ export function App() {
   const chooseStay = (stayId: string | null) => {
     setDraft({ ...draft, stayId });
     setNotice(stayId ? `숙소는 ${nameOf(stayId)}. 일정을 다시 짰습니다.` : '숙소를 풀었습니다. 일정을 다시 짰습니다.');
+  };
+
+  // 결과 카드에서 고른 값으로 이 여행의 일정만 다시 짠다(03의 S5). data/는 그대로다
+  const chooseValue = (placeId: string, change: ChosenValue | { field: OverrideField; remove: true }) => {
+    setPlaceOverrides((o) => setOverride(o, placeId, change));
+    const what = `${nameOf(placeId)} ${objectParticle(FIELD_LABEL[change.field])}`;
+    setNotice('remove' in change ? `${what} 니디드 정보로 돌려 일정을 다시 짰습니다.` : `${what} 직접 고른 값으로 바꿔 일정을 다시 짰습니다.`);
   };
 
   const step = (n: number) => (firstRun ? `질문 ${n + 1} / 3` : `질문 ${n} / 2`);
@@ -208,6 +222,8 @@ export function App() {
           onEdit={() => go('trip')}
           spaceId={spaceId}
           lookupBase={lookupApiBase()}
+          placeOverrides={placeOverrides}
+          onChooseValue={chooseValue}
         />
       ) : (
         <button type="button" className="btn" onClick={() => go('trip')}>
