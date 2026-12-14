@@ -58,7 +58,7 @@ function baseKind(el: InputInfo): Exclude<FieldKind, 'search' | 'other'> | null 
   if (type === 'hidden') return 'secret'; // 판단이 서지 않는 숨긴 칸은 비밀 칸으로 본다
   const autocomplete = (el.autocomplete ?? '').toLowerCase();
   if (/cc-|password|one-time-code/.test(autocomplete)) return 'secret';
-  const sources = [el.name, el.id, el.placeholder, el.ariaLabel, el.autocomplete] as const;
+  const sources = [el.name, el.id, el.placeholder, el.ariaLabel, el.autocomplete, el.label ?? null] as const;
   if (hasWord(SECRET_WORDS, ...sources)) return 'secret';
   if (type === 'email' || autocomplete.includes('email') || hasWord(EMAIL_WORDS, ...sources)) return 'email';
   if (type === 'tel' || autocomplete.includes('tel') || hasWord(TEL_WORDS, ...sources)) return 'tel';
@@ -83,7 +83,7 @@ export function isSearchField(el: InputInfo): boolean {
 /**
  * 칸 종류. 판단 순서: 파일 → 비밀 → 이메일 → 전화 → 검색 → 그 밖.
  * 비밀 칸: type=password·hidden, autocomplete의 cc-*·password·one-time-code,
- * 이름·id·placeholder·aria-label·autocomplete에 비밀 낱말.
+ * 이름·id·placeholder·aria-label·autocomplete·라벨에 비밀 낱말.
  */
 export function classifyField(el: InputInfo): FieldKind {
   const base = baseKind(el);
@@ -91,8 +91,8 @@ export function classifyField(el: InputInfo): FieldKind {
   return isSearchField(el) ? 'search' : 'other';
 }
 
-/** 카드 칸인가: autocomplete가 cc-*이거나, 이름·id·placeholder·aria-label에 카드 낱말 */
+/** 카드 칸인가: autocomplete가 cc-*이거나, 이름·id·placeholder·aria-label·라벨에 카드 낱말 */
 export function isCardField(el: InputInfo): boolean {
   if ((el.autocomplete ?? '').toLowerCase().startsWith('cc-')) return true;
-  return hasWord(CARD_WORDS, el.name, el.id, el.placeholder, el.ariaLabel);
+  return hasWord(CARD_WORDS, el.name, el.id, el.placeholder, el.ariaLabel, el.label ?? null);
 }

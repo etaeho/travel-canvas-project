@@ -86,6 +86,17 @@ export const INSPECT_JS = `(arg) => {
     return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none';
   };
   const clean = (s) => (s || '').replace(/\\s+/g, ' ').trim().slice(0, 200);
+  const labelOf = (el) => {
+    const parts = [];
+    if (el.labels) for (const l of el.labels) parts.push(l.innerText || l.textContent || '');
+    const by = attr(el, 'aria-labelledby');
+    if (by) for (const id of by.split(/\s+/)) {
+      const t = id && document.getElementById(id);
+      if (t) parts.push(t.innerText || t.textContent || '');
+    }
+    const s = clean(parts.join(' '));
+    return s || null;
+  };
   const inputInfo = (el) => ({
     tag: el.tagName.toLowerCase(),
     type: (attr(el, 'type') || '').toLowerCase() || null,
@@ -95,7 +106,15 @@ export const INSPECT_JS = `(arg) => {
     placeholder: attr(el, 'placeholder'),
     autocomplete: attr(el, 'autocomplete'),
     ariaLabel: attr(el, 'aria-label'),
+    label: labelOf(el),
   });
+  // 버튼 글자로 쓰는 value만 읽는다. 입력 칸의 value는 속성도 값도 읽지 않는다
+  const BUTTON_INPUTS = ['submit', 'button', 'image', 'reset'];
+  const buttonValue = (el) => {
+    if (el.tagName === 'BUTTON') return attr(el, 'value');
+    if (el.tagName === 'INPUT' && BUTTON_INPUTS.includes((attr(el, 'type') || '').toLowerCase())) return attr(el, 'value');
+    return null;
+  };
   const all = Array.from(document.querySelectorAll(SEL)).filter(visible);
   const describe = (el) => {
     const r = el.getBoundingClientRect();
@@ -104,7 +123,8 @@ export const INSPECT_JS = `(arg) => {
     return Object.assign(inputInfo(el), {
       ref: i >= 0 ? 'ref_' + (i + 1) : null,
       text: clean(el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' ? '' : el.innerText || el.textContent),
-      value: el.tagName === 'INPUT' || el.tagName === 'BUTTON' ? attr(el, 'value') : null,
+      value: buttonValue(el),
+      disabled: !!el.disabled || (attr(el, 'aria-disabled') || '').toLowerCase() === 'true',
       title: attr(el, 'title'),
       href: el.tagName === 'A' ? el.href : null,
       x: Math.round(r.left + r.width / 2),

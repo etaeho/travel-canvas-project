@@ -10,6 +10,8 @@ export interface InputInfo {
   placeholder: string | null;
   autocomplete: string | null;
   ariaLabel: string | null;
+  /** 칸에 붙은 라벨 글(label 요소, aria-labelledby). 200자까지. 칸 종류 판단에 쓴다 */
+  label?: string | null;
 }
 
 export interface FormInfo {
@@ -25,8 +27,13 @@ export interface ElementInfo extends InputInfo {
   ref: string | null;
   /** 보이는 글자. 200자까지 */
   text: string;
-  /** value 속성(버튼 글자 등). 입력한 값은 읽지 않는다 */
+  /**
+   * 버튼 글자로 쓰는 value 속성. button과 input의 submit·button·image·reset에서만 준다.
+   * 입력 칸의 value는 속성도 값도 읽지 않는다(05의 4-6절). 비밀 칸 값이 페이지 밖으로 나오지 않게 한다.
+   */
   value: string | null;
+  /** 꺼진 요소(disabled, aria-disabled=true) */
+  disabled?: boolean;
   title: string | null;
   href: string | null;
   /** 요소 가운데 좌표 */

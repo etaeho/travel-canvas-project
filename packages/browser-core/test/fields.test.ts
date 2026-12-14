@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { InputInfo } from '../src/elements';
-import { classifyField, isSearchField } from '../src/fields';
+import { classifyField, isCardField, isSearchField } from '../src/fields';
 
 function input(over: Partial<InputInfo> = {}): InputInfo {
   return {
@@ -126,5 +126,23 @@ describe('isSearchField', () => {
   it('textarea와 이름 없는 칸은 검색창이 아니다', () => {
     expect(isSearchField(input({ tag: 'textarea', type: null, name: 'search' }))).toBe(false);
     expect(isSearchField(input({ name: 'nickname' }))).toBe(false);
+  });
+});
+
+describe('classifyField: 라벨 글(BT08)', () => {
+  it('라벨에 비밀 낱말이 있으면 secret', () => {
+    expect(classifyField(input({ name: 'f1', label: '카드 번호' }))).toBe('secret');
+    expect(classifyField(input({ name: 'f2', label: '비밀번호 확인' }))).toBe('secret');
+    expect(classifyField(input({ name: 'f3', label: '인증번호 6자리' }))).toBe('secret');
+  });
+
+  it('라벨로 이메일·전화를 안다', () => {
+    expect(classifyField(input({ name: 'f4', label: '이메일 주소' }))).toBe('email');
+    expect(classifyField(input({ name: 'f5', label: '휴대폰 번호' }))).toBe('tel');
+  });
+
+  it('라벨로 카드 칸을 안다', () => {
+    expect(isCardField(input({ name: 'f6', label: 'CVC' }))).toBe(true);
+    expect(isCardField(input({ name: 'f7', label: '이름' }))).toBe(false);
   });
 });
