@@ -275,8 +275,8 @@ needed-browser/
 
 ## 8. 사람에게 묻기(elicitation)
 
-- 연결이 끝난 뒤 `server.getClientCapabilities()?.elicitation`이 있으면 받는 도구로 본다. **[확인 필요]** SDK 버전에 따라 이름과 모양(`form` 칸)이 다를 수 있다. BT12에서 고정한 버전으로 확인한다.
-- 받으면 `elicitInput({ message, requestedSchema })`을 보낸다. 스키마는 `{ done: boolean }` 하나다. 제목: "창에서 마쳤습니다". 비밀번호, 카드, 인증번호 같은 값은 묻지 않는다(MCP 규약도 elicitation으로 민감한 값을 묻지 말라고 한다).
+- 연결이 끝난 뒤 `server.getClientCapabilities()?.elicitation?.form`이 있으면 받는 도구로 본다. SDK 1.32.2의 형식 정의와 코드로 확인했다(BT12, 2026-12-15). 기능 이름은 `elicitation`이고 그 안에 `form`, `url` 칸이 있다. 옛 모양 `elicitation: {}`은 SDK가 초기화 때 `{ form: {} }`로 바꾼다. `url`만 알린 클라이언트는 받지 않는 것으로 본다. 고정한 SDK 판에서는 `McpServer`의 `server.server`로 부른다.
+- 받으면 `server.server.elicitInput({ mode: 'form', message, requestedSchema }, { timeout })`을 보낸다. 답은 `{ action: 'accept' | 'decline' | 'cancel', content? }`다. SDK는 기다림 기본값이 60초라 `timeout`에 10분을 넘긴다. 시간이 지나면 SDK가 `McpError`(`RequestTimeout`, -32001)를 던지고 요청을 취소한다. 스키마는 `{ done: boolean }` 하나다. 제목: "창에서 마쳤습니다". 비밀번호, 카드, 인증번호 같은 값은 묻지 않는다(MCP 규약도 elicitation으로 민감한 값을 묻지 말라고 한다).
 - 답: `accept`+`done: true` → `answer: done`. `accept`+`done: false` 또는 `decline` → `answer: declined`. `cancel` → `answer: cancel`.
 - 10분이 지나면 `answer: no-answer`.
 - 받지 않으면 묻지 않고 `needs_user`, `waiting-for-user`와 `say`를 준다.

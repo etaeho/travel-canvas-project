@@ -106,6 +106,17 @@ export async function withSpace(
   if (space.state !== 'open' || space.page.isClosed()) {
     return { space, outcome: { status: 'error', reason: 'window-closed', space: ref, say: SAY_WINDOW_CLOSED(space) } };
   }
+  if (space.asking) {
+    return {
+      space,
+      outcome: {
+        status: 'needs_user',
+        reason: 'waiting-for-user',
+        space: ref,
+        say: `사용자 확인 대기: '${space.name}' 창에서 사용자의 답을 기다리는 중입니다.`,
+      },
+    };
+  }
   if ((options.checkDialog ?? true) && (await space.dialogOpen())) {
     return { space, outcome: { status: 'needs_user', reason: 'waiting-for-user', space: ref, say: SAY_DIALOG(space) } };
   }

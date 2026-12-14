@@ -58,6 +58,8 @@ export class Space {
   navBlocks: { url: string; why: string }[] = [];
   /** 마지막 탭 이동의 응답 코드. 모르면 null */
   lastStatus: number | null = null;
+  /** ask_user가 사람 답을 기다리는 중이다. 그동안 이 공간에서 AI 동작을 하지 않는다 */
+  asking = false;
   /** 사람에게 둔 알림 창. 열려 있는 동안 페이지 스크립트가 돌지 않는다 */
   pendingDialog: Dialog | null = null;
 

@@ -10,6 +10,7 @@ import { createWorkLog, toLogPath, type WorkLog } from './log/work-log';
 import { toCallToolResult } from './outcome';
 import { DESCRIPTIONS } from './tools/descriptions';
 import { OUTCOME_SHAPE, type ToolContext, type ToolDef, type ToolRun } from './tools/common';
+import { askUserTool } from './tools/ask-user';
 import { clickTool } from './tools/click';
 import { navigateTool } from './tools/navigate';
 import { pressKeyTool } from './tools/press-key';
@@ -52,6 +53,7 @@ const TOOLS = [
   typeTool,
   pressKeyTool,
   screenshotTool,
+  askUserTool,
 ] as unknown as ToolDef[];
 
 /**

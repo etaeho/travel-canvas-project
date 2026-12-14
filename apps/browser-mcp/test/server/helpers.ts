@@ -34,6 +34,8 @@ export interface McpHarnessOptions {
   deps?: TestDeps;
   /** 주면 elicitation을 받는 클라이언트가 된다 */
   elicit?: ElicitAnswer;
+  /** 클라이언트가 알리는 elicitation 기능. 기본 { form: {} } */
+  elicitCapability?: Record<string, unknown>;
   /** 같은 dir을 주면 같은 프로필을 쓴다 */
   dir?: string;
 }
@@ -57,7 +59,7 @@ export async function startMcp(options: McpHarnessOptions = {}): Promise<McpHarn
   const elicitations: { message: string; requestedSchema: unknown }[] = [];
   const client = new Client(
     { name: 'test-client', version: '0.0.0' },
-    options.elicit ? { capabilities: { elicitation: { form: {} } } } : { capabilities: {} },
+    options.elicit ? { capabilities: { elicitation: options.elicitCapability ?? { form: {} } } } : { capabilities: {} },
   );
   if (options.elicit) {
     const answer = options.elicit;

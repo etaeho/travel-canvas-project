@@ -5,7 +5,7 @@ import { openSpace, refOf, sc, startMcp, textOf, type McpHarness } from './helpe
 
 const SHOP = 'https://shop.example.test';
 
-/** 04의 4절 표(ask_user는 BT12) */
+/** 04의 4절 표 */
 const ANNOTATIONS: Record<string, [boolean, boolean, boolean, boolean]> = {
   //           readOnly, destructive, idempotent, openWorld
   space_open: [false, false, false, true],
@@ -30,9 +30,9 @@ describe('도구 목록', () => {
     await h.dispose();
   });
 
-  it('① 도구 10개(ask_user는 BT12), 이름과 주석이 04의 4절 표와 같다. 입력·출력 스키마가 있다', async () => {
+  it('① 도구 11개, 이름과 주석이 04의 4절 표와 같다. 입력·출력 스키마가 있다', async () => {
     const { tools } = await h.client.listTools();
-    expect(tools.map((t) => t.name).sort()).toEqual(Object.keys(ANNOTATIONS).filter((n) => n !== 'ask_user').sort());
+    expect(tools.map((t) => t.name).sort()).toEqual(Object.keys(ANNOTATIONS).sort());
     for (const tool of tools) {
       const [readOnlyHint, destructiveHint, idempotentHint, openWorldHint] = ANNOTATIONS[tool.name]!;
       expect(tool.annotations, tool.name).toMatchObject({ readOnlyHint, destructiveHint, idempotentHint, openWorldHint });
