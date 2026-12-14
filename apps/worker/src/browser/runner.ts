@@ -2,6 +2,7 @@
 // 브라우저를 어디서 돌리든 탐색 루프가 바뀌지 않게 이 경계 뒤에 둔다.
 // 주소 검사, 차단 감지, 속도 제한, 근거 검사는 이 경계 밖 서버 코드가 한다.
 // 다만 문서 요청마다 부르는 주소 검사(setNavigationGuard)는 실행기가 지킨다.
+import type { NavigationGuard } from '@needed/browser-core';
 
 /**
  * 실행기가 하는 동작. 검사를 통과한 것만 들어온다.
@@ -77,16 +78,9 @@ export interface RawActionResult {
   error: string | null;
 }
 
-/** 문서 요청 하나의 사정. 속도 제한을 어디서 셀지 정하는 데 쓴다 */
-export interface NavigationInfo {
-  /** 이 문맥의 탭 자체가 옮겨 가는 요청인가(틀 안의 문서가 아니다) */
-  mainFrame: boolean;
-  /** 3xx로 넘겨진 요청이면 넘긴 주소. 처음 요청이면 null */
-  redirectFrom: string | null;
-}
-
-/** 문서 요청마다 부른다. 3xx로 넘긴 곳마다 다시 부른다. false면 끊는다 */
-export type NavigationGuard = (url: string, info?: NavigationInfo) => boolean | Promise<boolean>;
+// NavigationInfo, NavigationGuard, RouteResponse, RouteTable은 @needed/browser-core로 옮겼다.
+// 다시 내보내기만 한다(웹 제어 MCP 04의 3-2절).
+export type { NavigationGuard, NavigationInfo, RouteResponse, RouteTable } from '@needed/browser-core';
 
 export interface BrowserRunner {
   /** AI 하나에 문맥 하나. 쿠키·저장소가 다른 문맥과 섞이지 않는다 */
@@ -112,15 +106,6 @@ export interface BrowserContextHandle {
   setNavigationGuard(guard: NavigationGuard): void;
   close(): Promise<void>;
 }
-
-/** 시험용 저장 페이지 응답. 이것을 주면 실행기는 바깥 네트워크로 나가지 않는다 */
-export interface RouteResponse {
-  status: number;
-  headers: Record<string, string>;
-  body: string | Uint8Array;
-}
-
-export type RouteTable = Readonly<Record<string, RouteResponse>>;
 
 /** 요청 하나를 어떻게 처리했는지. 시험에서 바깥 요청 수를 센다 */
 export interface RequestEvent {

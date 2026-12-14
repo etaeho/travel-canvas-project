@@ -3,3 +3,19 @@
 export { checkUrl, classifyUrl, checkResolvedHost, isFinalStepPath, isPrivateAddress } from './url-guard';
 export type { Resolve, UrlBlockReason, UrlCheck, UrlClass } from './url-guard';
 export * from './url-lists';
+export type { BlockReason, NavigationGuard, NavigationInfo, RouteResponse, RouteTable } from './types';
+export { BLOCK_NOTICE_PHRASES, CAPTCHA_PHRASES, detectBlock, detectCaptcha } from './block-detect';
+export type { BlockInput, BlockResult } from './block-detect';
+export {
+  DEFAULT_BLOCK_COOLDOWN_MS,
+  DEFAULT_DAILY_PER_HOST,
+  DEFAULT_MIN_INTERVAL_MS,
+  TWO_LABEL_PUBLIC_SUFFIXES,
+  createRateLimiter,
+  siteOf,
+} from './rate-limit';
+export type { AcquireResult, RateLimiter, RateLimiterOptions, SiteCount } from './rate-limit';
+export { MAX_REDIRECTS, fetchFollowingRedirects } from './live-fetch';
+export type { FetchedResponse, LiveFetchDeps, LiveFetchOutcome } from './live-fetch';
+export { findRoute, resolveRoute } from './routes';
+export type { RouteOutcome } from './routes';
