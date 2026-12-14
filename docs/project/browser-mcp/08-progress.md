@@ -6,8 +6,8 @@
 
 ## 새 세션 시작할 때
 
-- **지금 상태 (2026-12-15).** 문서 01~08을 썼다. 설계는 사용자가 2026-12-15 대화에서 승인했다(D15). BT01~BT03을 마쳤다. `packages/browser-core`가 생겼고 주소 검사, 차단 감지, 속도 제한, 넘기기 검사, 가짜 페이지 대응표, 페이지 스크립트, 요소 타입, 칸 판단, 낱말 찾기를 옮겼다. `apps/worker`는 이제 고치지 않는다.
-- **다음 단위.** BT04, BT05를 나란히 할 수 있다.
+- **지금 상태 (2026-12-15).** 문서 01~08을 썼다. 설계는 사용자가 2026-12-15 대화에서 승인했다(D15). BT01~BT04를 마쳤다. `packages/browser-core`가 생겼고 주소 검사, 차단 감지, 속도 제한, 넘기기 검사, 가짜 페이지 대응표, 페이지 스크립트, 요소 타입, 칸 판단, 낱말 찾기를 옮겼다. 비밀값 가리기와 마지막 단계 판단을 새로 만들었다. `apps/worker`는 이제 고치지 않는다.
+- **다음 단위.** BT05. BT05가 끝나면 BT06, BT10을 할 수 있다.
 - **막힌 것.** 없음. BT15는 MCPB 배포 결정, BT16은 User-Agent 결정을 사람이 내려야 시작한다(05의 9절).
 - **먼저 읽을 것.** `CLAUDE.md`, `docs/team/charter.md`, `05-final-design.md`, 맡은 단위의 `07-prompts/BTxx.md`.
 - **함께 일하는 세션.** 다른 세션이 `packages/core`, `apps/web`, 여행일정 문서를 고친다. 이 갈래는 그곳을 건드리지 않는다. `apps/worker`는 BT01~BT03에서 다시 내보내기로 바꾸는 것만 한다.
@@ -22,8 +22,8 @@
 |---|---|---|---|---|---|---|
 | BT01 | 공유 패키지 뼈대와 주소 검사 옮기기 | 완료 | 서버 | 2026-12-15 | `npm test --workspace @needed/browser-core` 115개 통과. 워커 306개 통과(옮기기 전 306개). 두 패키지 `typecheck` 통과. `browser-core`에 `@needed/core`·`@needed/lookup` 없음 | 커밋 effdb22. 아래 "단위별 메모" BT01 |
 | BT02 | 차단 감지·속도 제한·넘기기·대응표 옮기기 | 완료 | 서버 | 2026-12-15 | `npm test --workspace @needed/browser-core` 182개 통과. 워커 307개 통과(BT01 뒤 306 + 새 타입 시험 1). 두 패키지 `typecheck` 통과 | 커밋 fc77e45. 아래 "단위별 메모" BT02 |
-| BT03 | 페이지 스크립트·요소 타입·칸 판단 옮기기 | 완료 | 서버 | 2026-12-15 | `npm test --workspace @needed/browser-core` 228개 통과. 워커 307개 통과(BT02 뒤와 같음). 두 패키지 `typecheck` 통과 | 아래 "단위별 메모" BT03 |
-| BT04 | 비밀값 가리기와 마지막 단계 판단 | 대기 | 서버 | | | |
+| BT03 | 페이지 스크립트·요소 타입·칸 판단 옮기기 | 완료 | 서버 | 2026-12-15 | `npm test --workspace @needed/browser-core` 228개 통과. 워커 307개 통과(BT02 뒤와 같음). 두 패키지 `typecheck` 통과 | 커밋 1bc93a1. 아래 "단위별 메모" BT03 |
+| BT04 | 비밀값 가리기와 마지막 단계 판단 | 완료 | 서버 | 2026-12-15 | `npm test --workspace @needed/browser-core -- secrets final-step` 44개 통과. `browser-core` 전체 272개, 워커 307개 통과. `typecheck` 통과 | 아래 "단위별 메모" BT04 |
 | BT05 | `apps/browser-mcp` 뼈대와 설정 | 대기 | 서버 | | | |
 | BT06 | 가짜 사이트 묶음 | 대기 | 서버 | | | |
 | BT07 | 브라우저 관리자와 요청 검사 | 대기 | 서버 | | | |
@@ -47,6 +47,7 @@
 | BT01 뒤 | 115 (2파일) | 135 | 85 | 24 | 150 | 306 (22파일) |
 | BT02 뒤 | 182 (6파일) | 135 | 85 | 24 | 150 | 307 (23파일, 새 `block-reason-type.test.ts` 1) |
 | BT03 뒤 | 228 (9파일) | 135 | 85 | 24 | 150 | 307 (23파일) |
+| BT04 뒤 | 272 (11파일) | 135 | 85 | 24 | 150 | 307 (23파일) |
 
 ## 단위별 메모
 
@@ -77,6 +78,17 @@
 - `findWord`는 영문 말 안의 기호도 띄어쓰기로 바꿔 견준다. 워커의 막는 말 목록에는 기호가 없어 결과가 같다.
 - `page-scripts.test.ts`가 Playwright를 쓰므로 `browser-core`의 개발 의존에 `playwright@1.63.0`을 더했다. 실행 의존은 여전히 없다.
 
+### BT04
+
+- `FINAL_STEP_WORDS` 한국어: 예약 확정, 예약 완료, 결제, 구매, 주문, 게시, 등록, 보내기, 전송, 신청 완료, 제출, 송금, 이체, 탈퇴, 삭제, 해지, 예약 취소, 로그아웃, 가입하기. 영어: Pay, Place order, Order now, Buy, Buy now, Purchase, Checkout, Submit, Post, Publish, Send, Transfer, Register, Book now, Confirm booking, Confirm reservation, Confirm order, Confirm payment, Complete booking, Complete purchase, Delete, Withdraw, Unsubscribe, Cancel booking, Cancel reservation, Cancel subscription, Close account, Log out, Sign out.
+- 05의 8절 목록에 `예약 완료`, `가입하기`와 영어 몇 개를 더했다. 04의 3-3절이 가입 폼 보내기를 마지막 단계로 보기 때문이다.
+- 한글은 띄어쓰기를 지우고 찾아서 `게시판`, `주문 내역` 같은 보는 말도 걸린다. 그래서 보는 말(`게시판`, `게시글`, `게시물`, `등록일`, `주문내역`, `결제내역`, `구매내역`, `송금내역`, `이체내역`)을 먼저 지우고 찾는다. 지우고도 마지막 단계 말이 남으면 그대로 마지막 단계다(`결제 내역 삭제` → 삭제).
+- 06의 완료 확인 ③은 폼 action `/post/submit`을 참으로 본다. `isFinalStepPath`의 목록에는 `submit`이 없다. 주소 목록을 바꾸면 워커도 더 막게 되므로, 폼 action에서만 보는 마디(`submit`, `publish`, `send`, `delete`, `withdraw`, `unsubscribe`, `transfer`, `purchase`, `buy`)를 `final-step.ts`에 두었다. 폼 action이 가입·로그아웃 주소여도 마지막 단계다. 로그인 폼의 action이 `/login/submit`이면 `login-needed`보다 `final-step`이 먼저 나온다. 어느 쪽이든 누르지 않는다.
+- 폼 action과 카드 폼은 폼을 보내는 버튼(`button`의 `type` 없음·`submit`, `input`의 `submit`·`image`)에만 본다. `value`는 버튼 모양 요소에서만 글자로 본다. 입력 칸에 든 값으로 칸을 마지막 단계로 보지 않기 위해서다.
+- 카드 칸은 `isCardField`(autocomplete `cc-*`, 낱말 `card`·`cc`·`cvc`·`cvv`·`카드`·`유효기간`)로 판단한다. 비밀번호 칸만 있는 로그인 폼은 카드 폼이 아니다.
+- `looksLikeCardNumber`는 글 안 어디에든 카드 번호가 있으면 참이다(`type` 거부에 쓴다). 숫자 덩어리 경계에서만 잘라 본다. 사이 기호 없이 20자리를 넘는 숫자는 안을 잘라 보지 않는다.
+- 인증번호는 낱말 뒤 20자 안의 첫 4~8자리 숫자 하나를 가린다. 낱말은 띄어 쓴 꼴(`인증 번호`, `보안 코드`)과 영문 대소문자를 가리지 않는다.
+
 ## 완료 기준 현황
 
 | 기준 | 상태 | 채우는 단위 |
@@ -106,3 +118,4 @@
 | 2026-12-15 | BT01 완료 | 주소 검사를 `packages/browser-core`로 옮김 |
 | 2026-12-15 | BT02 완료 | 차단 감지·속도 제한·넘기기·대응표를 `packages/browser-core`로 옮김 |
 | 2026-12-15 | BT03 완료 | 페이지 스크립트·요소 타입·칸 판단·낱말 찾기를 `packages/browser-core`로 옮김 |
+| 2026-12-15 | BT04 완료 | 비밀값 가리기와 마지막 단계 판단을 `packages/browser-core`에 만듦 |

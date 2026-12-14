@@ -4,21 +4,26 @@ import type { InputInfo } from './elements';
 
 export type FieldKind = 'secret' | 'email' | 'tel' | 'search' | 'file' | 'other';
 
-/** 비밀 칸 낱말: 비밀번호, 카드, 인증번호 */
+/** 카드 칸 낱말. 카드 칸이 있는 폼의 보내기는 마지막 단계다(final-step.ts) */
+const CARD_WORDS: readonly string[] = [
+  'card', // 카드
+  'cc', // 카드(cc-number 등). 짧아서 낱말이 같을 때만
+  'cvc', // 카드 보안 번호
+  'cvv',
+  '카드',
+  '유효기간', // 카드 유효기간
+];
+
+/** 비밀 칸 낱말: 비밀번호, 인증번호, 그리고 카드 */
 const SECRET_WORDS: readonly string[] = [
   'password', // 비밀번호
   'passwd',
   'pw', // 짧아서 낱말이 같을 때만
   'otp', // 일회용 인증번호
-  'card', // 카드
-  'cc', // 카드(cc-number 등). 짧아서 낱말이 같을 때만
-  'cvc', // 카드 보안 번호
-  'cvv',
   '비밀번호',
-  '카드',
   '인증번호',
   '보안코드',
-  '유효기간', // 카드 유효기간
+  ...CARD_WORDS,
 ];
 
 /** 이메일 칸 낱말 */
@@ -84,4 +89,10 @@ export function classifyField(el: InputInfo): FieldKind {
   const base = baseKind(el);
   if (base !== null) return base;
   return isSearchField(el) ? 'search' : 'other';
+}
+
+/** 카드 칸인가: autocomplete가 cc-*이거나, 이름·id·placeholder·aria-label에 카드 낱말 */
+export function isCardField(el: InputInfo): boolean {
+  if ((el.autocomplete ?? '').toLowerCase().startsWith('cc-')) return true;
+  return hasWord(CARD_WORDS, el.name, el.id, el.placeholder, el.ariaLabel);
 }
