@@ -173,7 +173,14 @@ export function createBrowserManager(config: Config, deps: TestDeps = {}): Brows
       const page = spare && !spare.isClosed() ? spare : await ctx.newPage();
       spare = null;
       const id = `s${nextId++}`;
-      const space = new Space({ id, name: options.name?.trim() || id, page, guard: guard!, now });
+      const space = new Space({
+        id,
+        name: options.name?.trim() || id,
+        page,
+        guard: guard!,
+        now,
+        dialogsToUser: deps.dialogsToUser ?? !config.headless,
+      });
       spaces.set(id, space);
       await space.applyTitle().catch(() => {});
       return space;

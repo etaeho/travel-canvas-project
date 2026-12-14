@@ -48,6 +48,8 @@ export interface ToolOutcome {
   title?: string;
   /** AI가 사용자에게 그대로 전할 문장. needs_user·blocked·refused일 때 */
   say?: string;
+  /** AI에게 주는 덧붙임 안내. 같은 거부를 되풀이할 때(03의 5절) */
+  hint?: string;
   /** 도구별 칸 */
   data?: Record<string, unknown>;
 }

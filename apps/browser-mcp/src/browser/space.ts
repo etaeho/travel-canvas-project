@@ -1,5 +1,5 @@
 // AI 공간(05의 2-2절). 공간 하나 = 창 하나 = 페이지 하나(팝업이면 팝업).
-import type { Page } from 'playwright';
+import type { Dialog, Page } from 'playwright';
 import type { LimitReason, NetworkGuard } from './network';
 
 export type SpaceState = 'open' | 'closed-by-user' | 'closed';
@@ -23,7 +23,12 @@ export interface SpaceInit {
   now: () => number;
   /** 사용자가 창을 닫았다 */
   onClosedByUser?: (space: Space) => void;
+  /** AI 동작이 아닐 때 뜬 알림 창을 사람에게 둔다(창이 보일 때). 아니면 닫는다 */
+  dialogsToUser?: boolean;
 }
+
+/** 알림 창이 아직 열려 있는지 볼 때 기다리는 시간 */
+const DIALOG_PROBE_MS = 500;
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
@@ -53,10 +58,13 @@ export class Space {
   navBlocks: { url: string; why: string }[] = [];
   /** 마지막 탭 이동의 응답 코드. 모르면 null */
   lastStatus: number | null = null;
+  /** 사람에게 둔 알림 창. 열려 있는 동안 페이지 스크립트가 돌지 않는다 */
+  pendingDialog: Dialog | null = null;
 
   private readonly guard: NetworkGuard;
   private readonly now: () => number;
   private readonly onClosedByUser: ((space: Space) => void) | undefined;
+  private readonly dialogsToUser: boolean;
   /** 열린 페이지들. 맨 뒤가 지금 페이지다. 팝업이 닫히면 앞 페이지로 돌아간다 */
   private readonly stack: Page[] = [];
 
@@ -68,6 +76,7 @@ export class Space {
     this.guard = init.guard;
     this.now = init.now;
     this.onClosedByUser = init.onClosedByUser;
+    this.dialogsToUser = init.dialogsToUser ?? false;
     this.createdAt = init.now();
     this.lastUsedAt = this.createdAt;
     this.attach(init.page);
@@ -95,6 +104,15 @@ export class Space {
     });
     // 파일 고르기 창은 듣기만 하고 파일을 넣지 않는다. 듣는 동안 창이 뜨지 않는다
     page.on('filechooser', () => {});
+    // 알림 창. AI 동작 중에 뜬 창은 닫는다(확인을 누르지 않는다. confirm이면 취소다).
+    // 사람이 쓰는 중에 뜬 창은 창이 보일 때 사람에게 둔다. 창이 숨겨져 있으면 볼 사람이 없어 닫는다.
+    page.on('dialog', (dialog) => {
+      if (this.aiActing || !this.dialogsToUser || this.state !== 'open') {
+        void dialog.dismiss().catch(() => {});
+        return;
+      }
+      this.pendingDialog = dialog;
+    });
     page.on('close', () => this.onPageClosed(page));
     page.on('response', (response) => {
       try {
@@ -118,6 +136,28 @@ export class Space {
     // 팝업이 닫히면 앞 페이지로 돌아간다
     const back = [...this.stack].reverse().find((p) => !p.isClosed());
     if (back) this.page = back;
+  }
+
+  /**
+   * 사람에게 둔 알림 창이 아직 열려 있는가. 열려 있으면 페이지 스크립트가 멈춘다.
+   * 사람이 창에서 답했는지는 알 수 없어, 짧은 스크립트가 도는지로 본다.
+   */
+  async dialogOpen(): Promise<boolean> {
+    if (!this.pendingDialog) return false;
+    const page = this.pendingDialog.page() ?? this.page;
+    if (page.isClosed()) {
+      this.pendingDialog = null;
+      return false;
+    }
+    const ran = await Promise.race([
+      page.evaluate('1').then(
+        () => true,
+        () => true,
+      ),
+      new Promise<boolean>((resolve) => setTimeout(() => resolve(false), DIALOG_PROBE_MS)),
+    ]);
+    if (ran) this.pendingDialog = null;
+    return !ran;
   }
 
   markClosed(state: Exclude<SpaceState, 'open'>): void {

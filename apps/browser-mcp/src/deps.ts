@@ -35,6 +35,11 @@ export interface TestDeps {
   askTimeoutMs?: number;
   /** 요청을 처리할 때마다 부른다 */
   onRequest?: (event: RequestEvent) => void;
+  /**
+   * 사람이 쓰는 중에 뜬 알림 창(alert·confirm)을 사람에게 둘지. 기본은 창이 보이면 둔다.
+   * 창 숨김 시험에서 창이 보이는 모드의 처리를 보려고 넣는다
+   */
+  dialogsToUser?: boolean;
   /** Chromium 실행 파일. 브라우저가 없을 때의 안내를 시험한다 */
   executablePath?: string;
 }
