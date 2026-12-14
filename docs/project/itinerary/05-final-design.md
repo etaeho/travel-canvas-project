@@ -15,11 +15,11 @@
 
 ## 2. 지키는 규칙
 
-모든 단위가 지킨다. 테스트로 강제한다.
+모든 단위가 지킨다. 테스트로 강제하는 것과 아직 강제하지 못한 것을 "지키는 곳"에 나눠 적는다.
 
 | 번호 | 규칙 | 지키는 곳 |
 |---|---|---|
-| R1 | 꼭 갈 곳은 빼지 않는다. 안 맞으면 묻는다(D3). | `planTrip`, 테스트 `scenario.test.ts` ③ |
+| R1 | 꼭 갈 곳은 빼지 않는다. 안 맞으면 묻는다(D3). | 빼지 않는 것은 `planTrip`, 테스트 `scenario.test.ts` ③. 묻는 것은 아직 없다(C2, T34, 결정 대기 P5). |
 | R2 | 시간을 정한 일정은 움직이지 않는다. | `planTrip`, `swapItem`(`FIXED`) |
 | R3 | 이동 시간을 지어내지 않는다. 좌표가 없으면 `null`. | `estimateTravel`, `chooseTravelWithTable` |
 | R4 | 확인하지 않은 것을 "확인됨"으로 적지 않는다. 근거 없는 "확인됨"은 테스트가 실패한다. | `itemBadge`(지금), 확인 기록 검사(3단계, T23) |
@@ -93,11 +93,11 @@ apps/web ──REST──▶ apps/api ──▶ @needed/core
 **확인 상태를 정하는 기본안.**
 
 - 지도 정보나 AI 웹 검색만으로는 "일부 확인"까지다.
-- "확인됨"은 사람이 공식 출처를 직접 보고 근거 링크와 함께 적은 것만이다(`provider: 'curated'`).
+- "확인됨"은 공식 출처의 실제 페이지에서 값을 본 경우만이다. 방법은 둘이다. ① 사람이 공식 출처를 직접 보고 근거 링크와 함께 적었다(`provider: 'curated'`). ② 웹 에이전트 서버가 공식 호스트 페이지의 실제 글에서 근거 문구를 찾았다(웹 에이전트 05의 4-4절).
 - "문제"는 근거 링크가 있어야 한다.
 - 근거가 없으면 "확인 전"이다.
 
-이 기준은 웹 에이전트 갈래의 B2와 맞춘 것이다. 결정 기록에 올린다.
+두 갈래가 같은 기준을 쓴다(결정 기록 B6).
 
 ## 5. 데이터 모델
 
@@ -117,7 +117,7 @@ apps/web ──REST──▶ apps/api ──▶ @needed/core
 | `PlanContext` | 다시 계산에 쓰는 묶음 | `request`, `prefs`, `places`, `travelTable?` |
 | `CostBreakdown` | 경비 나누기 | `byCategory`, `unknownPlaceIds`, `total`, `totalForParty` |
 
-웹 쪽 타입(`apps/web/src/lib/`): `Draft`(질문 화면의 답), `Pick`(고른 곳과 정한 시간), `AppliedSwap{date, fromPlaceId, toPlaceId}`, `Session{draft, swaps, planned}`.
+웹 쪽 타입(`apps/web/src/lib/`): `Draft`(질문 화면의 답), `Pick`(고른 곳과 정한 시간), `AppliedSwap{date, fromPlaceId, toPlaceId}`, `Session{draft, swaps, planned}`. 웹 에이전트 갈래가 `Session`에 `placeOverrides`(사용자가 고른 충돌 값)와 `spaceId`(여행 묶음)를 더한다(웹 에이전트 05의 4-7절).
 
 ### 5.2 3단계에 더하는 것 (`packages/core/src/types.ts`에 추가)
 
@@ -185,7 +185,7 @@ export interface CheckRun {
 | `users` | 사람 | `id`, 로그인 공급자 ID, `created_at` |
 | `invite_codes` | 초대 코드 | `code`, `max_uses`, `used`, `expires_at` |
 | `user_prefs` | 취향 | `user_id`, `prefs`(JSONB) |
-| `trips` | 여행 | `id`, `owner_id`, `title`, `request`(JSONB), `overrides`(JSONB), `effective_prefs`(JSONB, 만든 때의 값), `created_at`, `updated_at` |
+| `trips` | 여행 | `id`, `owner_id`, `title`, `request`(JSONB), `overrides`(JSONB), `place_overrides`(JSONB, 웹 에이전트에서 고른 값), `space_id`, `effective_prefs`(JSONB, 만든 때의 값), `created_at`, `updated_at` |
 | `trip_swaps` | 교체 | `trip_id`, `seq`, `date`, `from_place_id`, `to_place_id` |
 | `trip_shares` | 공유 링크 | `trip_id`, `token`, `revoked_at` |
 | `places` | 장소 | `Place`와 같은 필드. 원본은 `data/` 파일 |
@@ -246,7 +246,7 @@ export interface CheckRun {
 | # | 어긋남 | 어디 | 처리 |
 |---|---|---|---|
 | C1 | 헌장은 Next.js·TypeScript 서버·PostgreSQL. 코드는 Vite·React 정적 앱. | 헌장 10절, `apps/web` | 정리: B1대로 4단계 전까지 Vite. 4단계 전에 다시 본다. |
-| C2 | D3는 "안 맞으면 먼저 묻는다". 코드는 묻지 않는다. 쉬는 날이면 여는 날로 스스로 옮기고, 옮길 곳이 없으면 경고만 한다. | `planTrip`, 03의 I12 | 넘김: T34(묻는 화면). 자동으로 옮기는 것도 묻고 해야 하는지 사람이 정한다. |
+| C2 | D3는 "안 맞으면 먼저 묻는다". 코드는 묻지 않는다. 쉬는 날이면 여는 날로 스스로 옮기고, 옮길 곳이 없으면 경고만 한다. | `planTrip`, 03의 I12 | 넘김: T34(묻는 화면). 자동으로 옮기는 것도 묻고 해야 하는지 사람이 정한다(결정 대기 P5). |
 | C3 | 데이터 README는 25곳, 확인됨 0곳, 좌표 없는 곳 17곳. 실제 파일은 27곳(식당 8, 숙소 4), 확인됨 12곳, 좌표 없는 곳 0곳. | `data/gyeongju/README.md`, `places.json` | 넘김: 데이터·확인 역할이 README를 고친다. |
 | C4 | 확인됨 12곳의 근거가 확인됨 기준에 맞는지 모른다. 예: 영양숯불갈비는 확인됨인데 메모에 "영업시간은 출처가 엇갈린다"고 적혀 있다. 여러 곳 메모에 "좌표는 출처를 찾지 못했다"가 남아 있다. README는 "출처 누리집을 직접 열지 못했다"고 적었다. | `places.json` | 넘김: 4절의 기준(공식 출처 직접 확인)으로 다시 본다. 맞지 않으면 "일부 확인"으로 낮춘다. T23의 검사가 장소 데이터에도 걸리게 할지 정한다. |
 | C5 | 예전 설계의 확인 상태는 다섯 가지. 코드의 `Place.verification`은 셋, `PlanItem.status`는 넷. | 예전 설계 5절, `types.ts` | 정리: 장소 상태(셋)와 항목 상태(넷)는 그대로 둔다. 날짜 단위 확인은 새 `Check`(넷)로 한다. `corrected`는 뺀다. |
@@ -260,7 +260,7 @@ export interface CheckRun {
 | C13 | 좌표 조회 결과 파일의 카카오 오류 문구에 카카오 앱 이름이 그대로 들어 있다. 공개 저장소 규칙(계정 이름 금지)에 걸릴 수 있다. | `data/gyeongju/geocode-result.json` | 넘김: 총괄이 지울지 정한다. 조회 작업이 오류 문구를 걸러 적게 고칠 수 있다. |
 | C14 | `test:e2e`가 저장소에 든 화면 그림을 다시 쓴다. | `apps/web/e2e/__screens__/` | 넘김: 그림을 저장소에서 빼거나 다른 폴더에 쓰게 한다. 화면 개발 역할. |
 | C15 | e2e가 쓰는 Playwright가 `package.json`에 없다. | `apps/web/package.json` | 넘김: 개발 의존성에 적는다. 화면 개발 역할. |
-| C16 | 헌장의 폴더(`apps/api`, `apps/worker`, `packages/providers`, `packages/db`)가 아직 없다. | 헌장 4절 | 정리: `packages/providers`는 3단계(T24), 나머지는 4단계에서 만든다. `apps/worker`는 만들지 않고 확인 작업을 GitHub Actions로 돌린다. 4단계에서 다시 본다. |
+| C16 | 헌장의 폴더(`apps/api`, `apps/worker`, `packages/providers`, `packages/db`)가 아직 없다. | 헌장 4절 | 정리: `packages/providers`는 3단계(T24), 나머지는 4단계에서 만든다. 여행일정 갈래의 확인 작업은 `apps/worker`를 쓰지 않고 GitHub Actions로 돌린다. `apps/api`, `apps/worker`는 웹 에이전트 갈래가 먼저 만든다(웹 에이전트 WT04, WT18). |
 | C17 | 머무는 시간을 모르는 곳(27곳 가운데 26곳)은 종류별 기본값을 쓰는데 화면에 알리지 않는다. | `schedule.ts`, 03의 I11 | 넘김: 알릴지 기획·화면 역할이 정한다. |
 
 ## 9. 결정 대기와 열린 질문

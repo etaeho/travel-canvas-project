@@ -13,7 +13,7 @@
 - 브라우저는 `BrowserRunner` 경계 뒤에 둔다(04의 6-5절). 시험은 가짜 실행기 또는 저장 페이지를 쓰는 Playwright 실행기로 한다.
 - 테스트를 먼저 쓴다(헌장 5절).
 - 맡은 역할 밖의 파일은 고치지 않는다. `packages/lookup`의 역할은 총괄이 정한다(05의 8절 X7). 정해지기 전에는 서버 역할이 맡는다.
-- 상태는 모두 **대기**다. 진행은 `08-progress.md`에 적는다.
+- 상태는 `08-progress.md`에만 적는다.
 
 ## 순서
 
@@ -217,7 +217,7 @@ WT01 ─┬─ WT02 ─ WT03
 - **파일**: `apps/api/src/server.ts`, `src/invite.ts`, `src/sse.ts`, `src/routes/lookups.ts`, `src/routes/spaces.ts`, `src/places.ts`(`data/gyeongju/places.json` 읽기 전용), `src/main.ts`, 시험.
 - **함수**: `createApp({ runBatch, pool, store, inviteCode, places })`, `checkInvite(header, code)`, `sseWrite(stream, event, data)`.
 - **의존**: WT03, WT15, WT16, WT17.
-- **완료 확인**: 가짜 `runBatch`로 ① 암호 없음·틀림 → 401(묶음, 사진 주소 포함). ② 서버 암호 미설정 → 모두 거절. ③ 이벤트 순서. ④ 요청을 끊으면 모든 AI의 `signal`이 끊김. ⑤ `placeId`가 있으면 `conflicts`. ⑥ 정리하기 409·200. ⑦ `LOOKUP_FAKE_CLAUDE=1`로 띄우면 키 없이 저장 페이지로 끝까지. 통과. `data/` 파일 변화 없음(`git status`).
+- **완료 확인**: 가짜 `runBatch`로 ① 암호 없음·틀림 → 401(묶음, 사진 주소 포함). ② 서버 암호 미설정 → 모두 거절. ③ 이벤트 순서. ④ 요청을 끊으면 모든 AI의 `signal`이 끊김. ⑤ `placeId`가 있으면 `conflicts`. ⑥ 정리하기 409·200. ⑥-2 암호를 여러 번 틀리면 잠시 막힌다(W-F10). ⑦ `LOOKUP_FAKE_CLAUDE=1`로 띄우면 키 없이 저장 페이지로 끝까지. 통과. `data/` 파일 변화 없음(`git status`).
 
 ## WT19 화면: 요청 보내기와 암호
 

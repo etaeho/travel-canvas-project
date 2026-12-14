@@ -65,7 +65,7 @@ T24 ─┼─▶ T25 ─┤                  │
 
 | ID | 무엇 | 파일·함수 | 선행 | 완료 확인 | 역할 |
 |---|---|---|---|---|---|
-| T34 | 꼭 갈 곳·시간 고정이 안 맞으면 묻기(D3) | `packages/core/src/plan.ts`가 충돌 목록을 따로 낸다(예: `Plan.conflicts`). `apps/web/src/screens/PlanScreen.tsx`에 묻는 칸 | 사람이 C2 결정 | 쉬는 날 꼭 갈 곳으로 만든 일정에서 묻는 칸이 뜨고, 세 선택이 각각 맞게 동작 | AI·추천, 화면 개발 |
+| T34 | 꼭 갈 곳·시간 고정이 안 맞으면 묻기(D3) | `packages/core/src/plan.ts`가 충돌 목록을 따로 낸다(예: `Plan.conflicts`). `apps/web/src/screens/PlanScreen.tsx`에 묻는 칸 | 사람이 결정 대기 P5를 정함 | 쉬는 날 꼭 갈 곳으로 만든 일정에서 묻는 칸이 뜨고, 세 선택이 각각 맞게 동작 | AI·추천, 화면 개발 |
 | T35 | 경비 탭이 핵심 로직의 `costBreakdown`을 쓴다 | `apps/web/src/lib/cost.ts`, `lib/core-extra.ts` 정리, `PlanScreen.tsx` `CostTab` | — | web 테스트, e2e 통과. 화면의 숫자가 지금과 같음 | 화면 개발 |
 
 ### 4단계: 계정과 저장 (크게 나눔)
