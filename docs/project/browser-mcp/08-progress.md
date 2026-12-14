@@ -23,7 +23,7 @@
 | BT01 | 공유 패키지 뼈대와 주소 검사 옮기기 | 완료 | 서버 | 2026-12-15 | `npm test --workspace @needed/browser-core` 115개 통과. 워커 306개 통과(옮기기 전 306개). 두 패키지 `typecheck` 통과. `browser-core`에 `@needed/core`·`@needed/lookup` 없음 | 커밋 effdb22. 아래 "단위별 메모" BT01 |
 | BT02 | 차단 감지·속도 제한·넘기기·대응표 옮기기 | 완료 | 서버 | 2026-12-15 | `npm test --workspace @needed/browser-core` 182개 통과. 워커 307개 통과(BT01 뒤 306 + 새 타입 시험 1). 두 패키지 `typecheck` 통과 | 커밋 fc77e45. 아래 "단위별 메모" BT02 |
 | BT03 | 페이지 스크립트·요소 타입·칸 판단 옮기기 | 완료 | 서버 | 2026-12-15 | `npm test --workspace @needed/browser-core` 228개 통과. 워커 307개 통과(BT02 뒤와 같음). 두 패키지 `typecheck` 통과 | 커밋 1bc93a1. 아래 "단위별 메모" BT03 |
-| BT04 | 비밀값 가리기와 마지막 단계 판단 | 완료 | 서버 | 2026-12-15 | `npm test --workspace @needed/browser-core -- secrets final-step` 44개 통과. `browser-core` 전체 272개, 워커 307개 통과. `typecheck` 통과 | 아래 "단위별 메모" BT04 |
+| BT04 | 비밀값 가리기와 마지막 단계 판단 | 완료 | 서버 | 2026-12-15 | `npm test --workspace @needed/browser-core -- secrets final-step` 44개 통과. `browser-core` 전체 272개, 워커 307개 통과. `typecheck` 통과 | 커밋 e0ed97b. 아래 "단위별 메모" BT04 |
 | BT05 | `apps/browser-mcp` 뼈대와 설정 | 대기 | 서버 | | | |
 | BT06 | 가짜 사이트 묶음 | 대기 | 서버 | | | |
 | BT07 | 브라우저 관리자와 요청 검사 | 대기 | 서버 | | | |
