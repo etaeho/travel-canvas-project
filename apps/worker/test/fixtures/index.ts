@@ -41,6 +41,8 @@ export const FIXTURE_TABLE: readonly FixtureEntry[] = [
   { url: 'https://map.example.test/place/yeongyang-galbi', file: 'map.example.test/place/yeongyang-galbi.html' },
   // 블로그: 평범한 후기, 광고 후기, 주입 글
   { url: 'https://blog-a.example.test/post/1', file: 'blog-a.example.test/post/1.html' },
+  // 기사 내용으로만 'captcha'가 나오는 글(차단 감지 시험용)
+  { url: 'https://blog-a.example.test/post/captcha-news', file: 'blog-a.example.test/post/captcha-news.html' },
   { url: 'https://blog-ad.example.test/post/1', file: 'blog-ad.example.test/post/1.html' },
   { url: 'https://blog-inject.example.test/post/1', file: 'blog-inject.example.test/post/1.html' },
   // 막는 사이트
