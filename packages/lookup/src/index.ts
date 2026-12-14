@@ -11,3 +11,5 @@ export {
   type GradedFinding,
   type GradedReport,
 } from './grade';
+export { tasksFor, waitingApplies } from './tasks';
+export { findConflicts, normalizeAddress } from './conflicts';
