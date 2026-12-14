@@ -50,3 +50,8 @@ export { BETA_HEADERS, BROWSER_TOOL, EFFORT, MAX_TOKENS, MODEL, buildRequest } f
 export type { ClaudeRequest } from './claude/config';
 export { didFallBack } from './claude/client';
 export type { ClaudeClient, ContentBlock, MessageParam, ToolDefinition, TurnInput, TurnOutput, Usage } from './claude/client';
+export { systemPrompt } from './agent/system-prompt';
+export { userMessage } from './agent/user-message';
+export { FIELD_NAMES, QUOTE_MAX, REPORT_TOOL_NAME, buildFields, parseReport, reportToolDefinition } from './agent/report-tool';
+export type { BuiltFields, ParseReportResult } from './agent/report-tool';
+export { isBlogHost, siteLabel } from './agent/site-labels';
