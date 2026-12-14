@@ -1,0 +1,292 @@
+// 모든 요청 검사(04의 5-1절). 끌 수 없다.
+// 1. 모든 요청: 내부망·스킴 검사와 이름 풀이 검사(30초 기억). 사람이 연 요청도 같다.
+// 2. 넘기기는 직접 따라가며 넘길 곳마다 1을 다시 한다. route.continue()는 쓰지 않는다.
+//    (route.fulfill로 3xx를 주면 Chromium은 넘긴 곳 요청을 가로채기에 넘기지 않고 바로 보낸다. 2026-12-15 확인)
+// 3. AI 동작 중인 공간의 문서 요청과 GET이 아닌 요청은 마지막 단계 주소를 더 본다. 걸리면 끊는다.
+// 4. AI 동작 중인 공간의 탭 문서 요청은 사이트 간격을 거친다. 사람이 연 이동은 세지 않는다.
+// 5. 웹소켓은 1만 본다. 가짜 사이트 모드에서는 잇지 않는다.
+// 6. 가짜 사이트 모드에서는 대응표에 있는 것만 답하고 나머지는 끊는다.
+import { lookup } from 'node:dns/promises';
+import type { APIResponse, BrowserContext, Page, Request, Route } from 'playwright';
+import {
+  checkFinalStep,
+  checkResolvedHost,
+  classifyUrl,
+  fetchFollowingRedirects,
+  findRoute,
+  type FetchedResponse,
+  type RateLimiter,
+  type Resolve,
+  type RouteResponse,
+  type RouteTable,
+} from '@needed/browser-core';
+import type { FakeSiteHandler, RequestEvent } from '../deps';
+
+export type { RequestEvent } from '../deps';
+
+/** 이름 풀이 결과를 기억하는 시간 */
+const RESOLVE_CACHE_MS = 30_000;
+/** 가짜 사이트 모드에서 따라갈 넘기기 수 */
+const MAX_FAKE_REDIRECTS = 5;
+/** 요청 하나를 가져오는 시간 */
+const DEFAULT_TIMEOUT_MS = 30_000;
+
+export type LimitReason = 'daily-limit' | 'blocked' | 'aborted';
+
+export interface NetworkGuardOptions {
+  /** 가짜 사이트 대응표 */
+  routes?: RouteTable;
+  /** 가짜 사이트 처리 함수. routes보다 먼저 본다 */
+  siteHandler?: FakeSiteHandler;
+  /** 이름 → IP. 기본은 운영체제의 이름 풀이 */
+  resolve?: Resolve;
+  limiter: RateLimiter;
+  /** 이 페이지의 공간이 AI 동작 중인가 */
+  isAiActing(page: Page): boolean;
+  /** AI 동작 중 마지막 단계 요청을 끊었다 */
+  onFinalStepHit(page: Page, url: string): void;
+  /** AI 동작 중 사이트 간격·하루 한도·쉬는 사이트로 이동을 끊었다 */
+  onLimited(page: Page, url: string, reason: LimitReason): void;
+  onRequest?: (event: RequestEvent) => void;
+  now?: () => number;
+  timeoutMs?: number;
+}
+
+export interface NetworkGuard {
+  /** 처리 중인 탭 문서 요청 수. 동작 뒤 가라앉기를 기다리는 데 쓴다 */
+  pendingNavigations(page: Page): number;
+  /** 넘기기를 직접 따라가 답했으면 실제 주소. 아니면 그대로 */
+  finalUrlOf(page: Page, url: string): string;
+}
+
+/** 운영체제의 이름 풀이 */
+const systemResolve: Resolve = async (host) => (await lookup(host, { all: true, verbatim: true })).map((a) => a.address);
+
+/** GET이 아닌 요청이 마지막 단계인가. 폼 보내기와 같은 기준(짧은 마디, 보내기 마디, 가입·로그아웃) */
+function isFinalStepPost(url: string): boolean {
+  const check = checkFinalStep({
+    tag: 'button',
+    type: 'submit',
+    role: null,
+    name: null,
+    id: null,
+    placeholder: null,
+    autocomplete: null,
+    ariaLabel: null,
+    ref: null,
+    text: '',
+    value: null,
+    title: null,
+    href: null,
+    x: 0,
+    y: 0,
+    form: { role: null, action: url, method: 'post', inputs: [] },
+  });
+  return check.final;
+}
+
+function headerOf(headers: Readonly<Record<string, string>>, name: string): string | null {
+  for (const [key, value] of Object.entries(headers)) if (key.toLowerCase() === name) return value;
+  return null;
+}
+
+/** 쿠키 머리글에 Set-Cookie의 이름=값을 넣는다(가짜 사이트 모드에서 넘기기를 따라갈 때) */
+function mergeCookie(cookieHeader: string, setCookie: string): string {
+  const jar = new Map<string, string>();
+  for (const part of cookieHeader.split(';')) {
+    const [name, ...rest] = part.trim().split('=');
+    if (name) jar.set(name, rest.join('='));
+  }
+  for (const line of setCookie.split('\n')) {
+    const [name, ...rest] = (line.split(';')[0] ?? '').trim().split('=');
+    if (name) jar.set(name, rest.join('='));
+  }
+  return [...jar].map(([k, v]) => `${k}=${v}`).join('; ');
+}
+
+function pageOf(request: Request): Page | null {
+  try {
+    return request.frame().page();
+  } catch {
+    return null; // 서비스 워커 등 틀이 없는 요청
+  }
+}
+
+export async function installNetworkGuard(context: BrowserContext, options: NetworkGuardOptions): Promise<NetworkGuard> {
+  const resolve = options.resolve ?? systemResolve;
+  const now = options.now ?? Date.now;
+  const timeout = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  const fake = options.siteHandler !== undefined || options.routes !== undefined;
+  const dnsCache = new Map<string, { ok: boolean; at: number }>();
+  const pending = new WeakMap<Page, number>();
+  const redirected = new WeakMap<Page, Map<string, string>>();
+
+  const report = (event: RequestEvent) => options.onRequest?.(event);
+
+  /** 1. 내부망·스킴 검사와 이름 풀이 검사 */
+  async function allowedHost(url: string): Promise<boolean> {
+    const cls = classifyUrl(url);
+    if (cls === 'scheme' || cls === 'private-address' || cls === 'bad-url') return false;
+    const host = new URL(url).hostname.toLowerCase();
+    const hit = dnsCache.get(host);
+    if (hit && now() - hit.at < RESOLVE_CACHE_MS) return hit.ok;
+    const check = await checkResolvedHost(host, resolve);
+    // 로그인 호스트 같은 뜻 검사는 여기서 하지 않는다. 내부망만 본다
+    const ok = check.ok || check.reason === 'blocked-host' || check.reason === 'blocked-path';
+    dnsCache.set(host, { ok, at: now() });
+    return ok;
+  }
+
+  function answerFake(url: string, method: string, headers: Record<string, string>): RouteResponse | null {
+    if (options.siteHandler) {
+      const answer = options.siteHandler({ url, method, headers });
+      if (answer) return answer;
+    }
+    return options.routes ? findRoute(options.routes, url) : null;
+  }
+
+  function noteRedirect(page: Page | null, mainFrame: boolean, from: string, to: string): void {
+    if (!page || !mainFrame) return;
+    let map = redirected.get(page);
+    if (!map) {
+      map = new Map();
+      redirected.set(page, map);
+    }
+    if (from === to) map.delete(from);
+    else map.set(from, to);
+  }
+
+  async function handleRoute(route: Route, request: Request): Promise<void> {
+    const url = request.url();
+    const method = request.method().toUpperCase();
+    const resourceType = request.resourceType();
+    const isDocument = resourceType === 'document';
+    const nonGet = method !== 'GET' && method !== 'HEAD';
+    const page = pageOf(request);
+    let mainFrame = false;
+    try {
+      mainFrame = isDocument && page !== null && request.frame() === page.mainFrame();
+    } catch {
+      mainFrame = false;
+    }
+    const abort = async (why: string) => {
+      report({ url, method, resourceType, outcome: 'aborted', why });
+      await route.abort('blockedbyclient').catch(() => {});
+    };
+
+    if (mainFrame && page) pending.set(page, (pending.get(page) ?? 0) + 1);
+    try {
+      // 1. 내부망
+      if (!(await allowedHost(url))) return await abort('private-address');
+
+      // 3. AI 동작 중 마지막 단계
+      const acting = page !== null && options.isAiActing(page);
+      const finalStep = (target: string, post: boolean) =>
+        classifyUrl(target) === 'final-step' || (post && isFinalStepPost(target));
+      if (acting && (isDocument || nonGet) && finalStep(url, nonGet)) {
+        options.onFinalStepHit(page, url);
+        return await abort('final-step');
+      }
+
+      // 4. AI 동작 중 탭 이동은 사이트 간격
+      if (acting && mainFrame) {
+        const slot = await options.limiter.acquire(new URL(url).hostname);
+        if (!slot.ok) {
+          options.onLimited(page, url, slot.reason);
+          return await abort(`limit:${slot.reason}`);
+        }
+      }
+
+      // 넘길 곳 검사. 넘긴 뒤는 GET이라 긴 경로만 본다
+      let blockedWhy = 'redirect-blocked';
+      const allowTarget = async (target: string): Promise<boolean> => {
+        if (!(await allowedHost(target))) return false;
+        if (acting && isDocument && page && finalStep(target, false)) {
+          options.onFinalStepHit(page, target);
+          blockedWhy = 'final-step';
+          return false;
+        }
+        return true;
+      };
+
+      if (fake) {
+        // 6. 가짜 사이트 모드. 바깥으로 나가지 않는다
+        const headers = await request.allHeaders();
+        let current = url;
+        let currentMethod = method;
+        let cookie = headerOf(headers, 'cookie') ?? '';
+        const origin = new URL(url).origin;
+        const setCookies: string[] = [];
+        for (let hop = 0; ; hop++) {
+          const answer = answerFake(current, currentMethod, { ...headers, cookie });
+          if (!answer) return await abort('missing');
+          const setCookie = headerOf(answer.headers, 'set-cookie');
+          if (setCookie) {
+            cookie = mergeCookie(cookie, setCookie);
+            // 다른 호스트가 심는 쿠키는 처음 주소의 쿠키로 넘기지 않는다
+            if (new URL(current).origin === origin) setCookies.push(...setCookie.split('\n'));
+          }
+          const location = headerOf(answer.headers, 'location');
+          if (answer.status >= 300 && answer.status < 400 && location !== null) {
+            if (hop >= MAX_FAKE_REDIRECTS) return await abort('too-many-redirects');
+            if (nonGet && (answer.status === 307 || answer.status === 308)) return await abort('method-redirect');
+            const target = new URL(location, current).toString();
+            if (!(await allowTarget(target))) return await abort(blockedWhy);
+            current = target;
+            currentMethod = 'GET';
+            continue;
+          }
+          const outHeaders: Record<string, string> = {};
+          for (const [k, v] of Object.entries(answer.headers)) {
+            if (k.toLowerCase() !== 'set-cookie' && k.toLowerCase() !== 'location') outHeaders[k] = v;
+          }
+          if (setCookies.length > 0) outHeaders['set-cookie'] = setCookies.join('\n');
+          if (isDocument) noteRedirect(page, mainFrame, url, current);
+          report({ url, method, resourceType, outcome: 'fulfilled' });
+          const body = typeof answer.body === 'string' ? answer.body : Buffer.from(answer.body);
+          return await route.fulfill({ status: answer.status, headers: outHeaders, body });
+        }
+      }
+
+      // 2. 바깥 네트워크. 넘기기를 따라가지 않게 가져오고, 넘길 곳마다 검사한 뒤 따라간다
+      const fetched = async (response: Promise<APIResponse>): Promise<FetchedResponse<APIResponse>> => {
+        const r = await response;
+        return { status: r.status(), location: r.headers()['location'] ?? null, raw: r, dispose: () => r.dispose() };
+      };
+      const outcome = await fetchFollowingRedirects(url, {
+        nonGet,
+        first: () => fetched(route.fetch({ maxRedirects: 0, timeout })),
+        next: (target) => fetched(context.request.fetch(target, { method: 'GET', maxRedirects: 0, timeout })),
+        allow: (target) => allowTarget(target),
+      });
+      if (outcome.kind === 'blocked') return await abort(blockedWhy);
+      if (outcome.kind === 'failed') return await abort(outcome.reason);
+      if (isDocument) noteRedirect(page, mainFrame, url, outcome.finalUrl);
+      report({ url, method, resourceType, outcome: 'continued' });
+      return await route.fulfill({ response: outcome.response });
+    } catch {
+      // 문맥이 닫히는 중이거나 가져오기가 실패했다
+      report({ url, method, resourceType, outcome: 'aborted', why: 'failed' });
+      await route.abort('failed').catch(() => {});
+    } finally {
+      if (mainFrame && page) pending.set(page, Math.max(0, (pending.get(page) ?? 1) - 1));
+    }
+  }
+
+  await context.route('**/*', handleRoute);
+
+  // 5. 웹소켓은 요청 가로채기를 거치지 않는다. 내부망이 아니면 잇는다
+  await context.routeWebSocket(/.*/, async (ws) => {
+    const url = ws.url();
+    const httpUrl = url.replace(/^ws(s?):/i, 'http$1:');
+    const ok = !fake && (await allowedHost(httpUrl).catch(() => false));
+    report({ url, method: 'GET', resourceType: 'websocket', outcome: ok ? 'continued' : 'aborted', why: ok ? undefined : fake ? 'missing' : 'private-address' });
+    if (ok) ws.connectToServer();
+    else await ws.close({ code: 1008, reason: 'blocked' }).catch(() => {});
+  });
+
+  return {
+    pendingNavigations: (page) => pending.get(page) ?? 0,
+    finalUrlOf: (page, url) => redirected.get(page)?.get(url) ?? url,
+  };
+}

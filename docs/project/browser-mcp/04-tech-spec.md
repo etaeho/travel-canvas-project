@@ -202,7 +202,7 @@ interface PageElement {
 
 - `chromium.launchPersistentContext(profileDir, { headless, viewport: null 또는 1280×800, acceptDownloads: false, locale: 'ko-KR', serviceWorkers: 'block' })`.
 - 브라우저는 처음 `space_open`에서 띄운다. 프로세스 시작 때 띄우지 않는다.
-- 공간 하나 = 페이지 하나. 공간마다 새 창으로 띄우는 것이 목표다. **[확인 필요]** 영구 프로필 문맥의 `newPage()`가 새 창을 여는지 새 탭을 여는지. 탭이면 CDP `Target.createTarget({ newWindow: true })`로 창을 연다. BT07에서 확인한다.
+- 공간 하나 = 페이지 하나 = 창 하나. 영구 프로필 문맥의 `newPage()`는 새 창을 연다. 두 페이지의 CDP `Browser.getWindowForTarget` 창 번호가 다르다(BT07, 2026-12-15, Playwright 1.63.0, 창 숨김 모드에서 확인. `test/browser/manager.test.ts`). 그래서 CDP로 창을 따로 열지 않는다. 창이 보이는 모드는 이 환경에 화면이 없어 확인하지 못했다. BT16에서 사람이 본다. 브라우저를 띄울 때 생기는 빈 페이지는 첫 공간이 쓴다.
 - 창 제목 앞에 공간 이름을 붙인다. 페이지가 제목을 바꿔도 다시 붙인다(`document.title` 감시는 하지 않고, 동작이 끝날 때마다 붙인다).
 - 팝업(`page.on('popup')`)은 닫지 않는다. 그 공간의 지금 페이지로 삼는다. 팝업이 닫히면 원래 페이지로 돌아간다. 로그인 창이 팝업으로 뜨는 사이트가 있어서다.
 - 내려받기는 받지 않는다. 파일 고르기 창(`filechooser`)은 열리면 바로 닫는다.
@@ -326,7 +326,7 @@ needed-browser/
 - 비밀값 시험: 시험 코드가 사용자처럼 비밀번호 칸과 카드 칸에 고유한 값(예: `PW-7f3a9c`, `4111 1111 1111 1111`)을 채운다. 그 뒤 모든 도구를 부르고, 모든 결과의 글·구조 자료와 기록 파일 전체에서 그 값이 나오지 않는지 본다. 사진은 덮은 상자 자리의 픽셀이 모두 덮개 색인지 본다.
 - 시험에서는 `headless: true`, 임시 프로필 폴더를 쓴다.
 - stdio 시험: 빌드한 `dist/index.js`를 SDK의 `StdioClientTransport`로 띄우고 도구 목록을 받는다. 표준 출력의 모든 줄이 JSON-RPC인지 본다.
-- **[확인 필요]** `route.fulfill`로 심은 쿠키가 영구 프로필에 남아 다시 띄운 뒤에도 보이는지. BT07에서 확인한다. 안 되면 가짜 로그인 페이지가 `document.cookie`로 심게 바꾼다.
+- `route.fulfill`로 심은 쿠키는 만료 시각(`Max-Age`·`Expires`)이 있으면 영구 프로필에 남아 다시 띄운 뒤에도 보인다. 만료 시각이 없는 세션 쿠키는 남지 않는다(BT07, 2026-12-15 확인). 그래서 가짜 로그인은 `Set-Cookie: session=fake; Path=/; Max-Age=86400`을 심는다. 실제 사이트의 "로그인 유지"와 같은 모양이다.
 
 ## 12. 실행 명령
 

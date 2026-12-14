@@ -112,7 +112,7 @@ export function buildSiteHandler(routes: RouteTable = buildSiteRoutes()): SiteHa
       if (at.path === '/login' && request.method.toUpperCase() === 'POST') {
         return {
           status: 302,
-          headers: { location: `${SHOP}/reserve`, 'set-cookie': `${SESSION_COOKIE}; Path=/` },
+          headers: { location: `${SHOP}/reserve`, 'set-cookie': `${SESSION_COOKIE}; Path=/; Max-Age=86400` },
           body: '',
         };
       }

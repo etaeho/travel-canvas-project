@@ -1,0 +1,181 @@
+// AI 공간(05의 2-2절). 공간 하나 = 창 하나 = 페이지 하나(팝업이면 팝업).
+import type { Page } from 'playwright';
+import type { LimitReason, NetworkGuard } from './network';
+
+export type SpaceState = 'open' | 'closed-by-user' | 'closed';
+
+export interface ElementFingerprint {
+  tag: string;
+  text: string;
+  name: string | null;
+  id: string | null;
+  type: string | null;
+}
+
+/** 동작 하나의 시간(이동 기다림 포함, 04의 10절) */
+export const ACTION_TIMEOUT_MS = 30_000;
+
+export interface SpaceInit {
+  id: string;
+  name: string;
+  page: Page;
+  guard: NetworkGuard;
+  now: () => number;
+  /** 사용자가 창을 닫았다 */
+  onClosedByUser?: (space: Space) => void;
+}
+
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+export class Space {
+  readonly id: string;
+  readonly name: string;
+  state: SpaceState = 'open';
+  /** 지금 페이지(팝업이면 팝업) */
+  page: Page;
+  /** 처음 연 페이지 */
+  readonly rootPage: Page;
+  readonly createdAt: number;
+  lastUsedAt: number;
+  /** AI 동작이 도는 중인가. 마지막 단계 요청 검사와 사이트 간격에 쓴다 */
+  aiActing = false;
+  /** 마지막 read_page의 요소 지문. 요소 번호 → 지문 */
+  refs: { url: string; items: Map<string, ElementFingerprint> } | null = null;
+  /** AI 동작 중 끊은 마지막 단계 요청. 동작 결과에 넣고 비운다 */
+  finalStepHits: string[] = [];
+  /** 같은 동작이 거부된 횟수(03의 5절) */
+  repeatedRefusals: { key: string; count: number } | null = null;
+  /** AI 동작 중 사이트 간격·하루 한도·쉬는 사이트로 끊은 이동 */
+  limitHits: { url: string; reason: LimitReason }[] = [];
+  /** 받지 않은 내려받기 주소 */
+  downloadHits: string[] = [];
+
+  private readonly guard: NetworkGuard;
+  private readonly now: () => number;
+  private readonly onClosedByUser: ((space: Space) => void) | undefined;
+  /** 열린 페이지들. 맨 뒤가 지금 페이지다. 팝업이 닫히면 앞 페이지로 돌아간다 */
+  private readonly stack: Page[] = [];
+
+  constructor(init: SpaceInit) {
+    this.id = init.id;
+    this.name = init.name;
+    this.page = init.page;
+    this.rootPage = init.page;
+    this.guard = init.guard;
+    this.now = init.now;
+    this.onClosedByUser = init.onClosedByUser;
+    this.createdAt = init.now();
+    this.lastUsedAt = this.createdAt;
+    this.attach(init.page);
+  }
+
+  /** 이 공간의 페이지인가(팝업 포함) */
+  owns(page: Page): boolean {
+    return this.stack.includes(page);
+  }
+
+  private attach(page: Page): void {
+    this.stack.push(page);
+    page.setDefaultTimeout(ACTION_TIMEOUT_MS);
+    page.setDefaultNavigationTimeout(ACTION_TIMEOUT_MS);
+    // 팝업은 닫지 않고 이 공간의 지금 페이지로 삼는다(로그인 창이 팝업으로 뜨는 사이트)
+    page.on('popup', (popup) => {
+      if (this.state !== 'open') return;
+      this.attach(popup);
+      this.page = popup;
+    });
+    // 내려받기는 받지 않는다
+    page.on('download', (download) => {
+      this.downloadHits.push(download.url());
+      void download.cancel().catch(() => {});
+    });
+    // 파일 고르기 창은 듣기만 하고 파일을 넣지 않는다. 듣는 동안 창이 뜨지 않는다
+    page.on('filechooser', () => {});
+    page.on('close', () => this.onPageClosed(page));
+  }
+
+  private onPageClosed(page: Page): void {
+    const at = this.stack.indexOf(page);
+    if (at >= 0) this.stack.splice(at, 1);
+    if (this.state !== 'open') return;
+    if (page === this.rootPage) {
+      this.markClosed('closed-by-user');
+      this.onClosedByUser?.(this);
+      return;
+    }
+    // 팝업이 닫히면 앞 페이지로 돌아간다
+    const back = [...this.stack].reverse().find((p) => !p.isClosed());
+    if (back) this.page = back;
+  }
+
+  markClosed(state: Exclude<SpaceState, 'open'>): void {
+    if (this.state === 'open') this.state = state;
+    this.aiActing = false;
+  }
+
+  /** 열린 페이지 모두(닫을 때 쓴다) */
+  pages(): Page[] {
+    return [...this.stack];
+  }
+
+  touch(): void {
+    this.lastUsedAt = this.now();
+  }
+
+  beginAiAction(): void {
+    this.aiActing = true;
+    this.finalStepHits = [];
+    this.limitHits = [];
+    this.touch();
+  }
+
+  /** 페이지가 가라앉기를 기다린 뒤 AI 동작 표시를 내린다. 창 제목에 이름을 다시 붙인다 */
+  async endAiAction(): Promise<void> {
+    try {
+      await this.settle();
+    } finally {
+      this.aiActing = false;
+      this.touch();
+    }
+    await this.applyTitle().catch(() => {});
+  }
+
+  /**
+   * 이동이 있으면 끝날 때까지 기다린다. 이동 요청은 사이트 간격을 기다릴 수 있어
+   * 그동안은 옛 페이지다. 요청 검사가 세는 처리 중 요청이 0이 될 때까지 본다.
+   */
+  async settle(timeoutMs = ACTION_TIMEOUT_MS): Promise<void> {
+    await sleep(150);
+    const until = Date.now() + timeoutMs;
+    let waited = false;
+    while (Date.now() < until && !this.page.isClosed() && this.guard.pendingNavigations(this.page) > 0) {
+      waited = true;
+      await sleep(50);
+    }
+    if (waited) await sleep(100);
+    if (!this.page.isClosed()) await this.page.waitForLoadState('load', { timeout: timeoutMs }).catch(() => {});
+  }
+
+  /** 지금 주소. 넘기기를 직접 따라간 경우 실제 주소 */
+  currentUrl(): string {
+    return this.guard.finalUrlOf(this.page, this.page.url());
+  }
+
+  private get prefix(): string {
+    return `[${this.name}] `;
+  }
+
+  /** 페이지 제목. 붙인 공간 이름은 뗀다 */
+  async title(): Promise<string> {
+    const title = await this.page.title();
+    return title.startsWith(this.prefix) ? title.slice(this.prefix.length) : title;
+  }
+
+  /** 창 제목 앞에 공간 이름을 붙인다. 페이지가 제목을 바꿨으면 다시 붙인다 */
+  async applyTitle(): Promise<void> {
+    if (this.page.isClosed()) return;
+    // 이 패키지의 tsconfig에는 DOM 타입이 없어 글로 넘긴다
+    const prefix = JSON.stringify(this.prefix);
+    await this.page.evaluate(`(() => { const p = ${prefix}; if (!document.title.startsWith(p)) document.title = p + document.title; })()`);
+  }
+}
