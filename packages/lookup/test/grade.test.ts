@@ -221,6 +221,7 @@ describe('gradeField: 문구가 값을 받치는가', () => {
           '사전 예약 필수입니다',
           '평일 오전은 한산하고 주말 오후는 붐빈다',
           '운영 9시~18시',
+          '휴무일 휴무일 없음',
         ].join('\n'),
       ),
     ],
@@ -259,6 +260,11 @@ describe('gradeField: 문구가 값을 받치는가', () => {
   it('⑧ 쉬는 요일은 그 요일 이름이 문구에 있어야 한다', () => {
     expect(status(f('closedDays', [1], '대릉원은 매주 월요일 휴관'))).toBe('verified');
     expect(status(f('closedDays', [2], '대릉원은 매주 월요일 휴관'))).toBe('unverified');
+  });
+
+  it('⑩ 쉬는 날이 없다는 흔한 말("휴무일 없음")도 빈 목록을 받친다', () => {
+    expect(status(f('closedDays', [], '휴무일 휴무일 없음'))).toBe('verified');
+    expect(status(f('closedDays', [], '대릉원은 매주 월요일 휴관'))).toBe('unverified');
   });
 
   it('⑧ 예약은 종류에 맞는 말이 문구에 있어야 한다', () => {

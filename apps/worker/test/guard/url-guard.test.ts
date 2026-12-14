@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { checkResolvedHost, checkUrl, isPrivateAddress } from '../../src/guard/url-guard';
-import { FIXTURE_TABLE } from '../fixtures/index';
+import { FIXTURE_TABLE } from '../../src/fixtures/index';
 
 function reasonOf(url: string): string | null {
   const r = checkUrl(url);

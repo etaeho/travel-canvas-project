@@ -11,7 +11,7 @@ import { createRateLimiter } from '../../src/guard/rate-limit';
 import { writeRunLog } from '../../src/log/run-log';
 import { KAKAO_DIRECTIONS_URL, kakaoDriveTime, kakaoRouteTask } from '../../src/route/kakao';
 import { runLookup } from '../../src/run-lookup';
-import { fixtureRoutes } from '../fixtures/index';
+import { fixtureRoutes } from '../../src/fixtures/index';
 import { report, turn } from '../agent/scripts/helpers';
 
 const KEY = 'fake-kakao-key-0123456789';

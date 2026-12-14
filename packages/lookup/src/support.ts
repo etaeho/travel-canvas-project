@@ -17,7 +17,7 @@ export const MIN_QUOTE_CHARS = 8;
 const FREE_TEXT_FIELDS = new Set(['parking', 'reviewSummary', 'waiting']);
 
 const DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
-const NO_CLOSED_DAY_WORDS = ['연중무휴', '무휴', '휴무없', '휴관일없', '쉬는날없', '휴일없'];
+const NO_CLOSED_DAY_WORDS = ['연중무휴', '무휴', '휴무없', '휴무일없', '휴관일없', '쉬는날없', '휴일없'];
 const BOOKING_WORDS: Record<string, string[]> = {
   required: ['예약필수', '사전예약', '예약제', '반드시예약', '예약후', '예약하셔야', '예약해야'],
   available: ['예약'],

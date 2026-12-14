@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { detectBlock, type BlockInput } from '../../src/guard/block-detect';
-import { fixtureRoutes } from '../fixtures/index';
+import { fixtureRoutes } from '../../src/fixtures/index';
 
 /** 시험용으로 대충 보이는 글을 만든다. 숨긴 요소, 스크립트, 머리는 뺀다 */
 function visibleText(html: string): string {

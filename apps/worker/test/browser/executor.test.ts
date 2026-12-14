@@ -10,7 +10,7 @@ import type { BrowserToolUse } from '../../src/browser/actions';
 import { NOT_EXECUTED_TEXT } from '../../src/browser/actions';
 import { notExecutedToolResult, toToolResult } from '../../src/browser/tool-result';
 import type { BrowserContextHandle, ElementInfo } from '../../src/browser/runner';
-import { fixtureRoutes } from '../fixtures/index';
+import { fixtureRoutes } from '../../src/fixtures/index';
 
 let runner: PlaywrightRunner;
 

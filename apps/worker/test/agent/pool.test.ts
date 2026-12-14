@@ -12,7 +12,7 @@ import type { BrowserContextHandle, BrowserRunner } from '../../src/browser/runn
 import { createFakeClient } from '../../src/claude/fake';
 import type { ClaudeClient } from '../../src/claude/client';
 import { createRateLimiter, type RateLimiter } from '../../src/guard/rate-limit';
-import { fixtureRoutes } from '../fixtures/index';
+import { fixtureRoutes } from '../../src/fixtures/index';
 import { TOUR, navigate, readText, report, turn } from './scripts/helpers';
 
 const SPACE = '11111111-1111-4111-8111-111111111111';

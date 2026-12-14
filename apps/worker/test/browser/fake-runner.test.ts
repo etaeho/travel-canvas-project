@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { checkUrl } from '../../src/guard/url-guard';
 import { createFakeRunner } from '../../src/browser/fake-runner';
-import { fixtureRoutes } from '../fixtures/index';
+import { fixtureRoutes } from '../../src/fixtures/index';
 
 const guard = (url: string) => checkUrl(url).ok;
 const signal = () => new AbortController().signal;

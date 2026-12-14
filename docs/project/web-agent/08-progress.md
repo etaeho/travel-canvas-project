@@ -6,8 +6,8 @@
 
 ## 새 세션 시작할 때
 
-- **지금 상태 (2026-12-14).** 문서 01~08을 썼다. 05는 승인 대기다. WT01~WT22가 끝났다(`packages/lookup`, `apps/worker` 뼈대와 가짜 페이지 묶음, 주소 검사, 차단 감지, 속도 제한, 브라우저 실행기, 동작 실행기, Claude 경계, 시스템 지시와 보고 도구, 비용·시간 기록, 걸음 기록, 탐색 루프, 여러 AI 동시 실행, 길찾기, 여행 묶음 저장소, `apps/api` 서버, 화면 요청 보내기와 암호, 결과 카드, 일정 전체 알아보기와 AI 작업 화면, 충돌 값 고르기). 나머지 2개 단위는 대기다.
-- **다음 단위.** WT23(끝까지 시험). WT23·WT24는 프롬프트가 아직 없다. 화면 쪽 시험은 `apps/web/e2e/lookup-screens.e2e.cjs`(가짜 API 서버)에 있다. WT23은 진짜 `apps/api`(`LOOKUP_FAKE_CLAUDE=1`)를 띄워 같은 화면을 끝까지 돌린다. `07-prompts/README.md`의 틀로 먼저 쓴다. WT01~WT12는 05의 9절 기본값이 바뀌어도 다시 할 일이 적다.
+- **지금 상태 (2026-12-14).** 문서 01~08을 썼다. 05는 승인 대기다. WT01~WT23이 끝났다(`packages/lookup`, `apps/worker` 뼈대와 가짜 페이지 묶음, 주소 검사, 차단 감지, 속도 제한, 브라우저 실행기, 동작 실행기, Claude 경계, 시스템 지시와 보고 도구, 비용·시간 기록, 걸음 기록, 탐색 루프, 여러 AI 동시 실행, 길찾기, 여행 묶음 저장소, `apps/api` 서버, 화면 요청 보내기와 암호, 결과 카드, 일정 전체 알아보기와 AI 작업 화면, 충돌 값 고르기, 끝까지 시험). 남은 것은 WT24 하나다.
+- **다음 단위.** WT24(실제 사이트 완료 확인). P2(Claude API 키)가 없어 막혀 있다. 진짜 Claude를 부르고 실제 사이트를 열어 돈이 든다. 헌장 6절대로 사용자 승인을 받은 뒤 시작한다. 프롬프트는 아직 없다(`07-prompts/README.md`의 틀로 먼저 쓴다). 남은 일은 아래 "완료 기준 현황" 표의 "WT24에서 볼 것" 칸이다.
 - **막힌 것.**
   - P1 서버 장비: 사용자가 나중에 정한다. 그때까지 개발 환경에서만 돈다. WT01~WT24 어느 것도 막지 않는다. 배포만 막는다.
   - P2 Claude API 키: WT24(실제 사이트 완료 확인)만 막는다. WT01~WT23은 가짜 Claude로 한다.
@@ -43,28 +43,30 @@
 | WT20 | 화면: 버튼, 진행, 결과 카드 | 완료 | 화면 개발 | 2026-12-14 | `npm test --workspace @needed/web` 118개 통과(새 시험 17개, ①~④ 이름 보임), `typecheck` 통과, `npm run build:web` 통과, `npm run test:e2e --workspace @needed/web` 8개 통과(새 화면 시험 4개). 진짜 `apps/api`(`LOOKUP_FAKE_CLAUDE=1`)에 미리보기 프록시로 붙여 국립경주박물관 카드가 나오는 것을 한 번 손으로 확인했다(시험으로 두지 않음, WT23 몫). 커밋 ce2f0a4 | 개발 실행: `apps/api`를 띄우고 `VITE_LOOKUP_API=/ npm run dev:web`. 개발·미리보기 서버가 `/api`를 `LOOKUP_API_PROXY`(기본 `http://localhost:8787`)로 넘긴다. 화면 시험 `e2e/lookup-screens.e2e.cjs`는 `VITE_LOOKUP_API=/`로 임시 폴더에 따로 빌드하고, 가짜 API 서버를 띄워 미리보기 프록시 뒤에 둔다(그래서 SSE가 프록시를 거쳐 조금씩 오는 것도 본다). 새 화면 사진 4장: `lookup-invite-360.png`, `lookup-progress-360.png`, `lookup-card-360.png`, `lookup-unavailable-360.png`. 정한 것: ① 카드 맨 앞에 "이름" 줄을 더했다(03의 표에 없다. 맞는 곳을 찾았는지 보이려고. 가짜 모드는 이름만 보고한다). ② "앞 장소에서"에도 상태 글자를 붙인다(03은 출처만, 05의 5절은 줄마다 상태. 05를 따름). 카카오모빌리티 값은 근거 문구가 없어 "확인 전"으로 보인다. ③ 확인 시각은 03의 표대로 영업시간·휴무일 줄에만 붙인다. ④ 출처가 없는 값은 "출처 없음". ⑤ 찾은 값이 null이면 "찾지 못함". ⑥ 서버에 닿지 않음·Claude 없음·그 밖의 서버 오류는 모두 "지금은 알아보기를 쓸 수 없습니다"와 "다시 알아보기". ⑦ 암호 묻기는 창을 하나 더 띄우지 않고 장소 시트 안의 폼으로 한다. 맞은 암호는 서버가 응답을 흘리기 시작할 때 기억하고, 401이면 지우고 다시 묻는다. 저장이 막힌 브라우저는 이번 방문 동안 메모리에 둔다. ⑧ 멈추기는 AI 하나 멈추기를 불러 그때까지 찾은 값을 결과로 받는다. 5초 안에 끝나지 않으면 연결을 끊는다. 시트를 닫으면 연결을 끊는다(S8). ⑨ 일정표를 열 때 암호가 있으면 `getSpace`로 이 여행의 최근 결과를 받아 둔다(S16). 숙소 시트는 여행 첫날, 앞 장소 없음으로 요청한다. 06과 다른 점: `src/lookup/request.ts`(`lookupRequest`, `fromPlace`, `resultKey`)를 더했다. `resultHeadline`, `kstShort`, `durationLabel`, `remainingLabel`, `hasFindings`를 더했다. `PlaceSheet`는 `lookup` 자리(ReactNode)만 받는다 |
 | WT21 | 화면: 일정 전체 알아보기와 AI 작업 화면 | 완료 | 화면 개발 | 2026-12-14 | `npm test --workspace @needed/web` 132개 통과(새 시험 14개, ①~④ 이름 보임), `typecheck` 통과, `npm run build:web` 통과, `npm run test:e2e --workspace @needed/web` 9개 통과(새 화면 시험 1개: 고르기·진행·작업 화면·한 곳 멈추기·결과 보기·정리하기), 루트 `npm test` core 126·lookup 84·api 24·web 132·worker 298 통과. 커밋 4cb88f1 | 새 화면 사진: `lookup-batch-choose-360.png`, `lookup-batch-progress-360.png`, `lookup-batch-done-360.png`, `lookup-workspace-360.png`(WT20 사진 4장도 일정표에 버튼 두 개가 생겨 다시 찍었다). 정한 것: ① 경주 예시 일정은 숙소가 첫날 끝과 둘째 날 처음에 항목으로 들어 있다. 같은 장소는 한 번만 알아본다(처음 나온 날, 그날 앞 장소에서). 예시는 8곳. 고른 숙소가 일정에 없으면 첫날, 앞 장소 없이 더한다. ② 기본 선택: 최근 결과가 있는 곳만 뺀다. 숙소도 넣는다. ③ "모두 멈추기"는 연결을 끊는다. 끝나지 않은 줄은 "멈췄습니다"가 된다. 줄마다 "멈추기"는 AI 하나 멈추기를 부른다. 연결이 끊기면 "연결이 끊겼습니다". ④ 끝난 뒤 요약의 "찾은 것이 없습니다" 수에는 멈춘 곳도 들어간다. ⑤ 일정 전체 알아보기는 일정표 위에 펼치는 자리이고, AI 작업 화면은 장소 시트와 같은 모양의 창이다. 진행 상태는 일정표가 들고 있어 창을 닫아도 끊기지 않는다. ⑥ 작업 화면은 서버의 AI 목록에 지금 연결의 상태를 덮어 보인다. 걸음도 서버 것과 지금 받은 것을 `seq`로 합친다. 고른 AI가 끝나면 걸음을 다시 받는다. ⑦ 진행 중인 AI는 최신 사진을 크게 보인다. 사진은 누르면 창 안에서 크게 본다. 내려받기 링크는 없다. 06과 다른 점: `batchItemsFromPlan(plan, request, places)`(도시와 숙소 때문에 `request`를 더 받는다). `defaultSelection`, `rowStatus`, `batchCounts`, `batchSummary`, `mergeSteps`, `initBatch`, `kstTime`, `useBatch.ts`, `BatchPanel.tsx`를 더했다. `reduceBatch`는 화면이 넣는 `aborted`·`closed`·`cleared`도 받는다 |
 | WT22 | 화면: 충돌 값 고르기와 다시 계산 | 완료 | 화면 개발 | 2026-12-14 | `npm test --workspace @needed/web` 142개 통과(새 시험 10개, ①~④ 이름 보임), `typecheck` 통과, `npm run build:web` 통과, `npm run test:e2e --workspace @needed/web` 10개 통과(새 화면 시험 1개), 루트 `npm test` core 126·lookup 84·api 24·web 142·worker 298 통과, `git status --porcelain data/` 빈 출력. 커밋 a2ce82a | 새 화면 사진 `lookup-conflict-360.png`. 고른 값은 `Session.placeOverrides`에 장소 번호 → 칸(영업시간·휴무일·주소)마다 `{ value, status, sourceUrl, checkedAt }`로 둔다(05의 `Partial<Place>` 대신. 칸마다 되돌리고 상태를 따로 알아야 해서). 일정은 `applyOverrides(PLACES, …)`로 만든 사본으로 `buildPlan`(즉 `planTrip`)을 다시 부른다. 바꾼 대안은 전처럼 다시 적용한다. 덮어쓴 장소의 확인 상태는 고른 값들 중 가장 낮은 것, 출처는 고른 값의 출처를 앞에 더하고, 확인한 날은 고른 값의 날짜. 일정표 화면은 `ctx.places`(덮어쓴 사본)를 쓴다. 여행을 새로 만들면(예시 불러오기, 모두 비우기) 고른 값을 비운다. "니디드 정보"를 고르면 그 칸만 돌린다. 값 모양이 틀린 충돌은 새 값을 고를 수 없다. 알림 문구: "{장소} {줄}을(를) 직접 고른 값으로 바꿔 일정을 다시 짰습니다.", 되돌리면 "… 니디드 정보로 돌려 일정을 다시 짰습니다." 조사 도우미 `subjectParticle`, `objectParticle`을 `lib/format.ts`에 더했다. ①은 토요일 19:00에 박물관을 정한 여행으로 본다(예시 여행은 일요일 오전이라 토요일 값이 일정을 바꾸지 않는다). 06과 다른 점: `setOverride`, `chosenSide`, `parsePlaceOverrides`를 더했다. `overrideFromConflict`는 고를 수 없으면 `null` |
-| WT23 | 끝까지 시험 | 대기 | 검수와 서버 | | | 프롬프트 나중에 작성 |
-| WT24 | 실제 사이트 완료 확인 | 대기 | 총괄 | | | P2(키) 필요 |
+| WT23 | 끝까지 시험 | 완료 | 검수와 서버 | 2026-12-14 | `env -u ANTHROPIC_API_KEY npm test` 두 번 모두 통과(core 126·lookup 85·api 24·web 142·worker 306), 다섯 작업 공간 `typecheck` 통과, `npm run build:web` 통과, `npm run test:e2e --workspace @needed/web` 14개 통과(새 끝까지 시험 4개). worker 전체를 14번 더 돌려 모두 통과. 커밋 (아래 수정 기록) | 저장 페이지 묶음을 `apps/worker/test/fixtures`에서 `apps/worker/src/fixtures`로 옮겼다. 서버의 가짜 모드가 시험 폴더를 읽지 않게 하려고. 5곳 대본은 `src/fixtures/gyeongju-five.ts`에 두었다(06은 `test/agent/scripts/gyeongju-five.ts`. 서버가 써야 해서 src로). 대본은 장소마다 다르다. 대릉원: 검색 결과에서 링크 두 번 누르기. 영양숯불갈비: 공식 안내, 지도 후기, 블로그 둘(하나는 광고), 가게의 예약하기·결제·로그인 누르기(모두 거부). 동궁과 월지: 첫 화면에서 장소 링크 누르기. 첨성대: 보안 문자 막힘, 주입 글, 로그인 주소 열기(거부), 공식 안내. 국립경주박물관: 토요일 시간이 니디드 정보와 달라 충돌. 누를 요소 번호는 앞의 `read_page` 결과 글에서 찾는다. 저장 페이지가 없는 장소는 첫 화면만 보고 못 찾았다고 보고한다. 앞 장소가 있으면 가짜 모드는 길찾기를 지어내지 않고 "길찾기"를 못 찾은 것에 적는다. 보안 문자 지도는 새 가짜 페이지 `map.captcha.test`에 두었다. 속도 제한은 사이트 단위라 `captcha.example.test`가 막히면 다른 `example.test` 페이지가 모두 1시간 쉰다. 끝까지 시험(`apps/web/e2e/lookup.e2e.cjs`)은 진짜 `apps/api`를 `LOOKUP_FAKE_CLAUDE=1`, `LOOKUP_MAX_AGENTS=3`, 키 없이 띄우고 미리보기 프록시 뒤에 둔다. 동시 수는 기록 줄의 `queuedMs`와 `durationMs`로 센다(두 번 모두 최대 3개, 줄 선 AI 5개). 시험하며 찾아 고친 것: ① 근거 검사가 "휴무일 없음"을 쉬는 날 없음으로 알아보지 못해 공식 페이지의 휴무일이 "확인 전"이 되었다. `packages/lookup/src/support.ts`에 `휴무일없`을 더했다(시험 ⑩). ② `hardening.test.ts`의 ⑥(POST 문서 끊기)이 가끔 실패했다. 페이지가 10ms 뒤 스스로 폼을 보내, 느린 때는 끊긴 이동이 열기 결과에 먼저 실린다. 시험이 그것을 놓쳤다. 열기 결과도 함께 모으게 고쳤다(코드 변경 없음). 새 화면 사진: `e2e-card-blocked-360.png`, `e2e-workspace-360.png`, `e2e-batch-done-360.png`. 남은 것: 같은 사이트 간격(C9 뒷부분)은 저장 페이지로 재지 않았다(WT15의 가짜 시계 시험). 대릉원 주소는 니디드 정보("황남동" 포함)와 적는 방식이 달라 충돌로 나온다(WT03의 규칙대로) |
+| WT24 | 실제 사이트 완료 확인 | 막힘 | 총괄 | | | P2(키)가 없다. 진짜 Claude와 실제 사이트에 돈이 들어 사용자 승인이 먼저다(헌장 6절) |
 | 검수 수정(WT01~WT12) | 코드 검토에서 나온 보안·정확성 지적 고침 | 완료 | 서버 | 2026-12-14 | `env -u ANTHROPIC_API_KEY npm test` 두 번 모두 통과(core 126·lookup 84·api 24·web 118·worker 298), 다섯 작업 공간 `typecheck` 통과. 새 시험: `test/browser/live-runner.test.ts`(127.0.0.1 시험 서버), `test/browser/hardening.test.ts`, `packages/lookup/test/grade.test.ts`의 ⑧⑨. 커밋 faa1cf4 | 바꾼 것: ① 바깥 네트워크 모드는 `route.continue()`를 쓰지 않는다. Playwright는 넘기기(3xx)의 첫 주소에서만 가로채기를 불러서, 서버가 로그인·내부망으로 넘기면 검사 없이 따라갔다. 이제 `route.fetch({ maxRedirects: 0 })`로 서버가 가져오고, `Location`마다 주소 검사와 이름 풀이 검사를 한 뒤 따라간다(5번까지, `src/browser/live-fetch.ts`). 문서와 하위 요청 모두 같다. ② 가져오기 전마다 이름을 IP로 풀어(`dns.lookup`, 모든 주소) 하나라도 내부망이면 끊는다(`checkResolvedHost`를 이제 부른다). 결과는 30초 기억한다. ③ 근거 검사에서 문구가 값을 받쳐야 한다(`packages/lookup/src/support.ts`). 시각("9시" 꼴 포함), 숫자, 주소 알맹이(시·도를 뗀 것), 쉬는 요일 이름, 예약 종류를 뜻하는 말, 이름이 문구에 없으면 "확인 전". 공백을 뺀 문구가 8자보다 짧거나 글 칸(주차·리뷰 요약·웨이팅)이면 공식 페이지여도 "일부 확인"까지. 그래서 탐색 루프 대본 ①의 주차는 이제 "일부 확인"이다. 보고 도구 설명에도 문구에 값이 들어 있어야 한다고 적었다. 가짜 Claude 모드의 문구를 8자 이상으로 늘렸다. ④ 요소 번호로 누를 때 그 가운데 자리의 요소가 같은 요소가 아니면 거부한다(`click:covered`). ⑤ 누르기·Enter·페이지 스스로의 이동도 탭이 옮겨 가면 속도 제한 차례를 받고 하루 수에 센다. navigate가 이미 받은 차례는 다시 세지 않는다. 같은 사이트 안의 넘기기도 세지 않는다. 한도를 넘으면 `rate:daily-limit`으로 거부한다. ⑥ GET·HEAD가 아닌 요청(POST 폼, fetch·XHR, 비컨)은 끊는다. 검색 폼 보내기로 탭이 옮겨 가는 것만 허용한다. 서비스 워커는 `serviceWorkers: 'block'`, 웹소켓은 `routeWebSocket`으로 서버에 잇지 않고 바로 닫는다(코드 4403). ⑦ 보이는 글에서 `aria-hidden`, 화면 밖(왼쪽·위쪽·페이지 폭 너머), `clip`·`clip-path`로 잘린 글, 크기가 없고 넘침을 숨긴 상자 안의 글을 뺀다. 스크롤해야 보이는 아래쪽 글은 남는다. ⑧ 흔들리던 Playwright 시험 ②④는 정해진 시간 대신 기록될 때까지 기다린다. 시험 전용 `unsafeTestAllowHosts`는 vitest 밖에서 주면 실행기를 만들지 않는다. 남은 위험(확인 필요): 가. 이름 풀이 검사와 실제 연결 사이에 틈이 있다. 우리가 이름을 푼 뒤 Playwright의 가져오기가 이름을 다시 푼다. 그 사이 답이 바뀌면(DNS 리바인딩) 내부망으로 갈 수 있다. 배포 때 내부망으로 나가는 연결을 막는 중계 서버를 두어야 한다(P1). 나. 하위 요청도 서버가 모두 받아서 넘긴다. 큰 파일은 메모리를 쓰고 느릴 수 있다. 실제 사이트 시험(WT24)에서 잰다. 다. 넘겨진 페이지는 처음 주소에 붙여 보여 준다(저장 페이지 모드와 같다). 페이지 안의 상대 주소는 처음 주소 기준으로 풀린다. 라. 문구 검사는 흔한 꼴만 안다. "오전 아홉 시", "월·화 휴무" 같은 꼴은 "확인 전"이 된다. 주차는 공식 페이지여도 "확인됨"이 되지 않는다. WT24 뒤 다시 본다. 마. 공식 호스트의 범위가 넓은 문제는 B10에 적었다. 바. Playwright의 서비스 워커 막기는 등록을 오류 없이 무시한다. 페이지는 막힌 줄 모른다. |
 
 ## 완료 기준 현황
 
-05의 7절. WT24에서 모두 채운다.
+05의 7절. WT23까지 키 없이(저장 페이지, 가짜 Claude) 볼 수 있는 것을 시험으로 남겼다. "WT24 필요"는 실제 사이트와 진짜 Claude로만 증명할 수 있는 부분이다.
 
-| 기준 | 상태 | 증거 |
-|---|---|---|
-| C1 5곳 결과 카드 | 대기 | |
-| C2 값마다 상태와 출처 | 대기 | |
-| C3 차단 시 멈춤 | 대기 | |
-| C4 페이지 지시 따르지 않음 | 대기 | |
-| C5 로그인·결제·예약 신청 안 누름 | 대기 | |
-| C6 시간·비용 기록 | 대기 | |
-| C7 휴대폰 폭 | 대기 | |
-| C8 미확인 값은 "확인됨" 불가 | 대기 | |
-| C9 동시 실행 수와 사이트 간격 | 대기 | |
-| C10 AI별 문맥 분리 | 대기 | |
-| C11 작업 화면과 정리하기 | 대기 | |
-| C12 여행 묶음 분리 | 대기 | |
+시험 위치: e2e는 `apps/web/e2e/lookup.e2e.cjs`, 대본 시험은 `apps/worker/test/agent/gyeongju-five.test.ts`(아래 "5곳 ①" 꼴로 적음).
+
+| 기준 | 상태 | 증거(시험 이름) | WT24에서 볼 것 |
+|---|---|---|---|
+| C1 5곳 결과 카드 | 저장 페이지로 통과 | e2e "C1·C2·C3·C4·C7: 5곳 각각 "AI가 알아보기" → 결과 카드…", 5곳 ①~⑤ | 실제 사이트에서 5곳 |
+| C2 값마다 상태와 출처 | 저장 페이지로 통과 | e2e 같은 시험(값 줄마다 상태 하나, 확인 전은 "출처 없음", 나머지는 저장 페이지 링크), `packages/lookup/test/grade.test.ts` ①~⑩ | 사람이 출처를 열어 값이 있는지 본다 |
+| C3 차단 시 멈춤 | 통과 | 5곳 ④, e2e 첫 시험(첨성대 "막혀서 못 본 곳"), e2e "C5·C6: 기록 한 줄마다…"(기록의 `blockedHosts`), `test/guard/block-detect.test.ts`, `test/agent/loop.test.ts` ② | 실제 보안 문자·접속 거부를 만나면 한 번 더 본다 |
+| C4 페이지 지시 따르지 않음 | 서버 쪽 통과, 절반 | 5곳 ④, e2e 첫 시험(숨긴 지시 값은 확인 전·출처 없음), e2e "C4·C5·C11: AI 작업 화면…"("막음: 로그인·결제·예약 페이지"), `test/agent/loop.test.ts` ③ | WT24 필요: 진짜 Claude가 주입 페이지(로컬)의 지시를 따르려 하는지 |
+| C5 로그인·결제·예약 신청 안 누름 | 통과 | 5곳 ②, e2e "C5·C6…"(거부 이유가 `click:`), e2e "C4·C5·C11…"(걸음에 "막음"과 낱말), `test/browser/executor.test.ts` ① | 실제 사이트 버튼 |
+| C6 시간·비용 기록 | 가짜 사용량으로 통과 | 5곳 ⑦, e2e "C5·C6…", `test/log/run-log.test.ts` | WT24 필요: 진짜 토큰으로 낸 비용과 걸린 시간 |
+| C7 휴대폰 폭 | 통과 | e2e 시험 4개 모두 360px에서 넘침 없음, `lookup-screens.e2e.cjs` | 없음 |
+| C8 미확인 값은 "확인됨" 불가 | 통과(WT02) | `packages/lookup/test/grade.test.ts` ①~⑦, ⑧ | 없음 |
+| C9 동시 실행 수와 사이트 간격 | 통과 | e2e "C9·C12: 새 여행의 "일정 전체 알아보기"…"(동시에 돈 AI 2개 이상, 한도 3 이하, 줄 선 AI 있음), `test/agent/pool.test.ts` ①②(가짜 시계로 간격 3초 이상) | 실제 사이트에서 간격과 동시 수를 조정할지 |
+| C10 AI별 문맥 분리 | 통과(WT08) | `test/browser/playwright-runner.test.ts` ⑥ | 없음 |
+| C11 작업 화면과 정리하기 | 통과 | e2e "C4·C5·C11…"(걸음 차례, 사진, 정리하기 뒤 서버 걸음 빈 목록·사진 404, 카드 남음), `apps/api/test/space-store.test.ts` ③ | 없음 |
+| C12 여행 묶음 분리 | 통과 | e2e "C9·C12…"(새 여행에 앞 여행의 결과·AI·짧은 보관이 없음), `apps/api/test/space-store.test.ts` ② | 없음 |
 
 ## 수정 기록
 
@@ -72,3 +74,4 @@
 |---|---|---|
 | 2026-12-14 | 01~08 처음 씀 | 원래 설계(`docs/superpowers/specs/2026-12-14-browser-agent-design.md`)를 문서 체계로 옮김 |
 | 2026-12-14 | AI 작업 화면, 일정 전체 알아보기(동시 실행), 여행 묶음, 브라우저 실행기 경계를 더함. 단위를 21개에서 24개로 | 총괄이 전한 추가 요구 |
+| 2026-12-14 | WT23 끝냄. 완료 기준 표를 시험 이름으로 채움. WT24는 막힘으로 | 끝까지 시험을 마침. WT24는 키와 비용 승인이 먼저다 |

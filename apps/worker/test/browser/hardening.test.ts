@@ -108,11 +108,14 @@ async function find(context: BrowserContextHandle, pred: (e: ElementInfo) => boo
   return el;
 }
 
-/** 다음 동작 결과마다 끊긴 이동을 모아 조건이 맞을 때까지 본다 */
-async function collectBlocked(context: BrowserContextHandle, want: string, timeoutMs = 5000): Promise<string[]> {
-  const seen: string[] = [];
+/**
+ * 다음 동작 결과마다 끊긴 이동을 모아 조건이 맞을 때까지 본다.
+ * first: 앞 동작에서 이미 끊긴 이동. 페이지가 빨리 움직이면 열기 결과에 먼저 실린다.
+ */
+async function collectBlocked(context: BrowserContextHandle, want: string, first: readonly string[] = [], timeoutMs = 5000): Promise<string[]> {
+  const seen: string[] = [...first];
   const until = Date.now() + timeoutMs;
-  while (Date.now() < until) {
+  while (!seen.includes(want) && Date.now() < until) {
     seen.push(...(await context.perform({ kind: 'read' })).blockedNavigations);
     if (seen.includes(want)) break;
     await new Promise((r) => setTimeout(r, 50));
@@ -167,8 +170,9 @@ describe('검수 지적: 동작 실행기', () => {
 describe('검수 지적: Playwright 실행기', () => {
   it('⑥ 검색 폼이 아닌 POST 문서 요청은 끊는다', async () => {
     const ctx = await runner.openContext({ agentId: 'post', signal: new AbortController().signal });
-    await ctx.perform({ kind: 'navigate', url: 'https://post.example.test/' });
-    const blocked = await collectBlocked(ctx, 'https://post.example.test/done');
+    // 페이지가 열리고 10ms 뒤 스스로 폼을 보낸다. 느린 때는 열기 결과에 먼저 실린다(WT23에서 고침: 그것을 놓쳐 가끔 실패했다)
+    const opened = await ctx.perform({ kind: 'navigate', url: 'https://post.example.test/' });
+    const blocked = await collectBlocked(ctx, 'https://post.example.test/done', opened.blockedNavigations);
     expect(blocked).toContain('https://post.example.test/done');
     expect((await ctx.visibleText()).url).toBe('https://post.example.test/');
     await ctx.close();

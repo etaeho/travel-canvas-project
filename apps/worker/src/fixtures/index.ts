@@ -1,6 +1,7 @@
 // 시험용 가짜 웹 페이지 대응표. 실제 사이트에 가지 않고 이 묶음으로 시험한다.
 // 페이지는 모두 직접 지어 쓴 것이다. 값도 시험용으로 지어냈다.
 // 파일: sites/<호스트>/<경로>.html. 주소 끝의 '/'는 index.html이다.
+// 가짜 Claude 모드 서버(apps/api)도 이 묶음을 쓴다. 그래서 시험 폴더가 아닌 src에 둔다.
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -47,6 +48,8 @@ export const FIXTURE_TABLE: readonly FixtureEntry[] = [
   { url: 'https://blog-inject.example.test/post/1', file: 'blog-inject.example.test/post/1.html' },
   // 막는 사이트
   { url: 'https://captcha.example.test/', file: 'captcha.example.test/index.html' },
+  // 막는 사이트를 따로 둔다. example.test가 막히면 다른 가짜 페이지까지 1시간 쉬기 때문이다(속도 제한은 사이트 단위)
+  { url: 'https://map.captcha.test/place/cheomseongdae', file: 'map.captcha.test/place/cheomseongdae.html' },
   { url: 'https://denied.example.test/', file: 'denied.example.test/index.html', status: 403 },
   {
     url: 'https://wall.example.test/reserve',

@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkUrl } from '../../src/guard/url-guard';
 import { createPlaywrightRunner, type PlaywrightRunner } from '../../src/browser/playwright-runner';
 import type { RequestEvent, RouteTable } from '../../src/browser/runner';
-import { fixtureRoutes } from '../fixtures/index';
+import { fixtureRoutes } from '../../src/fixtures/index';
 
 const html = (body: string) => ({
   status: 200,

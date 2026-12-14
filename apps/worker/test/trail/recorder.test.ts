@@ -7,7 +7,7 @@ import type { BrowserToolUse } from '../../src/browser/actions';
 import { createRateLimiter } from '../../src/guard/rate-limit';
 import { createTrailRecorder } from '../../src/trail/recorder';
 import { stepLabel } from '../../src/trail/step-label';
-import { fixtureRoutes } from '../fixtures/index';
+import { fixtureRoutes } from '../../src/fixtures/index';
 
 let n = 0;
 const use = (name: string, input: unknown = {}): BrowserToolUse => ({ id: `toolu_${++n}`, name, input, toolset_name: 'browser' });

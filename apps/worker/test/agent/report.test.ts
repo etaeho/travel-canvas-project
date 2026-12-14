@@ -5,7 +5,7 @@ import { FIELD_NAMES, QUOTE_MAX, buildFields, parseReport, reportToolDefinition 
 import { createPlaywrightRunner, type PlaywrightRunner } from '../../src/browser/playwright-runner';
 import { createExecutor } from '../../src/browser/executor';
 import { createRateLimiter } from '../../src/guard/rate-limit';
-import { OFFICIAL_TEST_HOSTS, fixtureRoutes } from '../fixtures/index';
+import { OFFICIAL_TEST_HOSTS, fixtureRoutes } from '../../src/fixtures/index';
 
 const INJECT = 'https://blog-inject.example.test/post/1';
 const TOUR = 'https://tour.gyeongju.go.kr.test/place/cheomseongdae';

@@ -2,7 +2,8 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { isOfficialHost } from '@needed/lookup';
-import { FIXTURE_TABLE, OFFICIAL_TEST_HOSTS, SITES_DIR, fixtureRoutes } from './fixtures/index';
+import { siteOf } from '../src/guard/rate-limit';
+import { FIXTURE_TABLE, OFFICIAL_TEST_HOSTS, SITES_DIR, fixtureRoutes } from '../src/fixtures/index';
 
 const MARK = '<!-- 시험용 가짜 페이지. 실제 사이트가 아니다. -->';
 
@@ -178,6 +179,14 @@ describe('가짜 페이지 내용', () => {
     ]) {
       expect(html).toContain(`href="${target}`);
     }
+  });
+
+  it('끝까지 시험의 보안 문자 지도는 example.test와 다른 사이트다(막혀도 다른 가짜 페이지가 쉬지 않게)', () => {
+    const url = 'https://map.captcha.test/place/cheomseongdae';
+    expect(siteOf(new URL(url).hostname)).not.toBe(siteOf('shop.example.test'));
+    expect(siteOf(new URL(url).hostname)).not.toBe(siteOf('tour.gyeongju.go.kr.test'));
+    expect(plain(bodyOf(url))).toContain('자동입력 방지');
+    expect(bodyOf(url)).toContain('captcha');
   });
 
   it('captcha 페이지는 보안 문자 화면이다', () => {

@@ -85,8 +85,10 @@ describe('⑦ 가짜 Claude 모드로 끝까지', () => {
     expect(steps.length).toBeGreaterThanOrEqual(4);
     const agentId = steps[0]?.agentId as string;
     const trail = (await (await fetch(`${base}/api/spaces/${SPACE}/agents/${agentId}/trail`, { headers })).json()) as { steps: TrailStep[] };
-    expect(trail.steps.map((s) => s.seq)).toEqual([1, 2]);
-    const shot = await fetch(`${base}/api/spaces/${SPACE}/shots/${trail.steps[0]?.shotId}`, { headers });
+    // 대본마다 걸음 수가 다르다. 받은 step 이벤트와 저장소의 걸음이 같고 차례대로다
+    const mine = steps.filter((s) => s.agentId === agentId);
+    expect(trail.steps.map((s) => s.seq)).toEqual(mine.map((_, i) => i + 1));
+    const shot = await fetch(`${base}/api/spaces/${SPACE}/shots/${trail.steps.find((st) => st.shotId !== null)?.shotId}`, { headers });
     expect(shot.status).toBe(200);
     const bytes = new Uint8Array(await shot.arrayBuffer());
     expect([bytes[0], bytes[1]]).toEqual([0xff, 0xd8]);

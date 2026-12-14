@@ -9,7 +9,7 @@ import { createRateLimiter } from '../../src/guard/rate-limit';
 import { systemPrompt } from '../../src/agent/system-prompt';
 import { runLookup } from '../../src/run-lookup';
 import { blockedLabel, openingLabel } from '../../src/agent/progress';
-import { OFFICIAL_TEST_HOSTS, fixtureRoutes } from '../fixtures/index';
+import { OFFICIAL_TEST_HOSTS, fixtureRoutes } from '../../src/fixtures/index';
 import { normalScript, PAGE as NORMAL_PAGE } from './scripts/normal';
 import { blockedScript, CAPTCHA } from './scripts/blocked';
 import { injectionScript, HIDDEN, INJECT } from './scripts/injection';
