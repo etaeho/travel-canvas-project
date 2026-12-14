@@ -1109,21 +1109,24 @@
     "category": "stay",
     "lat": 35.847023,
     "lng": 129.212799,
-    "address": null,
+    "address": "경상북도 경주시 북성로104번길 6 (동부동 63-5)",
     "hours": null,
     "closedDays": [],
     "stayMinutes": null,
     "costPerPerson": null,
-    "tags": [],
+    "tags": [
+      "게스트하우스"
+    ],
     "elderNote": "예약 사이트에 무료 전용 주차장이 있다고 나온다. 계단이 있는지는 확인하지 못했다.",
     "verification": {
       "status": "partial",
-      "checkedAt": "2026-12-02",
+      "checkedAt": "2026-12-14",
       "sources": [
         "Google Places API",
-        "https://www.booking.com/hotel/kr/mejongdeukeulreeo.html"
+        "https://www.booking.com/hotel/kr/mejongdeukeulreeo.html",
+        "https://place.map.kakao.com/2961946"
       ],
-      "notes": "사용자가 정한 숙소다. 구글 장소 검색에 \"Maison de Clare 메종드클레어\"로 나오고 영업 중이다. 좌표는 구글 값이다. 주소는 \"경주시\"까지만 나왔다. 영양숯불갈비에서 250m쯤 떨어져 있다. 예약 사이트에는 무료 전용 주차장이 있다고 나온다. 입실·퇴실 시각은 확인하지 못했다."
+      "notes": "사용자가 정한 숙소다. 구글 장소 검색에 \"Maison de Clare 메종드클레어\"로 나오고 영업 중이다. 좌표는 구글 값이다. 주소는 \"경주시\"까지만 나왔다. 영양숯불갈비에서 250m쯤 떨어져 있다. 예약 사이트에는 무료 전용 주차장이 있다고 나온다. 입실·퇴실 시각은 확인하지 못했다. 2026-12-14에 카카오맵 웹에서 \"메종드클레어 게스트하우스\"(게스트하우스)로 찾았다. 주소는 북성로104번길 6이다. 좌표는 아직 구글 값이다."
     }
   }
 ]
