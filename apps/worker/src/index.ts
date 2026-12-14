@@ -62,3 +62,8 @@ export type { RunLogBuilder, RunLogOptions, UsageEntry } from './log/run-log';
 export { createTrailRecorder } from './trail/recorder';
 export type { TrailRecorder, TrailRecorderOptions } from './trail/recorder';
 export { stepLabel } from './trail/step-label';
+export { REPORT_NUDGE, runAgentLoop } from './agent/loop';
+export type { AgentLoopOptions, AgentLoopResult } from './agent/loop';
+export { blockedLabel, openingLabel } from './agent/progress';
+export { DEFAULT_MAX_ACTIONS, DEFAULT_TIME_LIMIT_MS, resolveTasks, runLookup } from './run-lookup';
+export type { LookupContext, LookupOutcome, PreTask, PreTaskResult } from './run-lookup';
