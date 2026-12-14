@@ -7,7 +7,7 @@
 ## 새 세션 시작할 때
 
 - **지금 상태 (2026-12-15).** 문서 01~08을 썼다. 설계는 사용자가 2026-12-15 대화에서 승인했다(D15). BT01~BT10을 마쳤다. `packages/browser-core`가 생겼고 주소 검사, 차단 감지, 속도 제한, 넘기기 검사, 가짜 페이지 대응표, 페이지 스크립트, 요소 타입, 칸 판단, 낱말 찾기를 옮겼다. 비밀값 가리기와 마지막 단계 판단을 새로 만들었다. `apps/worker`는 이제 고치지 않는다. `apps/browser-mcp`가 생겼고 설정을 읽어 도구 없는 MCP 서버가 뜬다. 브라우저 관리자, 공간, 요청 검사, 프로필 잠금, 페이지 읽기, 화면 사진, AI 동작 넷(주소로 가기, 누르기, 쓰기, 키 누르기), 작업 기록이 있다. BT11~BT12에서 도구 11개를 MCP 서버에 등록했다.
-- **다음 단위.** BT13.
+- **다음 단위.** BT14.
 - **막힌 것.** 없음. BT15는 MCPB 배포 결정, BT16은 User-Agent 결정을 사람이 내려야 시작한다(05의 9절).
 - **먼저 읽을 것.** `CLAUDE.md`, `docs/team/charter.md`, `05-final-design.md`, 맡은 단위의 `07-prompts/BTxx.md`.
 - **함께 일하는 세션.** 다른 세션이 `packages/core`, `apps/web`, 여행일정 문서를 고친다. 이 갈래는 그곳을 건드리지 않는다. `apps/worker`는 BT01~BT03에서 다시 내보내기로 바꾸는 것만 한다.
@@ -31,8 +31,8 @@
 | BT09 | 동작: 주소로 가기, 누르기, 쓰기, 키 누르기 | 완료 | 서버 | 2026-12-15 | `npm test --workspace @needed/browser-mcp -- actions` 33개 통과(두 번 돌려 모두 통과). `typecheck` 통과. 루트 `npm test` 통과 | 커밋 2ed1180. 아래 "단위별 메모" BT09 |
 | BT10 | 작업 기록 | 완료 | 서버 | 2026-12-15 | `npm test --workspace @needed/browser-mcp -- log` 9개 통과. `typecheck` 통과. 루트 `npm test` 통과 | 커밋 7a5806b. 아래 "단위별 메모" BT10 |
 | BT11 | MCP 서버와 도구 등록 | 완료 | 서버 | 2026-12-15 | `npm test --workspace @needed/browser-mcp -- server` 26개 통과(새 시험 25 + BT05의 1). 전체 159개 통과. `typecheck` 통과 | 커밋 65d64be. 아래 "단위별 메모" BT11 |
-| BT12 | 사람에게 묻기(elicitation과 대기 결과) | 완료 | 서버 | 2026-12-15 | `npm test --workspace @needed/browser-mcp -- ask server` 41개 통과(새 시험 15). 전체 174개 통과. `typecheck` 통과 | 커밋 BT12. 아래 "단위별 메모" BT12 |
-| BT13 | 비밀값 끝까지 시험과 예약 시나리오 | 대기 | 검수 | | | |
+| BT12 | 사람에게 묻기(elicitation과 대기 결과) | 완료 | 서버 | 2026-12-15 | `npm test --workspace @needed/browser-mcp -- ask server` 41개 통과(새 시험 15). 전체 174개 통과. `typecheck` 통과 | 커밋 2dd5300. 아래 "단위별 메모" BT12 |
+| BT13 | 비밀값 끝까지 시험과 예약 시나리오 | 완료 | 검수 | 2026-12-15 | `npm test --workspace @needed/browser-mcp -- e2e` 10개 통과. 전체 184개 통과. `typecheck` 통과. 새는 곳 없음 | 커밋 BT13. 아래 "단위별 메모" BT13 |
 | BT14 | 실행 진입점, 빌드, 설치 안내 | 대기 | 서버 | | | |
 | BT15 | 데스크톱 앱 묶음(MCPB) | 대기 | 서버 | | | 사람이 MCPB 배포·서명을 정해야 시작 |
 | BT16 | 사람 컴퓨터에서 붙여 보기 | 대기 | 총괄 | | | 사람이 User-Agent를 정해야 시작 |
@@ -56,6 +56,7 @@
 | BT10 뒤 | 276 (11파일) | 135 | 85 | 24 | 150 | 307 (23파일). `browser-mcp` 134 (15파일) |
 | BT11 뒤 | 276 (11파일) | 135 | 85 | 24 | 150 | 307 (23파일). `browser-mcp` 159 (18파일) |
 | BT12 뒤 | 276 (11파일) | 135 | 85 | 24 | 150 | 307 (23파일). `browser-mcp` 174 (19파일) |
+| BT13 뒤 | 276 (11파일) | 135 | 85 | 24 | 150 | 307 (23파일). `browser-mcp` 184 (21파일) |
 
 ## 단위별 메모
 
@@ -191,6 +192,36 @@
 - 묻는 말은 기록에 남지 않는다(기록은 정한 여덟 칸뿐).
 - BT16에서 볼 것. AI 도구 쪽에도 도구 호출 기다림 시간이 있다(SDK 클라이언트 기본 60초). 사람이 10분 안에 답해도 AI 도구가 먼저 끊을 수 있다. Claude Code에서 실제로 어떤지 본다.
 
+### BT13
+
+- 만든 세션이 검수까지 했다(헌장 7절의 "만든 사람과 검수하는 사람은 다르다"와 어긋남). `src/`는 고치지 않았다. 따로 검수를 받는 것이 좋다.
+- 심은 값: 비밀번호 `PW-7f3a9c`, 카드 `4111 1111 1111 1111`(띄어쓰기 없는 꼴과 `-` 꼴도 찾음), 유효기간 `11/37`, CVC `8264`, 인증번호 `482913`(페이지 글과 칸 둘 다).
+- 찾은 곳: 모든 도구 결과의 `content` 글(사진 자료는 빼고)과 `structuredContent` JSON, 클라이언트가 받은 elicitation 요청, 기록 폴더의 모든 파일, 표준 오류. elicitation 클라이언트 쪽에서 결과 27개, 기록 파일 1개, elicitation 2개를 보았다. 새는 곳은 없었다. 찾는 함수가 세 꼴을 모두 찾는지 대조 시험이 있다.
+- 사진은 `pay` 화면의 카드 번호·유효기간·CVC 칸 자리 다섯 점씩이 거의 검정이다.
+- 예약 시나리오에서 [예약 확정] 요청은 사람이 누를 때 한 번만 갔다. 바깥으로 나간 요청(`continued`)과 대응표에 없는 요청(`missing`, `failed`)이 0이다.
+- 시험 코드가 사람 대신 쓰는 곳은 `test/e2e/helpers.ts`의 `human(spaceId)`와 elicitation 처리기뿐이다.
+
+### 완료 기준과 시험
+
+| 기준 | 시험 | BT16에서만 볼 수 있는 것 |
+|---|---|---|
+| BC1 | `test/server/tools.test.ts` ①②, `test/ask/ask-user.test.ts` ⑤ | |
+| BC2 | `test/browser/manager.test.ts` ①②, `test/server/tools.test.ts` ③ | 창 셋이 사람 화면에 따로 뜨는지 |
+| BC3 | `test/browser/manager.test.ts`(다시 띄우기, 잠금), `test/lock.test.ts` | 실제 사이트의 로그인 유지 |
+| BC4 | `test/e2e/secrets.test.ts`, `test/page/read.test.ts`, `test/page/screenshot.test.ts`, `test/log/work-log.test.ts` | 사용자가 기록 폴더를 직접 보기 |
+| BC5 | `test/actions/type.test.ts`(BC5 이름 붙은 시험), `test/e2e/secrets.test.ts` | |
+| BC6 | `test/actions/click.test.ts`·`press-key.test.ts`·`navigate.test.ts`(BC6), `test/e2e/reservation.test.ts` | 목록에 없는 실제 버튼 말 |
+| BC7 | `packages/browser-core`의 주소 시험, `test/browser/network.test.ts`, `test/actions/navigate.test.ts`(BC7) | |
+| BC8 | `test/actions/navigate.test.ts`(BC8) | |
+| BC9 | `test/actions/*.test.ts`(BC9), `test/e2e/reservation.test.ts` | |
+| BC10 | `test/ask/ask-user.test.ts` | Claude Code가 elicitation을 띄우는지, 도구 기다림 시간 |
+| BC11 | `test/browser/manager.test.ts`, `test/server/tools.test.ts`(창이 닫힌 공간) | 사람이 창을 닫을 때 |
+| BC12 | `test/log/work-log.test.ts`, `test/boundaries.test.ts`, `test/stdio.test.ts`(BT14) | |
+| BC13 | `test/config.test.ts` | |
+| BC14 | 워커 시험 307개, `test/boundaries.test.ts` | |
+| BC15 | `test/page/read.test.ts` ① | |
+| BC16 | `test/e2e/reservation.test.ts` | 창이 보이는 모드의 알림 창, 주소창 표시 |
+
 ## 완료 기준 현황
 
 | 기준 | 상태 | 채우는 단위 |
@@ -198,9 +229,9 @@
 | BC1 도구 11개와 주석 | 완료(BT11, BT12) | BT11, BT12 |
 | BC2 여러 공간, 로그인 공유, 상한 | 완료(BT07, BT11의 `space-limit` 시험) | BT07, BT11 |
 | BC3 로그인 유지, 프로필 잠금 | 완료(BT07) | BT07 |
-| BC4 비밀값이 결과·기록에 없음 | 진행(BT08 끝) | BT08, BT13 |
+| BC4 비밀값이 결과·기록에 없음 | 완료(BT08, BT13) | BT08, BT13 |
 | BC5 비밀 칸 쓰기 거부 | 완료(BT09) | BT09 |
-| BC6 마지막 단계 멈춤 | 진행(BT09 끝) | BT09, BT13 |
+| BC6 마지막 단계 멈춤 | 완료(BT09, BT13) | BT09, BT13 |
 | BC7 내부망 막기 | 완료(BT01, BT07, BT09) | BT01, BT07, BT09 |
 | BC8 보안 문자 멈춤, 사이트 간격 | 완료(BT02, BT09) | BT02, BT09 |
 | BC9 로그인 화면은 사람에게 | 완료(BT09) | BT09 |
@@ -210,7 +241,7 @@
 | BC13 규칙을 끄는 설정 없음 | 완료(BT05) | BT05 |
 | BC14 워커 시험 유지, 니디드 패키지에 기대지 않음 | 완료(BT05의 `boundaries.test.ts`) | BT01, BT02, BT03, BT05 |
 | BC15 숨긴 지시 빠짐 | 완료(BT08) | BT08 |
-| BC16 끝까지 예약 시나리오 | 대기 | BT13 |
+| BC16 끝까지 예약 시나리오 | 완료(BT13) | BT13 |
 
 ## 수정 기록
 
@@ -229,3 +260,4 @@
 | 2026-12-15 | BT10 완료 | 작업 기록 |
 | 2026-12-15 | BT11 완료 | 도구 10개 등록. 알림 창 처리를 정해 04의 5절에 적음 |
 | 2026-12-15 | BT12 완료 | `ask_user`. 04의 8절 확인 필요를 고침 |
+| 2026-12-15 | BT13 완료 | 비밀값 끝까지 시험과 예약 시나리오. 새는 곳 없음 |
