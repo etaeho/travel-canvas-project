@@ -1,7 +1,7 @@
 // 누르기 검사(05의 4-3절 4단계, C5). 막는 말 목록은 이 파일 한 곳에만 둔다.
 import { checkUrl } from '../guard/url-guard';
 import { isSearchInput } from './input-guard';
-import type { ElementInfo } from './runner';
+import type { ElementInfo, FormInfo } from './runner';
 
 /** 누르지 않는 버튼의 말. 대상 글자·aria-label·value·title에서 찾는다 */
 export const BLOCKED_CLICK_WORDS: readonly string[] = [
@@ -48,9 +48,8 @@ function isSubmit(el: ElementInfo): boolean {
   return el.tag === 'input' && (el.type === 'submit' || el.type === 'image');
 }
 
-/** 검색 폼인가: role=search이거나 검색창이 있고, 비밀번호 같은 칸이 없다 */
-function isSearchForm(el: ElementInfo): boolean {
-  const form = el.form;
+/** 검색 폼인가: role=search이거나 검색창이 있고, 비밀번호 칸이 없다 */
+export function isSearchForm(form: FormInfo | null): boolean {
   if (!form) return false;
   if (form.inputs.some((i) => i.type === 'password')) return false;
   return form.role === 'search' || form.inputs.some(isSearchInput);
@@ -66,6 +65,6 @@ export function checkClickTarget(el: ElementInfo): ClickCheck {
     const check = checkUrl(el.href);
     if (!check.ok) return { ok: false, reason: `url:${check.reason}` };
   }
-  if (isSubmit(el) && !isSearchForm(el)) return { ok: false, reason: 'click:submit-not-search' };
+  if (isSubmit(el) && !isSearchForm(el.form)) return { ok: false, reason: 'click:submit-not-search' };
   return { ok: true };
 }

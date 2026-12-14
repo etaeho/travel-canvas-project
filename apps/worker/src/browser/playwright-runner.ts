@@ -229,6 +229,10 @@ async function openHandle(
             await page.keyboard.type(action.text);
             await settle(page);
             break;
+          case 'key':
+            await page.keyboard.press(action.key);
+            await settle(page);
+            break;
           case 'screenshot':
             // 창 크기 1280×800 그대로. Claude에게만 돌려주고 저장하지 않는다
             image = new Uint8Array(await page.screenshot({ type: 'jpeg', quality: 70 }));
@@ -405,7 +409,7 @@ const INSPECT_JS = `(arg) => {
     const form = el.form || el.closest('form');
     const i = all.indexOf(el);
     return Object.assign(inputInfo(el), {
-      ref: i >= 0 ? 'e' + (i + 1) : null,
+      ref: i >= 0 ? 'ref_' + (i + 1) : null,
       text: clean(el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' ? '' : el.innerText || el.textContent),
       value: el.tagName === 'INPUT' || el.tagName === 'BUTTON' ? attr(el, 'value') : null,
       title: attr(el, 'title'),

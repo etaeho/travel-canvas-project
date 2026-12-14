@@ -14,6 +14,8 @@ export type BrowserAction =
   | { kind: 'click'; x: number; y: number }
   /** 초점이 있는 칸에 글자를 친다 */
   | { kind: 'type'; text: string }
+  /** 키 하나를 누른다. 지금은 검색창의 Enter만 들어온다 */
+  | { kind: 'key'; key: 'Enter' }
   /** Claude에게 돌려줄 화면 사진. 저장하지 않는다 */
   | { kind: 'screenshot' };
 
@@ -38,7 +40,7 @@ export interface FormInfo {
 
 /** 누를 수 있는 요소 하나. 서버 코드가 읽는다(AI의 자바스크립트 실행과 다르다) */
 export interface ElementInfo extends InputInfo {
-  /** 이 페이지에서 붙인 번호. 예: 'e3'. 목록에 없으면 null */
+  /** 이 페이지에서 붙인 번호. 예: 'ref_3'. 목록에 없으면 null */
   ref: string | null;
   /** 보이는 글자. 200자까지 */
   text: string;

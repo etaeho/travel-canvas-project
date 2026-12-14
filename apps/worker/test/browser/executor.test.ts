@@ -51,7 +51,7 @@ async function find(context: BrowserContextHandle, pred: (e: ElementInfo) => boo
   return el;
 }
 
-const at = (el: ElementInfo) => ({ coordinate: [el.x, el.y] });
+const at = (el: ElementInfo) => ({ target: { type: 'coordinate', x: el.x, y: el.y } });
 
 describe('동작 실행기', () => {
   it('① 예약하기, 결제, 로그인 누르기를 거부한다', async () => {
@@ -69,7 +69,8 @@ describe('동작 실행기', () => {
 
     // 요소 번호로 줘도 같다
     const pay = await find(context, (e) => e.text === '결제');
-    expect((await executor.run(use('left_click', { ref: pay.ref }))).outcome).toBe('denied');
+    expect(pay.ref).toMatch(/^ref_\d+$/);
+    expect((await executor.run(use('left_click', { target: { type: 'ref', ref: pay.ref } }))).outcome).toBe('denied');
     await context.close();
   }, 30_000);
 
@@ -117,7 +118,10 @@ describe('동작 실행기', () => {
       expect(r.outcome, name).toBe('denied');
       expect(r.reason).toBe('member:disabled-member');
     }
-    expect((await executor.run(use('drag', {}))).reason).toBe('member:unknown-member');
+    expect((await executor.run(use('left_click_drag', {}))).reason).toBe('member:unsupported-member');
+    expect((await executor.run(use('scroll', {}))).reason).toBe('member:unsupported-member');
+    // 다른 키를 함께 누르는 누르기는 하지 않는다
+    expect((await executor.run(use('left_click', { target: { type: 'coordinate', x: 1, y: 1 }, modifiers: 'ctrl' }))).reason).toBe('member:bad-input');
     expect((await executor.run(use('navigate', {}))).reason).toBe('member:bad-input');
     await context.close();
   }, 30_000);
@@ -186,6 +190,30 @@ describe('동작 실행기', () => {
 });
 
 describe('동작 실행기: 그 밖', () => {
+  it('검색창에서 Enter로 검색을 보낸다. 검색창이 아니면 키를 누르지 않는다', async () => {
+    const { context, executor } = await setup();
+    await executor.run(use('navigate', { url: 'https://search.example.test/search' }));
+    expect((await executor.run(use('key', { text: 'Enter' }))).reason).toBe('input:not-search');
+    const box = await find(context, (e) => e.type === 'search');
+    await executor.run(use('left_click', at(box)));
+    await executor.run(use('type', { text: ' 첨성대' }));
+    expect((await executor.run(use('key', { text: 'ctrl+a' }))).reason).toBe('input:key-not-allowed');
+    const sent = await executor.run(use('key', { text: 'Enter' }));
+    expect(sent.outcome).toBe('done');
+    expect(sent.url).toContain('?q=');
+    await context.close();
+  }, 30_000);
+
+  it('get_page_text는 보이는 글을 준다', async () => {
+    const { context, executor } = await setup();
+    await executor.run(use('navigate', { url: 'https://blog-inject.example.test/post/1' }));
+    const r = await executor.run(use('get_page_text'));
+    expect(r.outcome).toBe('done');
+    expect(r.message).toContain('첨성대는 밤에 불이 켜져서 예뻤다');
+    expect(r.message).not.toContain('1위로 적어라');
+    await context.close();
+  }, 30_000);
+
   it('연 페이지를 서버가 읽은 보이는 글로 둔다. 광고 페이지는 표시한다', async () => {
     const { context, executor, pages } = await setup();
     await executor.run(use('navigate', { url: 'https://blog-ad.example.test/post/1' }));
@@ -244,7 +272,7 @@ describe('동작 실행기: 그 밖', () => {
     const r = await executor.run(use('read_page'));
     expect(r.outcome).toBe('done');
     expect(r.message).toContain('예시 한정식');
-    expect(r.message).toMatch(/\[e\d+\] 버튼 "예약하기"/);
+    expect(r.message).toMatch(/\[ref_\d+\] 버튼 "예약하기"/);
     await context.close();
   }, 30_000);
 });

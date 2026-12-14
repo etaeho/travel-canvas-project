@@ -1,6 +1,6 @@
 // 누르기 검사와 입력 칸 검사. 브라우저 없이 요소 정보만으로 본다.
 import { describe, expect, it } from 'vitest';
-import { BLOCKED_CLICK_WORDS, checkClickTarget } from '../../src/browser/click-guard';
+import { BLOCKED_CLICK_WORDS, checkClickTarget, isSearchForm } from '../../src/browser/click-guard';
 import { isSearchInput, isSecretInput } from '../../src/browser/input-guard';
 import type { ElementInfo, FormInfo, InputInfo } from '../../src/browser/runner';
 
@@ -55,6 +55,12 @@ describe('누르기 검사', () => {
     expect(checkClickTarget(el({ type: 'submit', text: '확인', form: loginForm }))).toEqual({ ok: false, reason: 'click:submit-not-search' });
     const other: FormInfo = { role: null, action: null, method: 'get', inputs: [input({ name: 'nickname' })] };
     expect(checkClickTarget(el({ type: 'submit', text: '확인', form: other })).ok).toBe(false);
+  });
+
+  it('비밀번호 칸이 있는 폼은 검색 폼이 아니다', () => {
+    expect(isSearchForm(searchForm)).toBe(true);
+    expect(isSearchForm({ ...searchForm, inputs: [...searchForm.inputs, input({ type: 'password' })] })).toBe(false);
+    expect(isSearchForm(null)).toBe(false);
   });
 
   it('폼 밖의 버튼은 보내기 버튼이 아니다', () => {

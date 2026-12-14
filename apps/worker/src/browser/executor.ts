@@ -8,7 +8,7 @@ import type { RateLimiter } from '../guard/rate-limit';
 import { checkUrl, type UrlCheck } from '../guard/url-guard';
 import { kstIso } from '../time';
 import { parseBrowserAction, type BrowserToolUse, type ParsedAction } from './actions';
-import { checkClickTarget } from './click-guard';
+import { checkClickTarget, isSearchForm } from './click-guard';
 import { isSearchInput } from './input-guard';
 import type { BrowserAction, BrowserContextHandle, ElementInfo, RawActionResult } from './runner';
 
@@ -134,10 +134,7 @@ export function createExecutor(options: ExecutorOptions): Executor {
   }
 
   async function resolveTarget(action: Extract<ParsedAction, { member: 'left_click' }>): Promise<ElementInfo | null> {
-    if ('coordinate' in action.target) {
-      const [x, y] = action.target.coordinate;
-      return context.elementAt(x, y);
-    }
+    if (action.target.type === 'coordinate') return context.elementAt(action.target.x, action.target.y);
     const ref = action.target.ref;
     return (await context.elements()).find((e) => e.ref === ref) ?? null;
   }
@@ -188,9 +185,36 @@ export function createExecutor(options: ExecutorOptions): Executor {
         if (!focused || !isSearchInput(focused)) {
           return result(use, 'denied', 'input:not-search', '검색창에만 입력합니다. 이 칸에는 입력하지 않습니다.');
         }
+        // 줄바꿈은 Enter라 폼을 보낸다. 검색 폼이 아니면 치지 않는다
+        if (/[\r\n]/.test(action.text) && focused.form !== null && !isSearchForm(focused.form)) {
+          return result(use, 'denied', 'input:form-not-search', '검색 폼에서만 보냅니다.');
+        }
         const raw = await context.perform({ kind: 'type', text: action.text });
         const after = await afterPage(use, raw, raw.url);
         return after.outcome === 'done' ? { ...after, typedQuery: action.text } : after;
+      }
+
+      case 'key': {
+        // 검색창에서 Enter로 검색을 보내는 것만 한다
+        const focused = await context.focusedElement();
+        if (!focused || !isSearchInput(focused)) {
+          return result(use, 'denied', 'input:not-search', '검색창에서만 키를 누릅니다.');
+        }
+        if (!/^(enter|return)$/i.test(action.text.trim())) {
+          return result(use, 'denied', 'input:key-not-allowed', '검색창에서 Enter만 누릅니다.');
+        }
+        if (focused.form !== null && !isSearchForm(focused.form)) {
+          return result(use, 'denied', 'input:form-not-search', '검색 폼에서만 보냅니다.');
+        }
+        const raw = await context.perform({ kind: 'key', key: 'Enter' });
+        return afterPage(use, raw, raw.url);
+      }
+
+      case 'get_page_text': {
+        const raw = await context.perform({ kind: 'read' });
+        const after = await afterPage(use, raw, raw.url);
+        if (after.outcome !== 'done') return after;
+        return { ...after, message: `${after.message}\n\n${(raw.text ?? '').slice(0, maxText)}` };
       }
 
       case 'read_page': {
@@ -237,7 +261,7 @@ function hostOf(url: string): string | null {
   }
 }
 
-/** read_page 결과의 요소 한 줄. 예: [e3] 버튼 "예약하기" (512, 300) */
+/** read_page 결과의 요소 한 줄. 예: [ref_3] 버튼 "예약하기" (512, 300) */
 function describe(el: ElementInfo): string {
   const kind = el.role === 'searchbox' || el.type === 'search' ? '검색창' : (ROLE_NAMES[el.tag] ?? el.tag);
   const label = el.text || el.ariaLabel || el.value || el.placeholder || el.title || '';
