@@ -60,7 +60,7 @@
 | T20 | 완료 | `status.test.ts` | — | — |
 | T21 | 완료 | `session.test.ts`, e2e "새로 고침" | 커밋 `e224352`이 "not yet reviewed". 검수 기록 확인 필요 | — |
 | T22 | 완료 | e2e 4건 통과(2026-12-14). `26530e2` | 05 C14 그림 파일 다시 씀. 05 C15 Playwright 의존성 없음 | — |
-| T34 | 완료 | `conflict.test.ts` 9건, `plan.test.ts` (b2), `conflicts.test.ts` 7건, `session.test.ts`, e2e "쉬는 날인 꼭 갈 곳"(360px 그림 `conflict-ask-360.png`). 커밋은 아래 기록 | e2e가 그림 한 장을 더 쓴다(05 C14) | 묻는 까닭은 "그날 쉼"만(B12). 빼기는 한 번 더 묻는다 |
+| T34 | 완료 | `conflict.test.ts` 9건, `plan.test.ts` (b2), `conflicts.test.ts` 7건, `session.test.ts`, e2e "쉬는 날인 꼭 갈 곳"(360px 그림 `conflict-ask-360.png`). `29800ad` | e2e가 그림 한 장을 더 쓴다(05 C14) | 묻는 까닭은 "그날 쉼"만(B12). 빼기는 한 번 더 묻는다 |
 
 ### 남은 단위
 
