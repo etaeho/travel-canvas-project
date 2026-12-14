@@ -147,7 +147,7 @@ describe('buildFields', () => {
     expect(line).not.toBe('');
     const r = parseReport({
       findings: [
-        finding({ field: 'hours', sourceUrl: TOUR, quote: line, value: { hours: [{ days: [0, 1, 2, 3, 4, 5, 6], open: '09:00', close: '22:00' }], text: '09:00~22:00' } }),
+        finding({ field: 'hours', sourceUrl: TOUR, quote: line, value: { hours: [{ days: [0, 1, 2, 3, 4, 5, 6], open: '09:00', close: '21:00' }], text: '09:00~21:00' } }),
         finding({ field: 'address', sourceUrl: 'https://never-opened.example.test/', quote: '어딘가', value: '어딘가' }),
       ],
       notFound: ['오늘 혼잡도'],
@@ -158,5 +158,21 @@ describe('buildFields', () => {
     expect(built.fields.address?.status).toBe('unverified');
     expect(built.droppedFindings).toBe(1);
     expect(built.notFound).toEqual(['오늘 혼잡도']);
+  });
+
+  it('공식 페이지의 문구라도 값과 맞지 않으면 확인됨이 아니다(검수 지적)', () => {
+    const tourText = pages.get(TOUR)?.text ?? '';
+    const line = tourText.split('\n').find((l) => l.includes('09:00~21:00'))?.trim() ?? '';
+    expect(line).not.toBe('');
+    const r = parseReport({
+      findings: [
+        finding({ field: 'hours', sourceUrl: TOUR, quote: line, value: { hours: [{ days: [0, 1, 2, 3, 4, 5, 6], open: '09:00', close: '22:00' }], text: '09:00~22:00' } }),
+      ],
+      notFound: [],
+    });
+    if (!r.ok) throw new Error('parse');
+    const built = buildFields(r.report, pages, null, { extraHosts: OFFICIAL_TEST_HOSTS });
+    expect(built.fields.hours?.status).toBe('unverified');
+    expect(built.fields.hours?.sourceUrl).toBeNull();
   });
 });

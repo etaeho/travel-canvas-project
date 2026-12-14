@@ -42,7 +42,7 @@ function findBlockedWord(text: string): string | null {
 }
 
 /** 폼을 보내는 버튼인가. 폼 밖의 버튼은 보내지 않는다 */
-function isSubmit(el: ElementInfo): boolean {
+export function isSubmit(el: ElementInfo): boolean {
   if (el.form === null) return false;
   if (el.tag === 'button') return el.type === null || el.type === 'submit';
   return el.tag === 'input' && (el.type === 'submit' || el.type === 'image');

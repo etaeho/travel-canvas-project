@@ -10,12 +10,15 @@
 export type BrowserAction =
   | { kind: 'navigate'; url: string }
   | { kind: 'read' }
-  /** 화면 좌표(창 기준 CSS 픽셀)를 누른다 */
-  | { kind: 'click'; x: number; y: number }
-  /** 초점이 있는 칸에 글자를 친다 */
-  | { kind: 'type'; text: string }
-  /** 키 하나를 누른다. 지금은 검색창의 Enter만 들어온다 */
-  | { kind: 'key'; key: 'Enter' }
+  /**
+   * 화면 좌표(창 기준 CSS 픽셀)를 누른다.
+   * submitsForm: 검색 폼의 보내기 버튼이다. 이때만 GET이 아닌 문서 요청(POST 검색)을 허용한다
+   */
+  | { kind: 'click'; x: number; y: number; submitsForm?: boolean }
+  /** 초점이 있는 칸에 글자를 친다. 줄바꿈은 Enter다. submitsForm은 click과 같다 */
+  | { kind: 'type'; text: string; submitsForm?: boolean }
+  /** 키 하나를 누른다. 지금은 검색창의 Enter만 들어온다. submitsForm은 click과 같다 */
+  | { kind: 'key'; key: 'Enter'; submitsForm?: boolean }
   /** Claude에게 돌려줄 화면 사진. 저장하지 않는다 */
   | { kind: 'screenshot' };
 
@@ -74,8 +77,16 @@ export interface RawActionResult {
   error: string | null;
 }
 
-/** 문서 요청마다 부른다. false면 끊는다 */
-export type NavigationGuard = (url: string) => boolean | Promise<boolean>;
+/** 문서 요청 하나의 사정. 속도 제한을 어디서 셀지 정하는 데 쓴다 */
+export interface NavigationInfo {
+  /** 이 문맥의 탭 자체가 옮겨 가는 요청인가(틀 안의 문서가 아니다) */
+  mainFrame: boolean;
+  /** 3xx로 넘겨진 요청이면 넘긴 주소. 처음 요청이면 null */
+  redirectFrom: string | null;
+}
+
+/** 문서 요청마다 부른다. 3xx로 넘긴 곳마다 다시 부른다. false면 끊는다 */
+export type NavigationGuard = (url: string, info?: NavigationInfo) => boolean | Promise<boolean>;
 
 export interface BrowserRunner {
   /** AI 하나에 문맥 하나. 쿠키·저장소가 다른 문맥과 섞이지 않는다 */

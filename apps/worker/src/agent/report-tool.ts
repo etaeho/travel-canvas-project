@@ -47,6 +47,7 @@ export function reportToolDefinition(): ToolDefinition {
     name: REPORT_TOOL_NAME,
     description:
       '알아본 결과를 보고하고 끝낸다. 값마다 이번에 직접 연 페이지의 주소와 그 페이지의 문구를 그대로 적는다. ' +
+      '문구에는 값의 시각·숫자·주소·요일이 그대로 들어 있어야 한다. 문구는 한 문장 정도로 넉넉히 옮긴다. ' +
       `문구가 없는 값은 적지 않는다. 찾지 못한 것은 notFound에 적는다. ${VALUE_GUIDE}`,
     input_schema: {
       type: 'object',

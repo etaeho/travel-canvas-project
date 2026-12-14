@@ -101,7 +101,8 @@ describe('탐색 루프 대본', () => {
     expect(r.result.fields.hours?.status).toBe('verified');
     expect(r.result.fields.hours?.sourceUrl).toBe(NORMAL_PAGE);
     expect(r.result.fields.closedDays?.value).toEqual([]);
-    expect(r.result.fields.parking?.status).toBe('verified');
+    // 주차는 글 칸이라 공식 페이지여도 일부 확인까지(검수 지적: 문구가 값 전체를 받치는지 서버가 가릴 수 없다)
+    expect(r.result.fields.parking?.status).toBe('partial');
     expect(r.result.fields.waiting).toBe('not-applicable');
     expect(r.result.notFound).toEqual(['후기 요지']);
     expect(r.result.blockedHosts).toEqual([]);

@@ -1,8 +1,18 @@
 // 서버의 Playwright + Chromium 실행기(04의 6절, 6-5절).
 // Chromium 하나를 띄우고 AI마다 새 문맥을 연다. 쿠키·저장소는 문맥마다 따로다.
 // 브라우저 정보를 꾸미거나, 프록시·IP를 바꾸는 설정은 넣지 않는다.
-import { chromium, type Browser, type BrowserContext, type Page, type Request, type Route } from 'playwright';
-import { checkUrl } from '../guard/url-guard';
+import { lookup } from 'node:dns/promises';
+import {
+  chromium,
+  type APIResponse,
+  type Browser,
+  type BrowserContext,
+  type Page,
+  type Request,
+  type Route,
+} from 'playwright';
+import { checkResolvedHost, checkUrl, type Resolve } from '../guard/url-guard';
+import { fetchFollowingRedirects, type FetchedResponse } from './live-fetch';
 import { resolveRoute } from './routes';
 import {
   ContextClosedError,
@@ -29,6 +39,13 @@ export interface PlaywrightRunnerOptions {
   /** 요청 하나를 처리할 때마다 부른다(시험용) */
   onRequest?: (event: RequestEvent) => void;
   navigationTimeoutMs?: number;
+  /** 이름 → IP. 바깥 네트워크 모드에서 가져오기 전마다 부른다. 기본은 운영체제의 이름 풀이(dns.lookup) */
+  resolve?: Resolve;
+  /**
+   * 시험 전용. 이 호스트는 내부망 검사(IP 모양, 이름 풀이)를 건너뛴다. 127.0.0.1 시험 서버에 쓴다.
+   * 문서 요청의 주소 검사(setNavigationGuard)는 그대로 거친다. vitest 밖에서 주면 실행기를 만들지 않는다.
+   */
+  unsafeTestAllowHosts?: readonly string[];
 }
 
 export interface PlaywrightContextHandle extends BrowserContextHandle {
@@ -49,10 +66,45 @@ function isInternalUrl(url: string): boolean {
   return !check.ok && (check.reason === 'private-address' || check.reason === 'scheme' || check.reason === 'bad-url');
 }
 
+/** 운영체제의 이름 풀이. IPv4·IPv6 주소를 모두 받는다 */
+const systemResolve: Resolve = async (host) => (await lookup(host, { all: true, verbatim: true })).map((a) => a.address);
+
+/** 이름 풀이 결과를 잠깐 기억한다. 같은 페이지의 하위 요청마다 다시 풀지 않게 */
+const RESOLVE_CACHE_MS = 30_000;
+
+/** 내부망으로 가는 주소인가: 주소 모양과 이름 풀이 결과를 함께 본다 */
+export type HostCheck = (url: string) => Promise<boolean>;
+
+function createHostCheck(resolve: Resolve, testAllow: ReadonlySet<string>): HostCheck {
+  const cache = new Map<string, { ok: boolean; at: number }>();
+  return async (url) => {
+    let host: string;
+    try {
+      host = new URL(url).hostname.toLowerCase();
+    } catch {
+      return false;
+    }
+    if (testAllow.has(host)) return true;
+    if (isInternalUrl(url)) return false;
+    const hit = cache.get(host);
+    if (hit && Date.now() - hit.at < RESOLVE_CACHE_MS) return hit.ok;
+    const check = await checkResolvedHost(host, resolve);
+    // 로그인 호스트 같은 주소 검사는 문서 요청에서 따로 한다. 여기서는 내부망만 본다
+    const ok = check.ok || check.reason === 'blocked-host' || check.reason === 'blocked-path';
+    cache.set(host, { ok, at: Date.now() });
+    return ok;
+  };
+}
+
 export function createPlaywrightRunner(options: PlaywrightRunnerOptions = {}): PlaywrightRunner {
   const suffix = options.userAgentSuffix ?? NEEDED_BOT_TOKEN;
   const timeout = options.navigationTimeoutMs ?? NAVIGATION_TIMEOUT_MS;
   const handles = new Set<PlaywrightContextHandle>();
+  const testAllow = new Set((options.unsafeTestAllowHosts ?? []).map((h) => h.toLowerCase()));
+  if (testAllow.size > 0 && process.env.VITEST !== 'true') {
+    throw new Error('unsafeTestAllowHosts는 시험에서만 쓴다');
+  }
+  const hostCheck = createHostCheck(options.resolve ?? systemResolve, testAllow);
   let launching: Promise<{ browser: Browser; userAgent: string }> | null = null;
   let closed = false;
 
@@ -80,8 +132,18 @@ export function createPlaywrightRunner(options: PlaywrightRunnerOptions = {}): P
         viewport: { ...VIEWPORT },
         acceptDownloads: false,
         permissions: [],
+        // 서비스 워커는 요청 가로채기를 거치지 않고 요청을 보낼 수 있다
+        serviceWorkers: 'block',
       });
-      const handle = await openHandle(agentId, context, options.routes ?? null, options.onRequest, timeout);
+      const handle = await openHandle({
+        agentId,
+        context,
+        routes: options.routes ?? null,
+        onRequest: options.onRequest,
+        timeout,
+        hostCheck,
+        userAgent,
+      });
       handles.add(handle);
       const onAbort = () => void handle.close();
       signal.addEventListener('abort', onAbort, { once: true });
@@ -109,15 +171,25 @@ export function createPlaywrightRunner(options: PlaywrightRunnerOptions = {}): P
   };
 }
 
-async function openHandle(
-  agentId: string,
-  context: BrowserContext,
-  routes: RouteTable | null,
-  onRequest: ((event: RequestEvent) => void) | undefined,
-  timeout: number,
-): Promise<PlaywrightContextHandle> {
+interface HandleOptions {
+  agentId: string;
+  context: BrowserContext;
+  routes: RouteTable | null;
+  onRequest: ((event: RequestEvent) => void) | undefined;
+  timeout: number;
+  hostCheck: HostCheck;
+  userAgent: string;
+}
+
+async function openHandle({ agentId, context, routes, onRequest, timeout, hostCheck, userAgent }: HandleOptions): Promise<PlaywrightContextHandle> {
   let guard: NavigationGuard = defaultGuard;
   let closed = false;
+  /** 이 문맥의 탭. 탭을 만들기 전에 가로채기를 걸어야 해서 처음에는 null */
+  let mainPage: Page | null = null;
+  /** 검색 폼 보내기 동작을 하는 동안만 참. 그때만 탭의 POST 문서 요청을 허용한다 */
+  let allowFormPost = false;
+  /** 처리 중인 탭 이동 요청 수. 누르기 뒤 이동이 끝날 때까지 기다리는 데 쓴다 */
+  let pendingMainNavigations = 0;
   let lastStatus: number | null = null;
   /** 지난 동작 결과를 낸 뒤 끊은 문서 요청과 내려받기 */
   let blockedNavigations: string[] = [];
@@ -128,18 +200,44 @@ async function openHandle(
   const report = (request: Request, outcome: RequestEvent['outcome']) =>
     onRequest?.({ url: request.url(), resourceType: request.resourceType(), outcome });
 
+  const isMainFrame = (request: Request) => {
+    try {
+      return mainPage !== null && request.frame() === mainPage.mainFrame();
+    } catch {
+      return false; // 서비스 워커 등 틀이 없는 요청
+    }
+  };
+
+  const abortDocument = async (route: Route, request: Request, blockedUrl: string | null) => {
+    if (blockedUrl !== null) blockedNavigations.push(blockedUrl);
+    report(request, 'aborted');
+    await route.abort('aborted');
+  };
+
+  /** 넘기기를 따라가지 않고 가져온 응답 */
+  const fetched = async (response: Promise<APIResponse>): Promise<FetchedResponse<APIResponse>> => {
+    const r = await response;
+    return { status: r.status(), location: r.headers()['location'] ?? null, raw: r, dispose: () => r.dispose() };
+  };
+
   async function handleRoute(route: Route, request: Request) {
     const url = request.url();
     const isDocument = request.resourceType() === 'document';
+    const mainFrame = isDocument && isMainFrame(request);
+    const method = request.method().toUpperCase();
+    const nonGet = method !== 'GET' && method !== 'HEAD';
+    if (mainFrame) pendingMainNavigations += 1;
     try {
-      if (isDocument && !(await guard(url))) {
-        blockedNavigations.push(url);
-        report(request, 'aborted');
-        return await route.abort('aborted');
+      // GET이 아닌 요청(POST 폼, fetch·XHR, 비컨)은 끊는다. 검색 폼 보내기로 탭이 옮겨 가는 것만 허용
+      if (nonGet && !(mainFrame && allowFormPost)) {
+        return await abortDocument(route, request, isDocument ? url : null);
+      }
+      if (isDocument && !(await guard(url, { mainFrame, redirectFrom: null }))) {
+        return await abortDocument(route, request, url);
       }
       if (routes) {
         // 저장 페이지 모드: 대응표에 있으면 답하고, 없으면 끊는다
-        const outcome = await resolveRoute(routes, url, isDocument ? guard : () => true);
+        const outcome = await resolveRoute(routes, url, isDocument ? (next) => guard(next, { mainFrame, redirectFrom: url }) : () => true);
         if (outcome.kind === 'blocked') {
           blockedNavigations.push(outcome.blockedUrl);
           report(request, 'aborted');
@@ -154,19 +252,40 @@ async function openHandle(
         const { status, headers, body } = outcome.response;
         return await route.fulfill({ status, headers, body: typeof body === 'string' ? body : Buffer.from(body) });
       }
-      if (!isDocument && isInternalUrl(url)) {
-        report(request, 'aborted');
-        return await route.abort('aborted');
-      }
+      // 바깥 네트워크 모드. route.continue()는 3xx를 검사 없이 따라가므로 쓰지 않는다.
+      // 서버가 직접 가져오고(넘기기 따라가지 않음), 넘긴 곳마다 검사한 뒤 따라간다.
+      if (!(await hostCheck(url))) return await abortDocument(route, request, isDocument ? url : null);
+      const outcome = await fetchFollowingRedirects(url, {
+        nonGet,
+        first: () => fetched(route.fetch({ maxRedirects: 0, timeout })),
+        next: (target) =>
+          fetched(context.request.fetch(target, { method: 'GET', maxRedirects: 0, timeout, headers: { 'user-agent': userAgent } })),
+        allow: async (target, from) => {
+          if (isDocument && !(await guard(target, { mainFrame, redirectFrom: from }))) return false;
+          return hostCheck(target);
+        },
+      });
+      if (outcome.kind === 'blocked') return await abortDocument(route, request, isDocument ? outcome.blockedUrl : null);
+      if (outcome.kind === 'failed') return await abortDocument(route, request, null);
+      if (isDocument && outcome.finalUrl !== url) redirectedTo.set(url, outcome.finalUrl);
       report(request, 'continued');
-      return await route.continue();
+      return await route.fulfill({ response: outcome.response });
     } catch {
-      // 문맥이 닫히는 중이면 이미 끝난 요청이다
+      // 문맥이 닫히는 중이거나 가져오기가 실패했다. 아직 끝나지 않은 요청이면 끊는다
+      await route.abort('failed').catch(() => {});
+    } finally {
+      if (mainFrame) pendingMainNavigations -= 1;
     }
   }
 
   await context.route('**/*', handleRoute);
+  // 웹소켓은 요청 가로채기를 거치지 않는다. 서버에 잇지 않고 바로 닫는다
+  await context.routeWebSocket(/.*/, (ws) => {
+    onRequest?.({ url: ws.url(), resourceType: 'websocket', outcome: 'aborted' });
+    void ws.close({ code: 4403, reason: 'blocked' }).catch(() => {});
+  });
   const page = await context.newPage();
+  mainPage = page;
   page.setDefaultNavigationTimeout(timeout);
   page.setDefaultTimeout(timeout);
 
@@ -222,16 +341,19 @@ async function openHandle(
             error = await navigate(action.url);
             break;
           case 'click':
+            allowFormPost = action.submitsForm === true;
             await page.mouse.click(action.x, action.y);
-            await settle(page);
+            await settle(page, () => pendingMainNavigations, timeout);
             break;
           case 'type':
+            allowFormPost = action.submitsForm === true;
             await page.keyboard.type(action.text);
-            await settle(page);
+            await settle(page, () => pendingMainNavigations, timeout);
             break;
           case 'key':
+            allowFormPost = action.submitsForm === true;
             await page.keyboard.press(action.key);
-            await settle(page);
+            await settle(page, () => pendingMainNavigations, timeout);
             break;
           case 'screenshot':
             // 창 크기 1280×800 그대로. Claude에게만 돌려주고 저장하지 않는다
@@ -243,6 +365,8 @@ async function openHandle(
       } catch (e) {
         ensureOpen();
         error = e instanceof Error ? (e.message.split('\n')[0] ?? e.message) : String(e);
+      } finally {
+        allowFormPost = false;
       }
       ensureOpen();
       const content = await snapshot(action.kind === 'read');
@@ -335,9 +459,19 @@ async function innerText(page: Page): Promise<string> {
   return page.evaluate<string>(VISIBLE_TEXT_JS);
 }
 
-/** 누르기·입력 뒤 이동이 있으면 끝날 때까지 기다린다 */
-async function settle(page: Page): Promise<void> {
+/**
+ * 누르기·입력 뒤 이동이 있으면 끝날 때까지 기다린다.
+ * 이동 요청은 속도 제한 차례를 기다릴 수 있다. 그동안은 아직 옛 페이지라 그 요청이 끝날 때까지 본다.
+ */
+async function settle(page: Page, pending: () => number, timeoutMs: number): Promise<void> {
   await new Promise((r) => setTimeout(r, 150));
+  const until = Date.now() + timeoutMs;
+  let waited = false;
+  while (pending() > 0 && Date.now() < until && !page.isClosed()) {
+    waited = true;
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  if (waited) await new Promise((r) => setTimeout(r, 100));
   await page.waitForLoadState('load').catch(() => {});
 }
 
@@ -351,6 +485,8 @@ async function inspect<T>(page: Page, arg: { mode: 'list' } | { mode: 'point'; x
 /**
  * 보이는 글. innerText에서 흰 바탕의 흰 글씨처럼 배경과 같은 색 글, 투명한 글,
  * 아주 작은 글을 뺀다. display:none은 innerText가 이미 뺀다.
+ * 그 밖에 aria-hidden, 화면 밖(왼쪽·위쪽, 페이지 폭 너머), clip·clip-path로 잘린 글,
+ * 크기가 없고 넘침을 숨긴 상자 안의 글도 뺀다. 스크롤하면 보이는 아래쪽 글은 남긴다.
  */
 const VISIBLE_TEXT_JS = `(() => {
   const body = document.body;
@@ -370,12 +506,49 @@ const VISIBLE_TEXT_JS = `(() => {
     return { r: 255, g: 255, b: 255, a: 1 };
   };
   const near = (a, b) => Math.abs(a.r - b.r) + Math.abs(a.g - b.g) + Math.abs(a.b - b.b) < 30;
+  const pageWidth = Math.max(document.documentElement.scrollWidth, window.innerWidth);
+  const offscreen = (el) => {
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 && r.height === 0) return false;
+    return r.right + window.scrollX <= 0 || r.bottom + window.scrollY <= 0 || r.left + window.scrollX >= pageWidth;
+  };
+  const clipped = (s) => {
+    const cp = s.clipPath || '';
+    if (/inset\\(\\s*(50|100)%|circle\\(\\s*0(px|%)?\\s*[a)]|ellipse\\(\\s*0(px|%)?\\s|polygon\\(\\s*(0(px|%)?\\s+0(px|%)?\\s*,?\\s*)+\\)/.test(cp)) return true;
+    if (s.position === 'absolute' || s.position === 'fixed') {
+      const m = /rect\\(([^)]*)\\)/.exec(s.clip || '');
+      if (m) {
+        const v = m[1].split(/[\\s,]+/).filter(Boolean).map((x) => parseFloat(x));
+        if (v.length === 4 && v.every((x) => !isNaN(x)) && (v[2] - v[0] <= 1 || v[1] - v[3] <= 1)) return true;
+      }
+    }
+    return false;
+  };
+  const tinyBox = (el, s) => {
+    const over = [s.overflow, s.overflowX, s.overflowY].some((o) => o === 'hidden' || o === 'clip');
+    if (!over) return false;
+    const r = el.getBoundingClientRect();
+    return r.width <= 1 || r.height <= 1;
+  };
+  const hiddenByAncestor = (el) => {
+    for (let e = el; e && e !== document.documentElement; e = e.parentElement) {
+      if ((e.getAttribute('aria-hidden') || '').toLowerCase() === 'true') return true;
+      const s = getComputedStyle(e);
+      if (clipped(s) || tinyBox(e, s)) return true;
+    }
+    return false;
+  };
   for (const el of body.querySelectorAll('*')) {
     const own = Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim() !== '');
     if (!own) continue;
     const s = getComputedStyle(el);
     const fg = parse(s.color);
-    const hidden = (fg && (fg.a === 0 || near(fg, backgroundOf(el)))) || parseFloat(s.opacity) === 0 || parseFloat(s.fontSize) < 2;
+    const hidden =
+      (fg && (fg.a === 0 || near(fg, backgroundOf(el)))) ||
+      parseFloat(s.opacity) === 0 ||
+      parseFloat(s.fontSize) < 2 ||
+      offscreen(el) ||
+      hiddenByAncestor(el);
     if (!hidden) continue;
     const t = (el.innerText || '').trim();
     if (t) text = text.replace(t, '');

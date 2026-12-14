@@ -4,11 +4,11 @@
 // 앞 단계에서 걸리면 뒤로 가지 않는다. 거부도 예외가 아니라 결과로 돌려준다.
 import { isSponsored, type BlockReason, type PageRecord } from '@needed/lookup';
 import { detectBlock } from '../guard/block-detect';
-import type { RateLimiter } from '../guard/rate-limit';
+import { siteOf, type RateLimiter } from '../guard/rate-limit';
 import { checkUrl, type UrlCheck } from '../guard/url-guard';
 import { kstIso } from '../time';
 import { parseBrowserAction, type BrowserToolUse, type ParsedAction } from './actions';
-import { checkClickTarget, isSearchForm } from './click-guard';
+import { checkClickTarget, isSearchForm, isSubmit } from './click-guard';
 import { isSearchInput } from './input-guard';
 import type { BrowserAction, BrowserContextHandle, ElementInfo, RawActionResult } from './runner';
 
@@ -70,12 +70,32 @@ export function createExecutor(options: ExecutorOptions): Executor {
   const now = options.now ?? (() => new Date());
   const maxText = options.maxTextChars ?? DEFAULT_MAX_TEXT;
   const blocked = new Map<string, BlockReason>();
+  /** navigate 동작이 이미 속도 제한 차례를 받았다. 그 동작의 첫 탭 이동 요청은 다시 세지 않는다 */
+  let navigateSlotTaken = false;
+  /** 이번 동작에서 속도 제한으로 끊은 이동의 까닭 */
+  let rateDenied: string | null = null;
 
-  // 페이지가 스스로 넘기는 이동도 같은 기준으로 막는다
-  context.setNavigationGuard((url) => {
+  // 페이지가 스스로 넘기는 이동, 누르기·Enter로 생긴 이동도 같은 기준으로 막는다.
+  // 탭 자체가 옮겨 가는 이동은 속도 제한 차례를 받는다(하루 수에 센다).
+  context.setNavigationGuard(async (url, info) => {
     if (!guard(url).ok) return false;
     const host = hostOf(url);
-    return host === null || (!blocked.has(host) && !limiter.isBlocked(host));
+    if (host === null) return true;
+    if (blocked.has(host) || limiter.isBlocked(host)) return false;
+    if (!info?.mainFrame) return true;
+    if (info.redirectFrom === null && navigateSlotTaken) {
+      navigateSlotTaken = false;
+      return true;
+    }
+    // 같은 사이트 안에서 넘기는 것은 한 페이지를 여는 일로 본다
+    const from = info.redirectFrom === null ? null : hostOf(info.redirectFrom);
+    if (from !== null && siteOf(from) === siteOf(host)) return true;
+    const slot = await limiter.acquire(host, options.signal);
+    if (!slot.ok) {
+      rateDenied = slot.reason;
+      return false;
+    }
+    return true;
   });
 
   function markBlocked(host: string, reason: BlockReason) {
@@ -95,6 +115,11 @@ export function createExecutor(options: ExecutorOptions): Executor {
   async function afterPage(use: BrowserToolUse, raw: RawActionResult, requestedUrl: string): Promise<ExecResult> {
     const notes: string[] = [];
     if (raw.blockedDownloads.length > 0) notes.push('내려받기는 하지 않습니다');
+
+    if (raw.blockedNavigations.length > 0 && rateDenied !== null) {
+      const message = rateDenied === 'daily-limit' ? '오늘 이 사이트에서 열 수 있는 페이지를 다 썼습니다. 다른 출처를 찾으세요.' : '이 사이트는 지금 열 수 없습니다.';
+      return result(use, 'denied', `rate:${rateDenied}`, message, { url: raw.url });
+    }
 
     if (raw.blockedNavigations.length > 0) {
       notes.unshift(BLOCKED_NAV_NOTE);
@@ -133,10 +158,20 @@ export function createExecutor(options: ExecutorOptions): Executor {
     return result(use, 'done', null, [...notes, `지금 페이지: ${page.url}${status}`].join('. '), { url: page.url });
   }
 
-  async function resolveTarget(action: Extract<ParsedAction, { member: 'left_click' }>): Promise<ElementInfo | null> {
-    if (action.target.type === 'coordinate') return context.elementAt(action.target.x, action.target.y);
+  async function resolveTarget(
+    action: Extract<ParsedAction, { member: 'left_click' }>,
+  ): Promise<{ ok: true; target: ElementInfo } | { ok: false; reason: 'click:no-target' | 'click:covered' }> {
+    if (action.target.type === 'coordinate') {
+      const el = await context.elementAt(action.target.x, action.target.y);
+      return el ? { ok: true, target: el } : { ok: false, reason: 'click:no-target' };
+    }
     const ref = action.target.ref;
-    return (await context.elements()).find((e) => e.ref === ref) ?? null;
+    const el = (await context.elements()).find((e) => e.ref === ref) ?? null;
+    if (!el) return { ok: false, reason: 'click:no-target' };
+    // 가운데를 누르므로 그 자리에 실제로 있는 요소가 검사한 요소여야 한다(덮은 막을 누르지 않게)
+    const atPoint = await context.elementAt(el.x, el.y);
+    if (!atPoint || atPoint.ref === null || atPoint.ref !== el.ref) return { ok: false, reason: 'click:covered' };
+    return { ok: true, target: el };
   }
 
   async function execute(use: BrowserToolUse): Promise<ExecResult> {
@@ -145,6 +180,8 @@ export function createExecutor(options: ExecutorOptions): Executor {
     if (!parsed.ok) return result(use, 'denied', `member:${parsed.reason}`, '이 동작은 쓸 수 없습니다.');
     const action = parsed.action;
     if (options.signal?.aborted) return result(use, 'error', 'error:cancelled', '멈췄습니다.');
+    rateDenied = null;
+    navigateSlotTaken = false;
 
     switch (action.member) {
       case 'navigate': {
@@ -163,18 +200,29 @@ export function createExecutor(options: ExecutorOptions): Executor {
           return result(use, 'denied', reason, message);
         }
         // ⑥~⑧
-        const raw = await context.perform({ kind: 'navigate', url: action.url });
+        navigateSlotTaken = true;
+        let raw: RawActionResult;
+        try {
+          raw = await context.perform({ kind: 'navigate', url: action.url });
+        } finally {
+          navigateSlotTaken = false;
+        }
         return afterPage(use, raw, action.url);
       }
 
       case 'left_click': {
         // ④ 누르기 대상
-        const target = await resolveTarget(action);
-        if (!target) return result(use, 'denied', 'click:no-target', '그 자리에서 누를 대상을 찾지 못했습니다.');
+        const found = await resolveTarget(action);
+        if (!found.ok) {
+          const message = found.reason === 'click:covered' ? '그 요소 위를 다른 것이 덮고 있어 누르지 않습니다.' : '그 자리에서 누를 대상을 찾지 못했습니다.';
+          return result(use, 'denied', found.reason, message);
+        }
+        const target = found.target;
         const check = checkClickTarget(target);
         if (!check.ok) return result(use, 'denied', check.reason, '이 버튼은 누르지 않습니다(로그인·결제·예약 신청·가입 등).');
         const before = (await context.visibleText()).url;
-        const raw = await context.perform({ kind: 'click', x: target.x, y: target.y });
+        // 보내기 버튼은 checkClickTarget이 검색 폼일 때만 통과시켰다
+        const raw = await context.perform({ kind: 'click', x: target.x, y: target.y, submitsForm: isSubmit(target) });
         // 링크면 그 주소를, 아니면 누르기 전 페이지를 연 주소로 본다
         return afterPage(use, raw, target.href ?? before);
       }
@@ -189,7 +237,8 @@ export function createExecutor(options: ExecutorOptions): Executor {
         if (/[\r\n]/.test(action.text) && focused.form !== null && !isSearchForm(focused.form)) {
           return result(use, 'denied', 'input:form-not-search', '검색 폼에서만 보냅니다.');
         }
-        const raw = await context.perform({ kind: 'type', text: action.text });
+        const submitsForm = /[\r\n]/.test(action.text) && focused.form !== null && isSearchForm(focused.form);
+        const raw = await context.perform({ kind: 'type', text: action.text, submitsForm });
         const after = await afterPage(use, raw, raw.url);
         return after.outcome === 'done' ? { ...after, typedQuery: action.text } : after;
       }
@@ -206,7 +255,7 @@ export function createExecutor(options: ExecutorOptions): Executor {
         if (focused.form !== null && !isSearchForm(focused.form)) {
           return result(use, 'denied', 'input:form-not-search', '검색 폼에서만 보냅니다.');
         }
-        const raw = await context.perform({ kind: 'key', key: 'Enter' });
+        const raw = await context.perform({ kind: 'key', key: 'Enter', submitsForm: focused.form !== null });
         return afterPage(use, raw, raw.url);
       }
 

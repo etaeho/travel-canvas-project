@@ -202,3 +202,81 @@ describe('gradeReport', () => {
     expect(gradeReport(report, pages, 'gj-daereungwon').fields.hours!.status).toBe('partial');
   });
 });
+
+// 검수 지적(WT01~WT12): 공식 페이지에 있는 문구라도 값을 받쳐야 확인됨이다.
+describe('gradeField: 문구가 값을 받치는가', () => {
+  const GOV = 'https://www.gyeongju.go.kr/tour/support';
+  const support = new Map<string, PageRecord>([
+    [
+      GOV,
+      page(
+        GOV,
+        [
+          '대릉원 안내',
+          '주소 경상북도 경주시 황남동 31-1',
+          '관람시간 09:00~22:00',
+          '대릉원은 매주 월요일 휴관',
+          '주차요금 승용차 2,000원',
+          '주차장에서 걸어서 5분',
+          '사전 예약 필수입니다',
+          '평일 오전은 한산하고 주말 오후는 붐빈다',
+          '운영 9시~18시',
+        ].join('\n'),
+      ),
+    ],
+  ]);
+  const f = (field: Finding['field'], value: unknown, quote: string): Finding => ({ field, value, sourceUrl: GOV, quote });
+  const status = (x: Finding) => gradeField(x, support, null).value?.status;
+
+  it('⑧ 공식 페이지의 문구라도 값의 시간이 문구에 없으면 unverified', () => {
+    expect(status(f('hours', '10:00~18:00', '관람시간 09:00~22:00'))).toBe('unverified');
+    const v = { hours: [{ days: [6], open: '10:00', close: '22:00' }], text: '10:00~22:00' };
+    expect(status(f('hours', v, '관람시간 09:00~22:00'))).toBe('unverified');
+    // 받치지 않는 값에는 출처와 문구를 붙이지 않는다
+    expect(gradeField(f('hours', '10:00~18:00', '관람시간 09:00~22:00'), support, null).value?.sourceUrl).toBeNull();
+  });
+
+  it('⑧ 값의 시간이 모두 문구에 있으면 verified. "9시" 꼴도 받는다', () => {
+    const v = { hours: [{ days: [6], open: '09:00', close: '22:00' }], text: '09:00~22:00' };
+    expect(status(f('hours', v, '관람시간 09:00~22:00'))).toBe('verified');
+    expect(status(f('hours', '09:00~18:00', '운영 9시~18시'))).toBe('verified');
+  });
+
+  it('⑧ 숫자가 문구에 없으면 unverified, 있으면 그 칸의 상한까지', () => {
+    expect(status(f('parking', '승용차 3,000원', '주차요금 승용차 2,000원'))).toBe('unverified');
+    // 주차는 글로 적는 칸이라 공식이어도 일부 확인까지
+    expect(status(f('parking', '승용차 2000원', '주차요금 승용차 2,000원'))).toBe('partial');
+    expect(status(f('travel', { minutes: 7, meters: null, mode: 'walk' }, '주차장에서 걸어서 5분'))).toBe('unverified');
+    expect(status(f('travel', { minutes: 5, meters: null, mode: 'walk' }, '주차장에서 걸어서 5분'))).toBe('verified');
+  });
+
+  it('⑧ 주소는 시·도를 뗀 주소 알맹이가 문구에 있어야 한다', () => {
+    expect(status(f('address', '경북 경주시 황남동 31-1', '주소 경상북도 경주시 황남동 31-1'))).toBe('verified');
+    expect(status(f('address', '경북 경주시 황남동 99', '주소 경상북도 경주시 황남동 31-1'))).toBe('unverified');
+    expect(status(f('address', '경주시 노서동 1', '주소 경상북도 경주시 황남동 31-1'))).toBe('unverified');
+  });
+
+  it('⑧ 쉬는 요일은 그 요일 이름이 문구에 있어야 한다', () => {
+    expect(status(f('closedDays', [1], '대릉원은 매주 월요일 휴관'))).toBe('verified');
+    expect(status(f('closedDays', [2], '대릉원은 매주 월요일 휴관'))).toBe('unverified');
+  });
+
+  it('⑧ 예약은 종류에 맞는 말이 문구에 있어야 한다', () => {
+    expect(status(f('booking', { kind: 'required', url: null }, '사전 예약 필수입니다'))).toBe('verified');
+    expect(status(f('booking', { kind: 'walk-in', url: null }, '사전 예약 필수입니다'))).toBe('unverified');
+  });
+
+  it('⑧ 이름은 그 이름이 문구에 있어야 한다', () => {
+    expect(status(f('name', '대릉원', '대릉원 안내 주소 경상북도'))).toBe('verified');
+    expect(status(f('name', '첨성대', '대릉원 안내 주소 경상북도'))).toBe('unverified');
+  });
+
+  it('⑨ 리뷰 요약 같은 글 칸은 공식 페이지여도 partial까지', () => {
+    expect(status(f('reviewSummary', '주말 오후는 붐빈다', '평일 오전은 한산하고 주말 오후는 붐빈다'))).toBe('partial');
+    expect(status(f('waiting', '평일 오전 한산', '평일 오전은 한산하고 주말 오후는 붐빈다'))).toBe('partial');
+  });
+
+  it('⑨ 공백을 뺀 문구가 8자보다 짧으면 공식 페이지여도 partial까지', () => {
+    expect(status(f('name', '대릉원', '대릉원 안내'))).toBe('partial');
+  });
+});

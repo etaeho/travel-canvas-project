@@ -35,7 +35,8 @@ export function fakeClientFor(request: LookupRequest, agentId: string): ClaudeCl
     ? [
         turn([browser('navigate', { url: page.url })]),
         turn([browser('get_page_text')]),
-        turn([report([{ field: 'name', value: page.title, sourceUrl: page.url, quote: page.title }], [])]),
+        // 문구는 8자 이상이어야 확인됨이 된다(05의 4-4절). 제목 뒤의 주소 머리까지 옮긴다
+        turn([report([{ field: 'name', value: page.title, sourceUrl: page.url, quote: `${page.title}\n주소\n경상북도` }], [])]),
       ]
     : [turn([browser('navigate', { url: `${TOUR}/` })]), turn([report([], ['저장 페이지가 없는 장소'])])];
   return createFakeClient(script);

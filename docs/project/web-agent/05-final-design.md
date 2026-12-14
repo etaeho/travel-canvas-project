@@ -305,12 +305,12 @@ loop:
 
 1. 켜지 않은 동작(`javascript_exec` 등)이면 거부.
 2. 주소가 있으면 `checkUrl`(04의 6-2). 막힌 호스트면 거부.
-3. 주소 열기면 `rateLimiter.acquire(host)`. 하루 한도를 넘었으면 거부.
-4. 누르기면 대상 요소를 찾아 `checkClickTarget`. 글자·`aria-label`·`value`에 막는 말이 있으면 거부. 대상이 `type=submit`이면 그 폼이 검색 폼일 때만 허용.
+3. 주소 열기면 `rateLimiter.acquire(host)`. 하루 한도를 넘었으면 거부. 누르기·Enter·페이지 스스로의 이동으로 탭이 옮겨 갈 때도 문서 요청 검사에서 같은 차례를 받는다. 같은 사이트 안의 넘기기(3xx)는 따로 세지 않는다.
+4. 누르기면 대상 요소를 찾아 `checkClickTarget`. 요소 번호로 누를 때는 그 가운데 자리에 실제로 있는 요소가 같은 요소여야 한다. 다른 것이 덮고 있으면 거부. 글자·`aria-label`·`value`에 막는 말이 있으면 거부. 대상이 `type=submit`이면 그 폼이 검색 폼일 때만 허용.
 5. 입력이면 초점 요소가 검색창인지 `isSearchInput`. 기준: `input[type=search]`, `role=searchbox`, 또는 `name`·`id`·`placeholder`에 `search`·`query`·`q`·`검색`이 있는 `input[type=text]`. 비밀번호·이메일·전화·카드 칸은 늘 거부.
-6. 실행한다. 페이지 이동은 Playwright 요청 가로채기가 한 번 더 검사한다.
+6. 실행한다. 페이지 이동은 Playwright 요청 가로채기가 한 번 더 검사한다. 바깥 네트워크로 갈 때는 서버가 넘기기를 따라가지 않고 가져와서, 넘긴 곳마다 주소 검사와 이름 풀이 검사(내부망 IP로 풀리면 끊음)를 한 뒤 따라간다. 5번까지. GET이 아닌 요청은 끊는다. 검색 폼 보내기만 허용한다. 서비스 워커와 웹소켓은 쓰지 않는다.
 7. 결과 페이지에 `detectBlock`. 막혔으면 그 호스트를 막고 "이 사이트는 막혔다"를 결과로.
-8. 페이지를 열 때마다 서버가 직접 그 페이지의 보이는 글(Playwright `innerText`)을 읽어 `{url, text, fetchedAt, sponsored}`로 둔다. Claude가 받은 내용이 아니라 서버가 읽은 글이 근거 검사의 기준이다. 숨긴 글(`display:none` 등)은 들어가지 않는다.
+8. 페이지를 열 때마다 서버가 직접 그 페이지의 보이는 글(Playwright `innerText`)을 읽어 `{url, text, fetchedAt, sponsored}`로 둔다. Claude가 받은 내용이 아니라 서버가 읽은 글이 근거 검사의 기준이다. 숨긴 글(`display:none`, 배경색 글, `aria-hidden`, 화면 밖, 잘린 글 등)은 들어가지 않는다.
 
 ### 4-4. 근거 검사와 확인 상태 (`packages/lookup/src/grade.ts`)
 
@@ -319,7 +319,8 @@ loop:
 1. `sourceUrl`이 `pages`에 없으면 → `unverified`, 값은 남기되 `droppedFindings`에 센다.
 2. `quote`를 공백·줄바꿈을 정리해 페이지 글에서 찾는다. 없으면 → `unverified`.
 3. 그 페이지가 `sponsored`면 → 근거로 쓰지 않는다(값에서 뺀다).
-4. 호스트가 공식 출처면 → `verified`. 아니면 → `partial`.
+   - 문구가 값을 받쳐야 한다(`support.ts`). 값의 시각, 숫자, 주소 알맹이(시·도를 뗀 것), 쉬는 요일 이름, 예약 종류를 뜻하는 말, 이름이 문구에 있어야 한다. 없으면 → `unverified`.
+4. 호스트가 공식 출처면 → `verified`. 아니면 → `partial`. 다만 공백을 뺀 문구가 8자보다 짧거나, 글로 적는 칸(주차, 리뷰 요약, 웨이팅)이면 공식 출처여도 `partial`까지.
 5. 같은 필드에 값이 다른 근거가 둘 이상이면 → 가장 높은 것을 대표로, 나머지를 `disagreeing`에. 대표의 상태는 `partial` 이하로 내린다.
 
 **공식 출처 판단.** `packages/lookup/src/official-hosts.ts`에 둔다.

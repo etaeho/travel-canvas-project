@@ -2,6 +2,7 @@
 // 상태는 서버만 정한다. 보고에 상태나 출처 종류가 들어 있어도 읽지 않는다.
 
 import { isOfficialHost } from './official-hosts';
+import { MIN_QUOTE_CHARS, quoteLength, quoteSupport } from './support';
 import type { AgentReport, FieldStatus, FieldValue, PageRecord } from './types';
 
 export type Finding = AgentReport['findings'][number];
@@ -64,8 +65,15 @@ export function gradeField(
   // 3. 광고 페이지는 근거로 쓰지 않는다.
   if (page.sponsored) return { ...base, value: null, sponsored: true };
 
+  // 3-1. 문구가 값을 받쳐야 한다(검수 지적). 시각·숫자·주소 알맹이 등이 문구에 없으면 근거가 아니다.
+  const support = quoteSupport(field, value, quote as string);
+  if (support === 'none') return { ...base, value: unverified(value) };
+
   // 4. 공식 출처면 확인됨, 아니면 일부 확인.
-  const status: FieldStatus = isOfficialHost(page.url, placeId, opts.extraHosts) ? 'verified' : 'partial';
+  //    글 칸(리뷰 요약 등), 핵심 조각을 뽑지 못한 값, 너무 짧은 문구는 일부 확인까지.
+  const official = isOfficialHost(page.url, placeId, opts.extraHosts);
+  const capped = support === 'capped' || quoteLength(quote as string) < MIN_QUOTE_CHARS;
+  const status: FieldStatus = official && !capped ? 'verified' : 'partial';
   return {
     ...base,
     value: { value, status, sourceUrl: page.url, quote: quote as string, checkedAt: page.fetchedAt },

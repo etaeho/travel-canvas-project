@@ -106,9 +106,16 @@ describe('Playwright 실행기', () => {
     // 페이지가 스스로 넘기는 이동도 끊긴다. 다음 동작 결과에 붙는다
     const jump = await ctx.perform({ kind: 'navigate', url: 'https://jump.example.test/' });
     expect(jump.error).toBeNull();
-    await new Promise((r) => setTimeout(r, 300));
-    const after = await ctx.perform({ kind: 'read' });
-    expect(after.blockedNavigations).toContain('https://wall.example.test/login');
+    // 끊긴 이동이 기록될 때까지 동작 결과를 모은다(정해진 시간만 기다리면 느린 기계에서 틀린다)
+    const seen = [...jump.blockedNavigations];
+    let after = jump;
+    const until = Date.now() + 10_000;
+    while (!seen.includes('https://wall.example.test/login') && Date.now() < until) {
+      await new Promise((r) => setTimeout(r, 50));
+      after = await ctx.perform({ kind: 'read' });
+      seen.push(...after.blockedNavigations);
+    }
+    expect(seen).toContain('https://wall.example.test/login');
     expect(after.url).toBe('https://jump.example.test/');
     await ctx.close();
   }, 30_000);
@@ -130,7 +137,11 @@ describe('Playwright 실행기', () => {
     // 대응표에 없는 주소
     const missing = await ctx.perform({ kind: 'navigate', url: 'https://unknown.example.test/' });
     expect(missing.error).not.toBeNull();
-    await new Promise((r) => setTimeout(r, 300));
+    // 하위 요청이 모두 처리될 때까지 기다린다
+    const wanted = ['https://img.example.invalid/a.png', 'https://api.example.invalid/x', 'https://frame.example.invalid/'];
+    await expect
+      .poll(() => wanted.every((u) => events.slice(start).some((e) => e.url === u)), { timeout: 10_000 })
+      .toBe(true);
     await ctx.close();
 
     const mine = events.slice(start);
