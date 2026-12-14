@@ -1,5 +1,7 @@
 # 여행 일정 도우미 기획안
 
+> 이 문서는 기록으로만 남긴다. 지금 기준은 `docs/project/itinerary/05-final-design.md`이다.
+
 - 작성일: 2026-11-26
 - 상태: 초안 (검토 전)
 - 근거 자료: 사용자가 제시한 DB 설계안, `index.html`(Gemini Canvas가 만든 샘플 일정), `data/trip-pt-es-honeymoon.verified.json`(웹 검색 검증 결과)
