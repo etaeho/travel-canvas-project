@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.20.0",
+    "@needed/browser-core": "*",
     "@needed/core": "*",
     "@needed/lookup": "*",
     "playwright": "1.63.0"
