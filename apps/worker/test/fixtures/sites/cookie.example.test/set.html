@@ -1,0 +1,13 @@
+<!-- 시험용 가짜 페이지. 실제 사이트가 아니다. -->
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><title>값 심기 (시험용)</title></head>
+<body>
+<p id="out">심는 중</p>
+<script>
+document.cookie = 'needed_test=planted; path=/';
+localStorage.setItem('needed_test', 'planted');
+document.getElementById('out').textContent = '심었습니다';
+</script>
+</body>
+</html>
