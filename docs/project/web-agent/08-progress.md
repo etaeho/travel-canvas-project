@@ -22,8 +22,8 @@
 
 | 번호 | 이름 | 상태 | 맡은 역할 | 끝난 날 | 확인 명령과 결과 | 이슈 |
 |---|---|---|---|---|---|---|
-| WT01 | `packages/lookup` 뼈대와 타입 | 완료 | 서버 | 2026-12-14 | `npm test --workspace @needed/lookup` 6개 통과, `typecheck` 통과, 루트 `npm test` core 126·lookup 6·web 81 통과. 커밋 COMMIT_WT01 | `packages/lookup` 역할 미정(X7). 시험 파일의 타입 검사(`@ts-expect-error`, `expectTypeOf`)는 `typecheck`에서 걸린다. `vitest run`만으로는 잡히지 않는다 |
-| WT02 | 확인 상태 매기기와 광고 판단 | 대기 | 서버 | | | |
+| WT01 | `packages/lookup` 뼈대와 타입 | 완료 | 서버 | 2026-12-14 | `npm test --workspace @needed/lookup` 6개 통과, `typecheck` 통과, 루트 `npm test` core 126·lookup 6·web 81 통과. 커밋 6144072 | `packages/lookup` 역할 미정(X7). 시험 파일의 타입 검사(`@ts-expect-error`, `expectTypeOf`)는 `typecheck`에서 걸린다. `vitest run`만으로는 잡히지 않는다 |
+| WT02 | 확인 상태 매기기와 광고 판단 | 완료 | 서버 | 2026-12-14 | `npm test --workspace @needed/lookup` 42개 통과(①~⑦ 이름 보임), `typecheck` 통과, 루트 `npm test` core 126·lookup 42·web 81 통과. 커밋 COMMIT_WT02 | 장소별 공식 호스트: 불국사 `bulguksa.or.kr`, 석굴암 `seokguram.org`, 라한셀렉트 `lahanhotels.com`, 힐튼 `hilton.com`. 국립경주박물관은 `.go.kr`이라 따로 적지 않았다. 나머지는 장소 자체 누리집이 출처에 없다. 데이터·확인 역할 검토 필요. 광고: 공백을 뺀 뒤 "광고문의", "광고제휴", "광고·제휴", "광고/제휴", "광고및제휴"를 지우고 찾는다. 남은 "광고"는 광고로 본다. 확인 전 값에는 출처·문구·확인 시각을 붙이지 않는다(C2). 광고 페이지라도 문구가 없으면 05 순서대로 확인 전으로 남는다. tsconfig에 `URL` 타입이 없어 `official-hosts.ts`에 쓰는 칸만 선언했다 |
 | WT03 | 충돌 찾기와 종류별 할 일 | 대기 | 서버 | | | |
 | WT04 | 저장 페이지 묶음과 `apps/worker` 뼈대 | 대기 | 서버 | | | |
 | WT05 | 주소 검사 | 대기 | 서버 | | | |
