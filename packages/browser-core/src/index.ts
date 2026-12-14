@@ -19,3 +19,8 @@ export { MAX_REDIRECTS, fetchFollowingRedirects } from './live-fetch';
 export type { FetchedResponse, LiveFetchDeps, LiveFetchOutcome } from './live-fetch';
 export { findRoute, resolveRoute } from './routes';
 export type { RouteOutcome } from './routes';
+export type { ElementInfo, FormInfo, InputInfo } from './elements';
+export { classifyField, isSearchField } from './fields';
+export type { FieldKind } from './fields';
+export { findWord } from './words';
+export { INSPECT_JS, VISIBLE_TEXT_JS } from './page-scripts';

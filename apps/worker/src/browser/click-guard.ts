@@ -1,4 +1,5 @@
 // 누르기 검사(05의 4-3절 4단계, C5). 막는 말 목록은 이 파일 한 곳에만 둔다.
+import { findWord } from '@needed/browser-core';
 import { checkUrl } from '../guard/url-guard';
 import { isSearchInput } from './input-guard';
 import type { ElementInfo, FormInfo } from './runner';
@@ -29,16 +30,7 @@ export type ClickCheck = { ok: true } | { ok: false; reason: string };
 
 /** 한글은 띄어쓰기를 지우고 찾는다. 영문은 낱말 단위로 찾는다(Pay는 막고 Payment·display는 두지 않는다) */
 function findBlockedWord(text: string): string | null {
-  const squashed = text.replace(/\s+/g, '');
-  const spaced = ` ${text.toLowerCase().replace(/[^a-z0-9가-힣]+/g, ' ')} `;
-  for (const word of BLOCKED_CLICK_WORDS) {
-    if (/[가-힣]/.test(word)) {
-      if (squashed.includes(word.replace(/\s+/g, ''))) return word;
-    } else if (spaced.includes(` ${word.toLowerCase()} `)) {
-      return word;
-    }
-  }
-  return null;
+  return findWord(text, BLOCKED_CLICK_WORDS);
 }
 
 /** 폼을 보내는 버튼인가. 폼 밖의 버튼은 보내지 않는다 */
