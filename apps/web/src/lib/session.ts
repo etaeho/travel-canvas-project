@@ -1,4 +1,5 @@
 import type { Prefs } from '@needed/core';
+import type { Pin } from './conflicts';
 import type { Draft } from './draft';
 import { parsePlaceOverrides, type PlaceOverrides } from './overrides';
 
@@ -19,6 +20,8 @@ export interface Session {
   spaceId: string;
   /** 충돌 값 고르기에서 고른 값(05의 4-7절). 이 여행에만 쓴다 */
   placeOverrides: PlaceOverrides;
+  /** 맞지 않는 꼭 갈 곳에 사용자가 고른 날(결정 D12) */
+  pins: Pin[];
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -78,7 +81,7 @@ function parseDraft(v: unknown): Draft | null {
 
 /**
  * A stored session, or null when it cannot be trusted. Swaps that are not well formed are left out.
- * 옛 세션에는 spaceId와 placeOverrides가 없다. 번호는 새로 만들고, 고른 값은 비운다.
+ * 옛 세션에는 spaceId, placeOverrides, pins가 없다. 번호는 새로 만들고, 고른 값과 날은 비운다.
  */
 export function parseSession(v: unknown): Session | null {
   if (!isObject(v)) return null;
@@ -94,6 +97,9 @@ export function parseSession(v: unknown): Session | null {
     planned: v.planned === true,
     spaceId: isSpaceId(v.spaceId) ? v.spaceId : newSpaceId(),
     placeOverrides: parsePlaceOverrides(v.placeOverrides),
+    pins: (Array.isArray(v.pins) ? v.pins : []).filter(
+      (p): p is Pin => isObject(p) && typeof p.placeId === 'string' && typeof p.date === 'string',
+    ),
   };
 }
 

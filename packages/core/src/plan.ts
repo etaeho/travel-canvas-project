@@ -26,6 +26,7 @@ import type {
   Plan,
   PlanContext,
   PlanDay,
+  PlanConflict,
   PlanItem,
   PlanOptions,
   Prefs,
@@ -282,11 +283,18 @@ export function planTrip(
     spent += (stay.costPerPerson ?? 0) * lastDay;
   }
 
-  // Fixed items: exact time, never moved.
+  // 사용자가 고른 날(D12). 여행 기간 밖의 날은 없는 것으로 본다.
+  const pins = new Map<string, DraftDay>();
+  for (const pin of request.pinned ?? []) {
+    const day = days.find((d) => d.date === pin.date);
+    if (day) pins.set(pin.placeId, day);
+  }
+
+  // Fixed items: exact time, never moved. 사용자가 다른 날을 고르면 그날 같은 시각에 둔다.
   const must = [...new Set(request.mustVisit)];
   for (const f of request.fixed) {
     const p = byId.get(f.placeId);
-    const day = days.find((d) => d.date === f.date);
+    const day = pins.get(f.placeId) ?? days.find((d) => d.date === f.date);
     if (!p) {
       warnings.push(`시간을 정한 곳을 장소 목록에서 찾지 못했습니다: ${f.placeId}`);
       continue;
@@ -311,7 +319,8 @@ export function planTrip(
   const own = (day: DraftDay): Place[] =>
     [...day.fixed, ...day.free].filter((e) => e.mine || e.kind === 'fixed').map((e) => e.place);
 
-  // Must-visits: always placed. A closed day is marked later, never dropped.
+  // Must-visits: always placed, never dropped. 쉬는 날이어도 스스로 다른 날로 옮기지 않는다.
+  // 그날 쉬면 conflicts로 묻는다(D12). 사용자가 고른 날이 있으면 그날에 둔다.
   for (const id of must) {
     if (used.has(id)) continue;
     const p = byId.get(id);
@@ -319,18 +328,25 @@ export function planTrip(
       warnings.push(`꼭 갈 곳을 장소 목록에서 찾지 못했습니다: ${id}`);
       continue;
     }
+    const pinnedDay = pins.get(id);
     if (p.category === 'meal') {
-      const options = days.flatMap((day) => SLOTS.map((slot) => ({ day, slot })));
+      const options = (pinnedDay ? [pinnedDay] : days).flatMap((day) => SLOTS.map((slot) => ({ day, slot })));
       const open = options.filter((o) => !slotTaken(o.day, o.slot));
+      // 쉬는 날은 여는 날처럼 보고 고른다. 다른 날로 옮길지는 사용자가 정한다.
+      const fits = (o: { day: DraftDay; slot: MealSlot }) =>
+        isClosedOn(p, o.day.weekday)
+          ? [0, 1, 2, 3, 4, 5, 6].some((w) => mealFits(p, w, o.slot))
+          : mealFits(p, o.day.weekday, o.slot);
       const pick =
-        open.find((o) => slotUsable(o.day, o.slot) && mealFits(p, o.day.weekday, o.slot)) ??
+        open.find((o) => slotUsable(o.day, o.slot) && fits(o)) ??
         open.find((o) => slotUsable(o.day, o.slot)) ??
         open[0] ??
         options[0]!;
       pick.day.free.push(entry(p, { mine: true, slot: pick.slot }));
+    } else if (pinnedDay) {
+      pinnedDay.free.push(entry(p, { mine: true }));
     } else {
-      const openDays = days.filter((d) => openIntervals(p, d.weekday)?.length !== 0);
-      const pool = openDays.length > 0 ? openDays : days;
+      const pool = days;
       // Prefer a day that already has something of the user's nearby, so neighbours share a day
       // and far-apart places do not. An empty day counts as a short trip away.
       const room = (d: DraftDay) => d.end - d.start - dayLoad(d);
@@ -521,7 +537,37 @@ export function planTrip(
     days: planDays,
     totals: computeTotals(planDays, byId),
     warnings: [...warnings, ...itemWarnings(planDays, ctx)],
+    conflicts: findConflicts(planDays, ctx, new Set(pins.keys())),
   };
+}
+
+/** 그 요일에 문을 열지 않는다. 영업시간을 모르면 연다고 본다. */
+const isClosedOn = (p: Place, weekday: number): boolean => openIntervals(p, weekday)?.length === 0;
+
+/**
+ * 사용자의 곳(꼭 갈 곳, 시간 정한 일정)이 쉬는 날에 놓였으면 묻는다(D12).
+ * 사용자가 날을 고른 곳은 다시 묻지 않는다. 숙소는 묻지 않는다.
+ */
+function findConflicts(days: PlanDay[], ctx: PlanContext, pinned: Set<string>): PlanConflict[] {
+  const byId = new Map(ctx.places.map((p) => [p.id, p]));
+  const out: PlanConflict[] = [];
+  for (const day of days) {
+    for (const item of day.items) {
+      const place = byId.get(item.placeId);
+      if (!place || (!item.mine && !item.fixed) || item.placeId === ctx.request.stayId) continue;
+      if (pinned.has(item.placeId) || item.status !== 'closed') continue;
+      if (out.some((c) => c.placeId === item.placeId)) continue;
+      out.push({
+        placeId: item.placeId,
+        name: item.name,
+        date: day.date,
+        reason: 'closed',
+        fixed: item.fixed,
+        candidates: days.map((d) => d.date).filter((d) => d !== day.date && !isClosedOn(place, weekdayOf(d))),
+      });
+    }
+  }
+  return out;
 }
 
 /** A night-view place the planner could have moved: not fixed, not a meal, not the stay. */

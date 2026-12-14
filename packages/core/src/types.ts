@@ -74,6 +74,11 @@ export interface TripRequest {
   arriveAt?: string;
   /** 'HH:MM'. The last day must end by then. Default 20:30. */
   leaveBy?: string;
+  /**
+   * 사용자가 고른 날(결정 D12). 꼭 갈 곳과 시간 정한 일정을 이날에 둔다.
+   * 그날 쉬어도 다시 묻지 않는다. 여행 기간 밖의 날은 없는 것으로 본다.
+   */
+  pinned?: { placeId: string; date: string }[];
 }
 
 export interface Leg extends TravelEstimate {
@@ -150,6 +155,22 @@ export interface Plan {
   };
   /** Korean, short */
   warnings: string[];
+  /** 사용자에게 물을 것. 묻기 전에는 옮기지도 빼지도 않는다(결정 D12) */
+  conflicts: PlanConflict[];
+}
+
+/** 꼭 갈 곳이나 시간 정한 일정이 놓인 날에 맞지 않는다. */
+export interface PlanConflict {
+  placeId: string;
+  name: string;
+  /** 지금 놓인 날 */
+  date: string;
+  /** closed: 그날 쉰다 */
+  reason: 'closed';
+  /** 시간을 정한 일정이다. 옮겨도 시각은 그대로다 */
+  fixed: boolean;
+  /** 옮길 수 있는 날. 여행 안에서 문을 여는 날이다. 비어 있으면 옮길 날이 없다 */
+  candidates: string[];
 }
 
 /** What swapItem needs to recalculate a plan. Pass the same values planTrip got. */

@@ -420,6 +420,103 @@ test('예시 불러오기: 경주 가족 여행, 대안 바꾸기, 새로 고침
   await context.close();
 });
 
+// 결정 D12: 꼭 갈 곳이 그날 쉬면 묻는다. 경주 동궁원은 월요일에 쉰다. 2026-12-07은 월요일이다.
+const DONGGUNGWON = 'gj-donggungwon';
+const MONDAY_TRIP = {
+  draft: {
+    title: null,
+    city: '경주',
+    startDate: '2026-12-07',
+    endDate: '2026-12-08',
+    count: 2,
+    withElder: false,
+    budgetPerPerson: null,
+    arriveAt: '',
+    leaveBy: '',
+    stayId: null,
+    picks: [{ placeId: DONGGUNGWON, fixed: null }],
+    overrides: {},
+  },
+  swaps: [],
+  planned: true,
+  spaceId: '6f1f5c1e-8a51-4c43-9d3c-2b6f7d0c4a11',
+  placeOverrides: {},
+};
+
+/** 월요일에 쉬는 곳을 고른 여행을 저장해 두고 일정표를 연다 */
+async function openMondayTrip(width) {
+  const context = await browser.newContext({ viewport: { width, height: 800 }, locale: 'ko-KR' });
+  const page = await context.newPage();
+  const seen = watch(page);
+  await page.goto(URL);
+  await page.evaluate((trip) => {
+    localStorage.setItem('needed.prefs.v1', JSON.stringify({ maxWalkMin: 10, maxWaitMin: null, hasCar: true, likes: [], mood: [] }));
+    localStorage.setItem('needed.session.v2', JSON.stringify(trip));
+  }, MONDAY_TRIP);
+  await page.goto(`${URL}#plan`);
+  await page.reload();
+  await page.getByRole('tab', { name: '일정' }).waitFor();
+  const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('needed.session.v2')));
+  const dayHas = (date) => page.locator(`[data-testid="day"][data-date="${date}"] [data-testid="item"][data-place="${DONGGUNGWON}"]`).count();
+  return { context, page, seen, stored, dayHas };
+}
+
+test('쉬는 날인 꼭 갈 곳: 묻는 칸이 뜨고 세 선택이 맞게 동작한다 (360px)', async () => {
+  // 묻기 전에는 옮기지 않는다.
+  let t = await openMondayTrip(360);
+  const ask = t.page.getByTestId('ask');
+  assert.equal(await ask.count(), 1);
+  assert.equal(await ask.locator('.ask-q').innerText(), '경주 동궁원은 12월 7일(월)에 쉽니다. 어떻게 할까요?');
+  assert.equal(await t.dayHas('2026-12-07'), 1);
+  for (const name of ['12월 8일(화)로 옮기기', '그대로 두기', '빼기']) {
+    assert.equal(await ask.getByRole('button', { name, exact: true }).count(), 1, name);
+  }
+  assert.ok(await noOverflow(t.page), '묻는 칸이 360px에서 가로로 넘친다');
+  const small = await ask.locator('button').evaluateAll((els) =>
+    els.map((el) => el.getBoundingClientRect()).filter((r) => r.width > 0 && r.height < 44).length,
+  );
+  assert.equal(small, 0, '묻는 칸의 단추가 44px보다 작다');
+  await ask.scrollIntoViewIfNeeded();
+  await t.page.screenshot({ path: path.join(SHOTS, 'conflict-ask-360.png') });
+
+  // 다른 날로 옮기기: 고른 날로 옮겨 다시 짜고, 새로 고침해도 그대로다.
+  await ask.getByRole('button', { name: '12월 8일(화)로 옮기기' }).click();
+  assert.equal(await t.page.getByTestId('ask').count(), 0);
+  assert.equal(await t.page.getByTestId('notice').innerText(), '경주 동궁원을 12월 8일(화)로 옮겨 일정을 다시 짰습니다.');
+  assert.equal(await t.dayHas('2026-12-08'), 1);
+  assert.equal(await t.dayHas('2026-12-07'), 0);
+  assert.deepEqual((await t.stored()).pins, [{ placeId: DONGGUNGWON, date: '2026-12-08' }]);
+  await t.page.reload();
+  await t.page.getByRole('tab', { name: '일정' }).waitFor();
+  assert.equal(await t.page.getByTestId('ask').count(), 0);
+  assert.equal(await t.dayHas('2026-12-08'), 1);
+  assert.deepEqual(t.seen.errors, []);
+  await t.context.close();
+
+  // 그대로 두기: 그날에 두고 경고만 남긴다.
+  t = await openMondayTrip(360);
+  await t.page.getByTestId('ask').getByRole('button', { name: '그대로 두기' }).click();
+  assert.equal(await t.page.getByTestId('ask').count(), 0);
+  assert.equal(await t.dayHas('2026-12-07'), 1);
+  assert.match(await t.page.getByTestId('warnings').innerText(), /경주 동궁원: 12월 7일\(월\)은 쉬는 날입니다/);
+  assert.deepEqual((await t.stored()).pins, [{ placeId: DONGGUNGWON, date: '2026-12-07' }]);
+  await t.context.close();
+
+  // 빼기: 한 번 더 물은 뒤에만 뺀다. 취소하면 그대로다.
+  t = await openMondayTrip(360);
+  const card = t.page.getByTestId('ask');
+  await card.getByRole('button', { name: '빼기', exact: true }).click();
+  await card.getByRole('button', { name: '취소' }).click();
+  assert.equal((await t.stored()).draft.picks.length, 1);
+  await card.getByRole('button', { name: '빼기', exact: true }).click();
+  await card.getByRole('button', { name: '뺍니다' }).click();
+  assert.equal(await t.page.getByTestId('ask').count(), 0);
+  assert.equal(await t.page.getByTestId('notice').innerText(), '경주 동궁원을 꼭 갈 곳에서 뺐습니다. 일정을 다시 짰습니다.');
+  assert.deepEqual((await t.stored()).draft.picks, []);
+  assert.deepEqual(t.seen.errors, []);
+  await t.context.close();
+});
+
 test('1280px에서도 가로로 넘치지 않는다', async () => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'ko-KR' });
   const page = await context.newPage();

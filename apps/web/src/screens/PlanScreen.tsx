@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { explainOrder, type Place, type Plan, type PlanContext, type PlanItem } from '@needed/core';
+import { explainOrder, type Place, type Plan, type PlanConflict, type PlanContext, type PlanItem } from '@needed/core';
 import type { LookupRequest, LookupResult } from '@needed/lookup';
 import { PlaceSheet } from '../components/PlaceSheet';
 import { Tag } from '../components/controls';
 import { conditionList } from '../lib/conditions';
+import { conflictQuestion, moveLabel } from '../lib/conflicts';
 import { partyTotal } from '../lib/core-extra';
 import { budgetLine, costView, unknownLegCount } from '../lib/cost';
 import {
@@ -51,6 +52,8 @@ export function PlanScreen(props: {
   plan: Plan;
   notice: string | null;
   onSwap: (dayIndex: number, itemIndex: number, altPlaceId: string) => void;
+  /** 맞지 않는 꼭 갈 곳에 대한 답(결정 D12) */
+  onConflict: ConflictAnswers;
   onChooseStay: (stayId: string | null) => void;
   onEdit: () => void;
   /** 여행 묶음 번호 */
@@ -61,7 +64,7 @@ export function PlanScreen(props: {
   placeOverrides: PlaceOverrides;
   onChooseValue: (placeId: string, change: ChosenValue | { field: OverrideField; remove: true }) => void;
 }) {
-  const { title, ctx, plan, notice, onSwap, onChooseStay, onEdit, spaceId, lookupBase, placeOverrides, onChooseValue } = props;
+  const { title, ctx, plan, notice, onSwap, onConflict, onChooseStay, onEdit, spaceId, lookupBase, placeOverrides, onChooseValue } = props;
   // 고른 값을 덮어쓴 장소 목록. 일정도 이것으로 짰다
   const places = ctx.places;
   const byId = useMemo(() => new Map(places.map((p) => [p.id, p])), [places]);
@@ -148,6 +151,10 @@ export function PlanScreen(props: {
       <p className="notice" role="status" aria-live="polite" data-testid="notice" hidden={!notice}>
         {notice}
       </p>
+
+      {plan.conflicts.map((c) => (
+        <AskCard key={`${c.placeId}-${c.date}`} conflict={c} answers={onConflict} />
+      ))}
 
       {plan.warnings.length > 0 ? (
         <details className="warnings" open>
@@ -254,6 +261,56 @@ export function PlanScreen(props: {
 }
 
 type OpenSheet = (place: Place, date: string, from: LookupRequest['from']) => void;
+
+interface ConflictAnswers {
+  move: (c: PlanConflict, date: string) => void;
+  keep: (c: PlanConflict) => void;
+  remove: (c: PlanConflict) => void;
+}
+
+/** 꼭 갈 곳이 그날 쉰다. 묻기 전에는 옮기지도 빼지도 않는다(결정 D12) */
+function AskCard({ conflict: c, answers }: { conflict: PlanConflict; answers: ConflictAnswers }) {
+  const [sure, setSure] = useState(false);
+  return (
+    <section className="ask" data-testid="ask" data-place={c.placeId} aria-label="물어볼 것">
+      <p className="ask-q">{conflictQuestion(c)}</p>
+      {c.fixed ? <p className="ask-note">옮겨도 정한 시각은 그대로입니다.</p> : null}
+      <div className="ask-actions">
+        {c.candidates.length > 0 ? (
+          c.candidates.map((d) => (
+            <button key={d} type="button" className="btn primary" onClick={() => answers.move(c, d)}>
+              {moveLabel(d)}
+            </button>
+          ))
+        ) : (
+          <button type="button" className="btn primary" disabled>
+            다른 날로 옮기기
+          </button>
+        )}
+        <button type="button" className="btn ghost" onClick={() => answers.keep(c)}>
+          그대로 두기
+        </button>
+        <button type="button" className="btn ghost" aria-expanded={sure} onClick={() => setSure(true)} hidden={sure}>
+          빼기
+        </button>
+      </div>
+      {c.candidates.length === 0 ? <p className="ask-note">여행 기간에 여는 날이 없습니다.</p> : null}
+      {sure ? (
+        <div className="ask-sure" role="group" aria-label="빼기 확인">
+          <p>꼭 갈 곳에서 빼면 일정에서 사라집니다. 뺄까요?</p>
+          <div className="ask-actions">
+            <button type="button" className="btn danger" onClick={() => answers.remove(c)}>
+              뺍니다
+            </button>
+            <button type="button" className="btn ghost" onClick={() => setSure(false)}>
+              취소
+            </button>
+          </div>
+        </div>
+      ) : null}
+    </section>
+  );
+}
 
 function DaysTab(props: {
   plan: Plan;

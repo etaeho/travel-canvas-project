@@ -107,5 +107,7 @@ export function swapItem(
     days,
     totals: computeTotals(days, byId),
     warnings: [...kept, ...itemWarnings(days, ctx)],
+    // 꼭 갈 곳과 시간 정한 일정은 바꾸지 않으므로 물을 것도 그대로다.
+    conflicts: plan.conflicts.map((c) => ({ ...c, candidates: [...c.candidates] })),
   };
 }

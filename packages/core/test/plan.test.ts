@@ -34,15 +34,23 @@ describe('planTrip', () => {
     expect(plan.warnings.some((w) => w.includes('테스트 장소 X'))).toBe(true);
   });
 
-  it('(b2) moves a mustVisit to a day when it is open, if the trip has one', () => {
+  it('(b2) moves a closed mustVisit to an open day only when the user chose it (D12)', () => {
     const closed = place('X', 'sight', 0.001, 0.001, { closedDays: [6] });
+    const ask = planTrip(request({ endDate: '2026-12-06', mustVisit: ['X'] }), prefs(), [closed, ...sights]);
+    // 스스로 옮기지 않는다. 쉬는 토요일에 그대로 두고, 여는 일요일을 후보로 묻는다.
+    expect(ask.days[0]!.items.some((i) => i.placeId === 'X')).toBe(true);
+    expect(allItems(ask).find((i) => i.placeId === 'X')!.status).toBe('closed');
+    expect(ask.conflicts).toEqual([
+      expect.objectContaining({ placeId: 'X', date: '2026-12-05', candidates: ['2026-12-06'] }),
+    ]);
     const plan = planTrip(
-      request({ endDate: '2026-12-06', mustVisit: ['X'] }),
+      request({ endDate: '2026-12-06', mustVisit: ['X'], pinned: [{ placeId: 'X', date: '2026-12-06' }] }),
       prefs(),
       [closed, ...sights],
     );
     expect(plan.days[1]!.items.some((i) => i.placeId === 'X')).toBe(true);
     expect(allItems(plan).find((i) => i.placeId === 'X')!.status).toBe('ok');
+    expect(plan.conflicts).toEqual([]);
   });
 
   it('(c) keeps a fixed item at its exact time', () => {

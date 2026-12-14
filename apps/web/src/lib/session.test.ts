@@ -36,8 +36,15 @@ describe('stored values', () => {
       planned: true,
       spaceId: '6f1f5c1e-8a51-4c43-9d3c-2b6f7d0c4a11',
       placeOverrides: {},
+      pins: [{ placeId: 'gj-donggungwon', date: '2026-12-06' }],
     };
     expect(parseSession(JSON.parse(JSON.stringify(session)))).toEqual(session);
+  });
+  it('reads chosen days, drops broken ones, and starts old sessions with none', () => {
+    const base = { draft: blankDraft('2026-12-02'), swaps: [], planned: true };
+    expect(parseSession(base)?.pins).toEqual([]);
+    const out = parseSession({ ...base, pins: [{ placeId: 'a', date: '2026-12-06' }, { placeId: 1 }, 'x'] });
+    expect(out?.pins).toEqual([{ placeId: 'a', date: '2026-12-06' }]);
   });
   it('rejects what is not a session and drops broken swaps', () => {
     expect(parseSession(null)).toBeNull();

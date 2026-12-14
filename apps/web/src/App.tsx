@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { swapItem, type Plan, type Prefs } from '@needed/core';
+import { swapItem, type Plan, type PlanConflict, type Prefs } from '@needed/core';
 import { EXAMPLE_REQUEST, EXAMPLE_TITLE, PLACES, START_PREFS, TRAVEL_TABLE, nameOf } from './data';
 import { blankDraft, draftFromRequest, pickProblems, reconcilePicks, tripProblems, tripTitle, type Draft } from './lib/draft';
 import { dateRangeLabel, minutesLabel, objectParticle, partyLabel, won } from './lib/format';
+import { choiceNotice, removePick, setPin, type Pin } from './lib/conflicts';
 import { buildPlan, type Built } from './lib/plan';
 import { parseRoute, resolveScreen, type Screen } from './lib/route';
 import { lookupApiBase } from './lookup/client';
@@ -58,6 +59,8 @@ export function App() {
   /** 충돌 값 고르기에서 고른 값. 이 여행에만 쓴다 */
   const [placeOverrides, setPlaceOverrides] = useState<PlaceOverrides>(() => stored?.placeOverrides ?? {});
   const places = useMemo(() => applyOverrides(PLACES, placeOverrides), [placeOverrides]);
+  /** 맞지 않는 꼭 갈 곳에 사용자가 고른 날(결정 D12) */
+  const [pins, setPins] = useState<Pin[]>(() => stored?.pins ?? []);
   const [hash, setHash] = useState(() => window.location.hash);
   const [notice, setNotice] = useState<string | null>(null);
   const [unfixed, setUnfixed] = useState<string[]>([]);
@@ -86,8 +89,8 @@ export function App() {
   };
 
   useEffect(() => {
-    saveSession({ draft, swaps, planned, spaceId, placeOverrides });
-  }, [draft, swaps, planned, spaceId, placeOverrides]);
+    saveSession({ draft, swaps, planned, spaceId, placeOverrides, pins });
+  }, [draft, swaps, planned, spaceId, placeOverrides, pins]);
   useEffect(() => {
     window.scrollTo(0, 0);
     if (screen !== 'plan') {
@@ -110,6 +113,7 @@ export function App() {
     setDraft(next);
     setSpaceId(newSpaceId());
     setPlaceOverrides({});
+    setPins([]);
     setSwaps([]);
     setPlanned(false);
     setUnfixed([]);
@@ -120,11 +124,11 @@ export function App() {
   const built = useMemo<Built | { error: string } | null>(() => {
     if (screen !== 'plan' || !prefs) return null;
     try {
-      return buildPlan(draft, prefs, swaps, places, TRAVEL_TABLE);
+      return buildPlan(draft, prefs, swaps, places, TRAVEL_TABLE, pins);
     } catch (e) {
       return { error: e instanceof Error ? e.message : String(e) };
     }
-  }, [screen, draft, prefs, swaps, places]);
+  }, [screen, draft, prefs, swaps, places, pins]);
   const result = built && 'plan' in built ? built : null;
 
   // Swaps that no longer fit the new plan are taken out, and the person is told which.
@@ -159,6 +163,24 @@ export function App() {
     setPlaceOverrides((o) => setOverride(o, placeId, change));
     const what = `${nameOf(placeId)} ${objectParticle(FIELD_LABEL[change.field])}`;
     setNotice('remove' in change ? `${what} 니디드 정보로 돌려 일정을 다시 짰습니다.` : `${what} 직접 고른 값으로 바꿔 일정을 다시 짰습니다.`);
+  };
+
+  // 맞지 않는 꼭 갈 곳: 사용자가 고른 대로 다시 짠다(결정 D12). 빼기는 사용자가 고를 때만 한다
+  const answerConflict = {
+    move: (c: PlanConflict, date: string) => {
+      setPins((p) => setPin(p, c.placeId, date));
+      setNotice(choiceNotice('move', c, date));
+    },
+    keep: (c: PlanConflict) => {
+      setPins((p) => setPin(p, c.placeId, c.date));
+      setNotice(choiceNotice('keep', c));
+    },
+    remove: (c: PlanConflict) => {
+      const out = removePick(draft, pins, c.placeId);
+      setDraft(out.draft);
+      setPins(out.pins);
+      setNotice(choiceNotice('remove', c));
+    },
   };
 
   const step = (n: number) => (firstRun ? `질문 ${n + 1} / 3` : `질문 ${n} / 2`);
@@ -218,6 +240,7 @@ export function App() {
           plan={result.plan}
           notice={notice}
           onSwap={swap}
+          onConflict={answerConflict}
           onChooseStay={chooseStay}
           onEdit={() => go('trip')}
           spaceId={spaceId}
