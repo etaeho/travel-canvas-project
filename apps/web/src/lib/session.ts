@@ -14,6 +14,23 @@ export interface Session {
   swaps: AppliedSwap[];
   /** true once "일정 만들기" was pressed */
   planned: boolean;
+  /** 여행 묶음 번호(05의 5절). AI 알아보기 결과와 작업 기록을 이 여행에 묶는다 */
+  spaceId: string;
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const isSpaceId = (v: unknown): v is string => typeof v === 'string' && UUID.test(v);
+
+/** 새 여행 묶음 번호. crypto.randomUUID가 없는 곳(https가 아닌 주소)에서도 만든다 */
+export function newSpaceId(): string {
+  const c = globalThis.crypto;
+  if (typeof c?.randomUUID === 'function') return c.randomUUID();
+  const b = new Uint8Array(16);
+  c.getRandomValues(b);
+  b[6] = (b[6]! & 0x0f) | 0x40;
+  b[8] = (b[8]! & 0x3f) | 0x80;
+  const h = [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }
 
 const PREFS_KEY = 'needed.prefs.v1';
@@ -56,7 +73,10 @@ function parseDraft(v: unknown): Draft | null {
   return { ...(v as unknown as Draft), title: typeof v.title === 'string' ? v.title : null };
 }
 
-/** A stored session, or null when it cannot be trusted. Swaps that are not well formed are left out. */
+/**
+ * A stored session, or null when it cannot be trusted. Swaps that are not well formed are left out.
+ * 옛 세션에는 spaceId가 없다. 그때는 새 번호를 만든다.
+ */
 export function parseSession(v: unknown): Session | null {
   if (!isObject(v)) return null;
   const draft = parseDraft(v.draft);
@@ -65,7 +85,7 @@ export function parseSession(v: unknown): Session | null {
     (s): s is AppliedSwap =>
       isObject(s) && typeof s.date === 'string' && typeof s.fromPlaceId === 'string' && typeof s.toPlaceId === 'string',
   );
-  return { draft, swaps, planned: v.planned === true };
+  return { draft, swaps, planned: v.planned === true, spaceId: isSpaceId(v.spaceId) ? v.spaceId : newSpaceId() };
 }
 
 /** Adds a swap. Going straight back to the place just left cancels the earlier swap. */

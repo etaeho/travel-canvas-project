@@ -5,7 +5,7 @@ import { blankDraft, draftFromRequest, pickProblems, reconcilePicks, tripProblem
 import { dateRangeLabel, minutesLabel, partyLabel, won } from './lib/format';
 import { buildPlan, type Built } from './lib/plan';
 import { parseRoute, resolveScreen, type Screen } from './lib/route';
-import { addSwap, loadPrefs, loadSession, savePrefs, saveSession, type AppliedSwap } from './lib/session';
+import { addSwap, loadPrefs, loadSession, newSpaceId, savePrefs, saveSession, type AppliedSwap } from './lib/session';
 import { PicksScreen } from './screens/PicksScreen';
 import { PlanScreen } from './screens/PlanScreen';
 import { PrefsScreen } from './screens/PrefsScreen';
@@ -49,6 +49,8 @@ export function App() {
   });
   const [swaps, setSwaps] = useState<AppliedSwap[]>(() => stored?.swaps ?? []);
   const [planned, setPlanned] = useState(() => stored?.planned ?? false);
+  /** 여행 묶음 번호. 여행을 새로 만들면 바뀐다 */
+  const [spaceId, setSpaceId] = useState(() => stored?.spaceId ?? newSpaceId());
   const [hash, setHash] = useState(() => window.location.hash);
   const [notice, setNotice] = useState<string | null>(null);
   const [unfixed, setUnfixed] = useState<string[]>([]);
@@ -77,8 +79,8 @@ export function App() {
   };
 
   useEffect(() => {
-    saveSession({ draft, swaps, planned });
-  }, [draft, swaps, planned]);
+    saveSession({ draft, swaps, planned, spaceId });
+  }, [draft, swaps, planned, spaceId]);
   useEffect(() => {
     window.scrollTo(0, 0);
     if (screen !== 'plan') {
@@ -99,6 +101,7 @@ export function App() {
   };
   const replaceDraft = (next: Draft) => {
     setDraft(next);
+    setSpaceId(newSpaceId());
     setSwaps([]);
     setPlanned(false);
     setUnfixed([]);
