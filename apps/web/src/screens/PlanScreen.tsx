@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { explainOrder, type Place, type Plan, type PlanContext, type PlanItem } from '@needed/core';
 import type { LookupRequest, LookupResult } from '@needed/lookup';
 import { PlaceSheet } from '../components/PlaceSheet';
@@ -19,10 +19,14 @@ import {
   won,
 } from '../lib/format';
 import { itemBadge, verificationBadge } from '../lib/status';
+import { AgentWorkspace } from '../lookup/AgentWorkspace';
+import { batchItemsFromPlan } from '../lookup/batch';
+import { BatchPanel } from '../lookup/BatchPanel';
 import { getSpace } from '../lookup/client';
 import { loadInvite } from '../lookup/invite';
 import { LookupPanel } from '../lookup/LookupPanel';
 import { fromPlace, lookupRequest, resultKey } from '../lookup/request';
+import { useBatch } from '../lookup/useBatch';
 
 /** 장소 시트를 연 자리. 날짜와 그날 바로 앞 장소가 알아보기 요청에 들어간다 */
 interface SheetAt {
@@ -74,6 +78,14 @@ export function PlanScreen(props: {
     };
   }, [spaceId, lookupBase]);
   const openSheet = (place: Place, date: string, from: LookupRequest['from']) => setSheet({ place, date, from });
+  const batch = useBatch({ base: lookupBase, spaceId, onResult: keep });
+  const [batchOpen, setBatchOpen] = useState(false);
+  const [workspaceOpen, setWorkspaceOpen] = useState(false);
+  const batchItems = useMemo(() => batchItemsFromPlan(plan, request, PLACES), [plan, request]);
+  const openResult = (r: LookupResult) => {
+    const place = r.request.placeId ? placeOf(r.request.placeId) : undefined;
+    if (place) openSheet(place, r.request.date, r.request.from);
+  };
   const cost = costView(plan, PLACES);
   const unknownLegs = unknownLegCount(plan);
   const stay = request.stayId ? placeOf(request.stayId) : undefined;
@@ -138,6 +150,27 @@ export function PlanScreen(props: {
         </details>
       ) : null}
 
+      {lookupBase ? (
+        <div className="lk-tools" aria-label="AI 알아보기">
+          <button type="button" className="btn" disabled={batchOpen} onClick={() => setBatchOpen(true)}>
+            일정 전체 알아보기
+          </button>
+          <button type="button" className="btn ghost" onClick={() => setWorkspaceOpen(true)}>
+            AI 작업 화면
+          </button>
+        </div>
+      ) : null}
+      {lookupBase && batchOpen ? (
+        <BatchPanel
+          key={spaceId}
+          items={batchItems}
+          recent={results}
+          control={batch}
+          onOpen={openResult}
+          onClose={() => setBatchOpen(false)}
+        />
+      ) : null}
+
       <div className="tabs" role="tablist" aria-label="일정표">
         {TABS.map(([key, label]) => (
           <button
@@ -163,6 +196,15 @@ export function PlanScreen(props: {
         {tab === 'cost' ? <CostTab plan={plan} budget={request.budgetPerPerson} party={party} count={request.party.count} /> : null}
       </div>
 
+      {lookupBase && workspaceOpen ? (
+        <AgentWorkspace
+          base={lookupBase}
+          spaceId={spaceId}
+          live={batch.state}
+          onClose={() => setWorkspaceOpen(false)}
+          onCleared={batch.cleared}
+        />
+      ) : null}
       {sheet ? (
         <PlaceSheet
           key={sheet.place.id}

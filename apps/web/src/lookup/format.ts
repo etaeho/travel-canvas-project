@@ -38,6 +38,13 @@ export function kstShort(iso: string): string {
   return `${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
 }
 
+/** ISO 시각 → 한국 시간 'HH:MM:SS'(AI 작업 화면의 걸음) */
+export function kstTime(iso: string): string {
+  const t = Date.parse(iso);
+  if (Number.isNaN(t)) return iso;
+  return new Date(t + 9 * 3_600_000).toISOString().slice(11, 19);
+}
+
 /** 100000 → '1분 40초' */
 export function durationLabel(ms: number): string {
   const s = Math.max(0, Math.round(ms / 1000));

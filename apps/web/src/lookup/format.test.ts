@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { FieldValue, LookupResult } from '@needed/lookup';
-import { durationLabel, fieldRows, kstShort, remainingLabel, resultHeadline } from './format';
+import { durationLabel, fieldRows, kstShort, kstTime, remainingLabel, resultHeadline } from './format';
 import { fromPlace, lookupRequest } from './request';
 import { PLACES } from '../data';
 
@@ -183,6 +183,8 @@ describe('시각과 시간', () => {
     expect(kstShort('2026-12-14T21:10:05+09:00')).toBe('12-14 21:10');
     expect(kstShort('2026-12-14T15:00:00Z')).toBe('12-15 00:00');
     expect(kstShort('엉뚱')).toBe('엉뚱');
+    expect(kstTime('2026-12-14T21:10:02+09:00')).toBe('21:10:02');
+    expect(kstTime('2026-12-14T12:10:02Z')).toBe('21:10:02');
   });
   it('걸린 시간과 남은 시간', () => {
     expect(durationLabel(100_000)).toBe('1분 40초');

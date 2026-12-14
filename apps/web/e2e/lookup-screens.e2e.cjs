@@ -33,7 +33,11 @@ const api = {
   requests: [],
   lookup: null,
   stop: null,
+  /** 그 밖의 요청. 답했으면 true */
+  route: null,
 };
+/** 작업 화면의 작은 사진. before()에서 브라우저로 찍어 둔다 */
+let JPEG;
 
 function sse(res, type, data) {
   res.write(`event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`);
@@ -103,6 +107,7 @@ before(async () => {
     if (entry.invite !== INVITE) return jsonRes(res, 401, { error: { code: 'bad_invite', message: '초대 암호가 맞지 않습니다' } });
     if (req.method === 'POST' && req.url === '/api/lookups' && api.lookup) return api.lookup(req, res, body);
     if (req.method === 'POST' && /\/agents\/[^/]+\/stop$/.test(req.url) && api.stop) return api.stop(req, res);
+    if (api.route && (await api.route(req, res, body))) return;
     return jsonRes(res, 404, { error: { code: 'not_found', message: '없는 주소입니다' } });
   });
   await new Promise((r) => apiServer.listen(0, '127.0.0.1', r));
@@ -113,6 +118,10 @@ before(async () => {
   await waitFor(ON, 15000);
   await waitFor(OFF, 15000);
   browser = await launch();
+  const shotPage = await browser.newPage({ viewport: { width: 320, height: 200 } });
+  await shotPage.setContent('<body style="margin:0;background:#d9ecf2;font:24px sans-serif;color:#0d5c75;display:grid;place-items:center;height:200px">경주시 관광 안내</body>');
+  JPEG = await shotPage.screenshot({ type: 'jpeg', quality: 60 });
+  await shotPage.close();
 });
 
 after(async () => {
@@ -394,5 +403,192 @@ test('서버에 닿지 않거나 AI가 없으면 짧은 말을 보이고, 앱은
   await page.getByRole('tab', { name: '경비' }).click();
   await page.getByTestId('cost-total').waitFor();
   assert.deepEqual(seen.errors, []);
+  await context.close();
+});
+
+test('일정 전체 알아보기와 AI 작업 화면, 정리하기 (360px)', async () => {
+  api.requests.length = 0;
+  let release;
+  const gate = new Promise((r) => (release = r));
+  let stream;
+  let items = [];
+  const ids = [];
+  const agents = new Map(); // agentId → { placeName, state }
+  let cleared = false;
+  const steps = (agentId) =>
+    cleared || agentId !== 'b0'
+      ? []
+      : [
+          { agentId: 'b0', seq: 1, at: '2026-12-14T21:10:02+09:00', action: 'type', label: '"경주 대릉원" 검색', url: 'https://search.example.test/?q=x', siteLabel: '검색 사이트', outcome: 'done', typedQuery: '경주 대릉원', shotId: 'shot1' },
+          { agentId: 'b0', seq: 2, at: '2026-12-14T21:10:09+09:00', action: 'navigate', label: '페이지 열기', url: 'https://www.gyeongju.go.kr/tour/page.do?mnu_uid=2292', siteLabel: '경주시 관광 안내', outcome: 'done', shotId: 'shot2' },
+          { agentId: 'b0', seq: 3, at: '2026-12-14T21:10:15+09:00', action: 'left_click', label: '막음: 로그인 페이지', url: null, siteLabel: '네이버 지도', outcome: 'denied', shotId: null },
+        ];
+  const setAgent = (i, state) => {
+    agents.set(ids[i], { placeName: items[i].place.name, state });
+    sse(stream, 'agent', { agentId: ids[i], placeName: items[i].place.name, state });
+  };
+  api.lookup = async (_req, res, body) => {
+    items = body.items;
+    stream = res;
+    openStream(res);
+    items.forEach((_, i) => ids.push(`b${i}`));
+    items.forEach((_, i) => setAgent(i, 'queued'));
+    // 짧은 보관에서 꺼낸 결과: queued 다음에 result와 done만
+    sse(res, 'result', { agentId: ids[2], result: resultFor(items[2], ids[2], { fromCache: true }) });
+    setAgent(2, 'done');
+    setAgent(0, 'running');
+    setAgent(1, 'running');
+    sse(res, 'progress', { event: { agentId: 'b0', kind: 'site', label: '경주시 관광 안내 확인 중', host: 'www.gyeongju.go.kr' } });
+    sse(res, 'progress', { event: { agentId: 'b1', kind: 'blocked', label: '네이버 지도가 막아서 넘어갑니다', host: 'map.naver.com' } });
+    for (const st of steps('b0')) sse(res, 'step', { step: st });
+    await gate;
+    for (let i = 0; i < items.length; i++) {
+      if (i === 1 || i === 2) continue;
+      if (i >= 2) setAgent(i, 'running');
+      const conflict = items[i].placeId === 'gj-national-museum';
+      const over = conflict
+        ? { conflicts: [{ field: 'hours', ours: { value: [{ days: [6], open: '10:00', close: '18:00' }], status: 'verified', sources: [] }, found: fv({ hours: [{ days: [6], open: '09:00', close: '21:00' }], text: '토 09:00~21:00' }, 'verified', 'https://gyeongju.museum.go.kr/a') }] }
+        : i === items.length - 1
+          ? { fields: {}, endedBy: 'all-blocked', notFound: ['장소 정보'] }
+          : {};
+      sse(res, 'result', { agentId: ids[i], result: resultFor(items[i], ids[i], over) });
+      setAgent(i, 'done');
+    }
+    sse(res, 'batch-done', { done: items.length - 1, failed: 0, stopped: 1 });
+    res.end();
+  };
+  api.stop = (req, res) => {
+    jsonRes(res, 200, { stopped: true });
+    sse(stream, 'result', { agentId: 'b1', result: resultFor(items[1], 'b1', { endedBy: 'cancelled', fields: {} }) });
+    setAgent(1, 'stopped');
+  };
+  api.route = async (req, res) => {
+    const m = req.url.match(/^\/api\/spaces\/([^/]+)(\/.*)?$/);
+    if (!m) return false;
+    const rest = m[2] ?? '';
+    if (req.method === 'GET' && rest === '') {
+      jsonRes(res, 200, {
+        spaceId: m[1],
+        agents: [...agents].map(([agentId, a]) => ({ agentId, batchId: 'x', placeName: a.placeName, placeId: null, state: a.state, startedAt: null, finishedAt: null })),
+        latest: {},
+        lastUsedAt: 'x',
+      });
+      return true;
+    }
+    const trail = rest.match(/^\/agents\/([^/]+)\/trail$/);
+    if (req.method === 'GET' && trail) return jsonRes(res, 200, { steps: steps(trail[1]) }), true;
+    if (req.method === 'GET' && /^\/shots\/shot[12]$/.test(rest)) {
+      res.writeHead(200, { 'content-type': 'image/jpeg', 'cache-control': 'no-store' });
+      res.end(cleared ? undefined : JPEG);
+      return true;
+    }
+    if (req.method === 'DELETE' && rest === '/trail') {
+      if ([...agents.values()].some((a) => a.state === 'running' || a.state === 'queued')) {
+        jsonRes(res, 409, { error: { code: 'busy', message: '지금 일하는 AI가 끝난 뒤 정리할 수 있습니다' } });
+      } else {
+        cleared = true;
+        jsonRes(res, 200, { ok: true });
+      }
+      return true;
+    }
+    return false;
+  };
+
+  const context = await browser.newContext({ viewport: { width: 360, height: 780 }, locale: 'ko-KR' });
+  await context.addInitScript((code) => localStorage.setItem('needed.invite.v1', code), INVITE);
+  const page = await context.newPage();
+  const seen = watch(page, ON);
+  await toPlan(page, ON);
+
+  // 고르기: 일정의 장소 모두. 숙소는 한 번만
+  await page.getByRole('button', { name: '일정 전체 알아보기' }).click();
+  const batch = page.getByTestId('batch');
+  const choices = batch.getByTestId('batch-choice');
+  await choices.first().waitFor();
+  const names = await choices.allInnerTexts();
+  assert.equal(names.length, 8);
+  assert.equal(names.filter((n) => n.includes('메종드클레어')).length, 1);
+  assert.ok(await noOverflow(page), '고르기 화면이 360px에서 가로로 넘친다');
+  await page.screenshot({ path: path.join(SHOTS, 'lookup-batch-choose-360.png'), fullPage: false });
+  await batch.getByRole('button', { name: /^시작 · 8곳$/ }).click();
+
+  // 진행: 장소마다 한 줄
+  await batch.getByText('경주시 관광 안내 확인 중').waitFor();
+  await batch.getByText('1/8곳 끝남').waitFor();
+  const rows = batch.getByTestId('batch-row');
+  assert.equal(await rows.count(), 8);
+  assert.equal(await batch.getByText('기다리는 중').count(), 5);
+  assert.equal(await batch.getByText('네이버 지도가 막아서 넘어갑니다').count(), 1);
+  assert.equal(await batch.getByRole('button', { name: '모두 멈추기' }).count(), 1);
+  const sent = api.requests.find((r) => r.url === '/api/lookups').body;
+  assert.equal(sent.items.length, 8);
+  assert.equal(new Set(sent.items.map((i) => i.placeId)).size, 8);
+  assert.ok(await noOverflow(page), '진행 화면이 360px에서 가로로 넘친다');
+  assert.deepEqual(await smallTargets(page, '[data-testid="batch"]'), []);
+  await batch.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: path.join(SHOTS, 'lookup-batch-progress-360.png') });
+
+  // 알아보는 중에 AI 작업 화면을 연다: 걸음, 작은 사진, 정리하기는 막힘
+  await page.getByRole('button', { name: 'AI 작업 화면' }).click();
+  const ws = page.getByTestId('workspace');
+  await ws.getByRole('button', { name: /대릉원·천마총/ }).click();
+  const trail = ws.getByTestId('trail-step');
+  await trail.nth(2).waitFor();
+  assert.equal(await trail.count(), 3);
+  assert.match(await trail.nth(0).innerText(), /21:10:02[\s\S]*검색 사이트[\s\S]*"경주 대릉원" 검색/);
+  assert.match(await trail.nth(2).innerText(), /막음: 로그인 페이지/);
+  assert.equal(await trail.nth(2).locator('img').count(), 0, '거부된 걸음에 사진이 있다');
+  await page.waitForFunction(() => [...document.querySelectorAll('[data-testid="trail-step"] img')].filter((i) => i.naturalWidth > 0).length === 2);
+  for (const img of await ws.locator('img').all()) assert.match(await img.getAttribute('src'), /^blob:/);
+  assert.equal(await ws.locator('a[download]').count(), 0, '내려받기 링크가 있다');
+  assert.ok(await ws.getByRole('button', { name: '정리하기' }).isDisabled());
+  await ws.getByText('지금 일하는 AI가 끝난 뒤 정리할 수 있습니다').waitFor();
+  // 진행 중이면 최신 사진을 크게
+  assert.equal(await ws.locator('img.lk-big').count(), 1);
+  assert.ok(await noOverflow(page), 'AI 작업 화면이 360px에서 가로로 넘친다');
+  await page.screenshot({ path: path.join(SHOTS, 'lookup-workspace-360.png') });
+  await ws.getByRole('button', { name: /사진 크게 보기/ }).first().click();
+  await ws.getByTestId('shot-zoom').waitFor();
+  await ws.getByRole('button', { name: '닫기', exact: true }).click();
+
+  // 한 곳 멈추기 → 나머지는 계속
+  const galbiRow = rows.filter({ hasText: GALBI });
+  await galbiRow.getByRole('button', { name: `${GALBI} 멈추기` }).click();
+  await galbiRow.getByText('멈췄습니다').waitFor();
+  release();
+  await batch.getByTestId('batch-summary').waitFor();
+  assert.equal(await batch.getByTestId('batch-summary').innerText(), '8곳 중 6곳 결과가 나왔습니다. 2곳은 찾은 것이 없습니다.');
+  await batch.getByText('8/8곳 끝남').waitFor();
+  assert.equal(await batch.getByRole('button', { name: '다른 값 있음' }).count(), 1);
+  assert.equal(await batch.getByRole('button', { name: '모두 멈추기' }).count(), 0);
+  assert.ok(await noOverflow(page));
+  await batch.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: path.join(SHOTS, 'lookup-batch-done-360.png') });
+
+  // 결과 보기 → 그 장소의 카드
+  await rows.filter({ hasText: DAEREUNG }).getByRole('button', { name: '끝남 · 결과 보기' }).click();
+  const sheet = page.locator('dialog[open]');
+  await sheet.getByTestId('lookup-card').waitFor();
+  assert.match(await sheet.locator('#sheet-title').innerText(), /대릉원/);
+  await closeSheet(page);
+
+  // 다 끝난 뒤 정리하기: 묻고, 지우고, 걸음이 빈다. 결과 카드는 남는다
+  await page.getByRole('button', { name: 'AI 작업 화면' }).click();
+  await ws.getByRole('button', { name: /대릉원·천마총/ }).click();
+  await trail.nth(2).waitFor();
+  const clearBtn = ws.getByRole('button', { name: '정리하기' });
+  await page.waitForFunction(() => !document.querySelector('[data-testid="workspace"] .lk-row .btn.small:not(.ghost)')?.disabled);
+  await clearBtn.click();
+  await ws.getByText('이 여행의 AI 작업 기록과 사진을 지울까요? 결과 카드는 남습니다.').waitFor();
+  await ws.getByRole('button', { name: '지우기' }).click();
+  await ws.getByTestId('workspace-message').filter({ hasText: '정리했습니다' }).waitFor();
+  await ws.getByText('남은 걸음이 없습니다.').waitFor();
+  assert.ok(api.requests.some((r) => r.method === 'DELETE' && r.url.endsWith('/trail')));
+  await ws.getByRole('button', { name: '닫기', exact: true }).click();
+  await openPlace(page, DAEREUNG);
+  await page.locator('dialog[open]').getByTestId('lookup-card').waitFor();
+
+  assert.deepEqual(seen.outside, [], '밖으로 나간 요청이 있다');
+  assert.deepEqual(seen.errors, [], '브라우저 오류가 있다');
   await context.close();
 });
