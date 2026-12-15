@@ -7,6 +7,7 @@ import type { Space } from '../../src/browser/space';
 import type { FakeSiteRequest } from '../../src/deps';
 import { typeText } from '../../src/actions/type';
 import { readPage } from '../../src/page/read';
+import { HUMAN_INPUT_BINDING } from '../../src/page/scripts';
 import { takeScreenshot } from '../../src/page/screenshot';
 import { makeHarness, type Harness } from '../browser/helpers';
 import { buildSiteHandler } from '../sites/index';
@@ -25,6 +26,12 @@ const PAGES: Record<string, string> = {
 <input type="password" name="f2" id="f2" style="width:200px;height:30px">
 <button type="button" id="show" onclick="document.getElementById('f2').type = 'text'">보기</button>
 </form>`,
+  [`${APP}/delayed`]: `<title>delayed</title>
+<button onclick="setTimeout(() => fetch('/payment', { method: 'POST', body: 'x' }), 700)">담기</button>
+<button id="pay" onclick="fetch('/payment', { method: 'POST', body: 'y' })">사람이 누르는 버튼</button>`,
+  [`${APP}/payment`]: `<title>paid</title>`,
+  [`${APP}/forge`]: `<title>forge</title>
+<button onclick="setTimeout(() => { window.dispatchEvent(new PointerEvent('pointerdown')); document.body.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true })); fetch('/payment', { method: 'POST' }); }, 600)">담기</button>`,
   [`${APP}/reserve-api`]: `<title>reserve</title>
 <button onclick="fetch('/api/reservations', { method: 'POST' })">다음</button>`,
 };
@@ -134,5 +141,40 @@ describe('검수 지적 4: 한 번이라도 비밀번호 칸이었던 칸', () =
       const d = ctx.getImageData(x, y, 1, 1).data; return [d[0], d[1], d[2]];
     })(${arg})`);
     expect(r < 40 && g < 40 && b < 40, `${r},${g},${b}`).toBe(true);
+  });
+});
+
+describe('검수 지적 5: AI 동작이 끝난 뒤 페이지가 늦게 보내는 마지막 단계 요청', () => {
+  it('AI가 누른 뒤 0.7초 늦게 보내는 POST /payment를 끊고, 다음 도구 결과에서 알린다', async () => {
+    const space = await h.manager.openSpace({});
+    await navigate(space, `${APP}/delayed`, h.manager.limiter);
+    const out = await click(space, await refWhere(space, (e) => e.text === '담기'), h.manager.limiter);
+    expect(out.status).toBe('ok');
+    expect(space.aiActing).toBe(false);
+    await space.page.waitForTimeout(1500);
+    expect(posted(`${APP}/payment`)).toBe(0);
+    expect(space.lateFinalStepHits).toEqual([`${APP}/payment`]);
+  });
+
+  it('AI 동작 뒤 사람이 직접 누르면 보낸다', async () => {
+    const space = await h.manager.openSpace({});
+    await navigate(space, `${APP}/delayed`, h.manager.limiter);
+    expect(space.aiActing).toBe(false);
+    await space.page.click('#pay');
+    await space.page.waitForTimeout(500);
+    expect(posted(`${APP}/payment`)).toBe(1);
+    expect(space.lateFinalStepHits).toEqual([]);
+  });
+});
+
+describe('검수 지적 5: 페이지는 사람 입력을 흉내 낼 수 없다', () => {
+  it('스크립트가 만든 누르기·키 이벤트 뒤의 POST /payment도 끊는다. 알리는 함수는 페이지에서 보이지 않는다', async () => {
+    const space = await h.manager.openSpace({});
+    await navigate(space, `${APP}/forge`, h.manager.limiter);
+    expect(await space.page.evaluate<string>(`typeof window[${JSON.stringify(HUMAN_INPUT_BINDING)}]`)).toBe('undefined');
+    await click(space, await refWhere(space, (e) => e.text === '담기'), h.manager.limiter);
+    await space.page.waitForTimeout(1500);
+    expect(posted(`${APP}/payment`)).toBe(0);
+    expect(space.lateFinalStepHits).toEqual([`${APP}/payment`]);
   });
 });

@@ -76,7 +76,9 @@ export interface NetworkGuardOptions {
   isAiActing(page: Page): boolean;
   /** 이 페이지의 공간이 하는 AI 동작이 GET이 아닌 요청을 모두 마지막 단계로 보는가(아이콘 버튼) */
   isStrictAction?(page: Page): boolean;
-  /** AI 동작 중 마지막 단계 요청을 끊었다 */
+  /** AI 동작이 끝난 뒤 지켜보는 중이고 사람이 아직 누르지 않았는가. 참이면 마지막 단계 요청을 끊는다 */
+  watchFinalStep?(page: Page): boolean;
+  /** AI 동작 중이나 지켜보는 동안 마지막 단계 요청을 끊었다 */
   onFinalStepHit(page: Page, url: string): void;
   /** AI 동작 중 사이트 간격·하루 한도·쉬는 사이트로 이동을 끊었다 */
   onLimited(page: Page, url: string, reason: LimitReason): void;
@@ -279,7 +281,9 @@ export async function installNetworkGuard(context: BrowserContext, options: Netw
         classifyUrl(target) === 'final-step' || (post && isFinalStepRequest(target));
       // 아이콘만 있는 버튼을 누른 동작이면 GET이 아닌 요청을 모두 마지막 단계로 본다
       const strict = acting && nonGet && (options.isStrictAction?.(page) ?? false);
-      if (acting && (isDocument || nonGet) && (strict || finalStep(url, nonGet))) {
+      // AI 동작이 끝난 뒤에도 잠시 지켜본다. 사람이 누르면 지켜보기가 끝난다
+      const guarded = () => acting || (page !== null && (options.watchFinalStep?.(page) ?? false));
+      if (page && (isDocument || nonGet) && (strict || (finalStep(url, nonGet) && guarded()))) {
         options.onFinalStepHit(page, url);
         return await abort('final-step');
       }
@@ -297,7 +301,7 @@ export async function installNetworkGuard(context: BrowserContext, options: Netw
       let blockedWhy = 'redirect-blocked';
       const allowTarget = async (target: string): Promise<boolean> => {
         if (!(await allowedHost(target))) return false;
-        if (acting && isDocument && page && finalStep(target, false)) {
+        if (isDocument && page && finalStep(target, false) && guarded()) {
           options.onFinalStepHit(page, target);
           blockedWhy = 'final-step';
           return false;

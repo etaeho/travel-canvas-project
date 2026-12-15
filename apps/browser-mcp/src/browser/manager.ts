@@ -9,7 +9,7 @@ import type { Config } from '../config';
 import type { TestDeps } from '../deps';
 import { acquireProfileLock, type ProfileLock } from '../lock';
 import { ToolError } from '../types';
-import { PASSWORD_MEMORY_JS } from '../page/scripts';
+import { HUMAN_INPUT_BINDING, PAGE_MEMORY_JS } from '../page/scripts';
 import { installNetworkGuard, type NetworkGuard } from './network';
 import { Space, type SpaceState } from './space';
 
@@ -101,8 +101,13 @@ export function createBrowserManager(config: Config, deps: TestDeps = {}): Brows
       throw launchError(error);
     }
     try {
-      // 한 번이라도 비밀번호 칸이었던 칸을 기억한다(비밀번호 보기 버튼으로 글 칸이 되어도 비밀 칸)
-      await ctx.addInitScript(PASSWORD_MEMORY_JS);
+      // 사람이 창에서 누르거나 치면 알린다. AI 동작 중의 입력은 AI의 것이라 세지 않는다
+      await ctx.exposeBinding(HUMAN_INPUT_BINDING, (source) => {
+        const space = source.page ? spaceOf(source.page) : null;
+        if (space && !space.aiActing) space.humanInputSinceAction = true;
+      });
+      // 한 번이라도 비밀번호 칸이었던 칸을 기억하고, 사람 입력 바인딩을 숨긴다
+      await ctx.addInitScript(PAGE_MEMORY_JS);
       guard = await installNetworkGuard(ctx, {
         ...(deps.routes ? { routes: deps.routes } : {}),
         ...(deps.siteHandler ? { siteHandler: deps.siteHandler } : {}),
@@ -114,7 +119,17 @@ export function createBrowserManager(config: Config, deps: TestDeps = {}): Brows
         now,
         isAiActing: (page) => spaceOf(page)?.aiActing ?? false,
         isStrictAction: (page) => spaceOf(page)?.strictNonGet ?? false,
-        onFinalStepHit: (page, url) => spaceOf(page)?.finalStepHits.push(url),
+        watchFinalStep: (page) => {
+          const space = spaceOf(page);
+          if (!space || space.aiActing || now() >= space.finalWatchUntil) return false;
+          return !space.humanInputSinceAction;
+        },
+        onFinalStepHit: (page, url) => {
+          const space = spaceOf(page);
+          if (!space) return;
+          if (space.aiActing) space.finalStepHits.push(url);
+          else space.lateFinalStepHits.push(url);
+        },
         onLimited: (page, url, reason) => spaceOf(page)?.limitHits.push({ url, reason }),
         onBlocked: (page, url, why) => {
           const space = spaceOf(page);

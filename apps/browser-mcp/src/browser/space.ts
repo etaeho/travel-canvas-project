@@ -15,6 +15,12 @@ export interface ElementFingerprint {
 /** 동작 하나의 시간(이동 기다림 포함, 04의 10절) */
 export const ACTION_TIMEOUT_MS = 30_000;
 
+/**
+ * AI 동작이 끝난 뒤에도 마지막 단계 요청을 지켜보는 시간(검수 지적 5).
+ * 페이지가 setTimeout으로 늦게 보내는 결제 요청을 막는다. 사람이 창에서 직접 누르거나 치면 바로 끝난다.
+ */
+export const FINAL_STEP_WATCH_MS = 10_000;
+
 export interface SpaceInit {
   id: string;
   name: string;
@@ -50,6 +56,12 @@ export class Space {
   strictNonGet = false;
   /** AI 동작 중 끊은 마지막 단계 요청. 동작 결과에 넣고 비운다 */
   finalStepHits: string[] = [];
+  /** AI 동작이 끝난 뒤 마지막 단계 요청을 지켜보는 끝 시각 */
+  finalWatchUntil = 0;
+  /** 마지막 AI 동작이 끝난 뒤 사람이 창에서 누르거나 쳤다 */
+  humanInputSinceAction = false;
+  /** AI 동작이 끝난 뒤 지켜보는 동안 끊은 마지막 단계 요청. 다음 도구 결과에 넣고 비운다 */
+  lateFinalStepHits: string[] = [];
   /** 같은 동작이 거부된 횟수(03의 5절) */
   repeatedRefusals: { key: string; count: number } | null = null;
   /** AI 동작 중 사이트 간격·하루 한도·쉬는 사이트로 끊은 이동 */
@@ -194,6 +206,9 @@ export class Space {
     try {
       await this.settle();
     } finally {
+      // 지켜보기를 시작한다. 그 뒤 사람이 창에서 누르거나 치면 지켜보기가 끝난다
+      this.humanInputSinceAction = false;
+      this.finalWatchUntil = this.now() + FINAL_STEP_WATCH_MS;
       this.aiActing = false;
       this.strictNonGet = false;
       this.touch();

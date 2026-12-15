@@ -13,8 +13,21 @@ import { INSPECT_JS, type ElementInfo, type InputInfo } from '@needed/browser-co
  */
 export const PASSWORD_PROBE = `_${randomBytes(8).toString('hex')}`;
 
-/** 문맥의 모든 페이지·틀에 미리 넣는 스크립트. 비밀번호 칸을 처음 볼 때 기억한다 */
-export const PASSWORD_MEMORY_JS = `(() => {
+/**
+ * 사람이 창에서 직접 누르거나 쳤을 때 부르는 바인딩 이름. 프로세스마다 새로 정한다(검수 지적 5).
+ * 미리 넣는 스크립트가 이 함수를 잡아 두고 전역에서 지운다. 페이지 스크립트는 부를 수 없고,
+ * isTrusted 입력을 만들 수도 없어 사람 입력을 흉내 낼 수 없다.
+ * (요청 검사 안에서 페이지에 묻는 방식은 이동 중에 답이 오지 않아 쓰지 않는다. 2026-12-15 확인)
+ */
+export const HUMAN_INPUT_BINDING = `_${randomBytes(8).toString('hex')}`;
+
+/**
+ * 문맥의 모든 페이지·틀에 미리 넣는 스크립트.
+ * 1. 비밀번호 칸을 처음 볼 때 기억한다(PASSWORD_PROBE).
+ * 2. 사람의 입력(isTrusted인 누르기·키)을 서버에 알린다(HUMAN_INPUT_BINDING).
+ * 페이지 스크립트보다 먼저 돈다. 함수는 바꿀 수 없게 둔다.
+ */
+export const PAGE_MEMORY_JS = `(() => {
   const KEY = ${JSON.stringify(PASSWORD_PROBE)};
   if (Object.prototype.hasOwnProperty.call(window, KEY)) return;
   const seen = new WeakSet();
@@ -33,7 +46,20 @@ export const PASSWORD_MEMORY_JS = `(() => {
     }
   }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['type'], attributeOldValue: true });
   document.addEventListener('DOMContentLoaded', () => scan(document));
-  Object.defineProperty(window, KEY, { value: (el) => seen.has(el) || (el && el.tagName === 'INPUT' && isPw(el.getAttribute('type'))), enumerable: false });
+  const fixed = (name, value) => Object.defineProperty(window, name, { value, enumerable: false, writable: false, configurable: false });
+  fixed(KEY, (el) => seen.has(el) || (!!el && el.tagName === 'INPUT' && isPw(el.getAttribute('type'))));
+  // 사람 입력 알리기. 바인딩을 잡아 두고 전역에서 지운다
+  const report = window[${JSON.stringify(HUMAN_INPUT_BINDING)}];
+  try { delete window[${JSON.stringify(HUMAN_INPUT_BINDING)}]; } catch {}
+  let last = 0;
+  const onInput = (e) => {
+    if (!e.isTrusted || typeof report !== 'function') return;
+    const t = Date.now();
+    if (t - last < 200) return;
+    last = t;
+    try { report(); } catch {}
+  };
+  for (const type of ['pointerdown', 'mousedown', 'keydown', 'touchstart']) window.addEventListener(type, onInput, true);
 })()`;
 
 /**
@@ -191,3 +217,4 @@ export async function settled<T>(page: Page, read: () => Promise<T>): Promise<T>
     }
   }
 }
+

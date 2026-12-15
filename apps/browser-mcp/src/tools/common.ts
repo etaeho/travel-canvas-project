@@ -120,5 +120,22 @@ export async function withSpace(
   if ((options.checkDialog ?? true) && (await space.dialogOpen())) {
     return { space, outcome: { status: 'needs_user', reason: 'waiting-for-user', space: ref, say: SAY_DIALOG(space) } };
   }
-  return { space, ...(await fn(space)) };
+  const run = await fn(space);
+  return { space, ...withLateFinalStep(space, run) };
+}
+
+/**
+ * AI 동작이 끝난 뒤 지켜보는 동안 끊은 마지막 단계 요청을 이 결과에 알린다(검수 지적 5).
+ * 정상 결과였으면 needs_user, final-step으로 바꾼다. 사람이 직접 진행해야 한다.
+ */
+function withLateFinalStep(space: Space, run: Omit<ToolRun, 'space'>): Omit<ToolRun, 'space'> {
+  const late = space.lateFinalStepHits.splice(0);
+  if (late.length === 0) return run;
+  const outcome: ToolOutcome = { ...run.outcome, data: { ...run.outcome.data, lateFinalStep: late.map(maskSecretText) } };
+  if (outcome.status === 'ok') {
+    outcome.status = 'needs_user';
+    outcome.reason = 'final-step';
+    outcome.say = `'${space.name}' 창의 페이지가 AI 동작 뒤에 마지막 단계 요청을 보내려 해서 막았습니다. 내용을 보시고 직접 진행해 주세요.`;
+  }
+  return { ...run, outcome };
 }
