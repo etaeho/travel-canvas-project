@@ -1,5 +1,6 @@
 // 바깥 네트워크 모드 시험(검수 지적 3). 127.0.0.1에 작은 서버를 띄우고, 시험 이름이 그곳으로 풀리게 한다.
 // 내부망 판단은 이 시험에서만 127.0.0.1을 바깥 주소로 보게 바꾼다(코드로만 넣는 TestDeps).
+// 웹소켓은 websocket-real.test.ts에서 본다.
 import { createServer, type IncomingMessage, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -110,14 +111,5 @@ describe('바깥 네트워크 모드: 검사한 IP로만 잇는다', () => {
     expect(error).not.toBeNull();
     expect(h.requests.some((r) => r.url.endsWith('/to-private') && r.outcome === 'aborted')).toBe(true);
     expect(resolveCalls).toBeGreaterThan(0);
-  });
-
-  it('웹소켓은 바깥 네트워크 모드에서도 잇지 않는다(브라우저가 이름을 다시 풀기 때문)', async () => {
-    await space.page.goto(`http://bank.example.test:${port}/`);
-    const state = await space.page.evaluate<string>(
-      `new Promise((resolve) => { const ws = new WebSocket('ws://bank.example.test:${port}/ws'); ws.onopen = () => resolve('open'); ws.onclose = () => resolve('closed'); ws.onerror = () => resolve('error'); })`,
-    );
-    expect(state).not.toBe('open');
-    expect(h.requests.some((r) => r.resourceType === 'websocket' && r.outcome === 'aborted' && r.why === 'websocket')).toBe(true);
   });
 });

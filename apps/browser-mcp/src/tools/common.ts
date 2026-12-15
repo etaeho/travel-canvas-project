@@ -121,7 +121,7 @@ export async function withSpace(
     return { space, outcome: { status: 'needs_user', reason: 'waiting-for-user', space: ref, say: SAY_DIALOG(space) } };
   }
   const run = await fn(space);
-  return { space, ...withLateFinalStep(space, run) };
+  return { space, ...withSocketData(space, withLateFinalStep(space, run)) };
 }
 
 /**
@@ -136,6 +136,22 @@ function withLateFinalStep(space: Space, run: Omit<ToolRun, 'space'>): Omit<Tool
     outcome.status = 'needs_user';
     outcome.reason = 'final-step';
     outcome.say = `'${space.name}' 창의 페이지가 AI 동작 뒤에 마지막 단계 요청을 보내려 해서 막았습니다. 내용을 보시고 직접 진행해 주세요.`;
+  }
+  return { ...run, outcome };
+}
+
+/**
+ * 웹소켓으로 다른 사이트에서 읽은 값을 보내려다 버린 글을 이 결과에 알린다(D16).
+ * 정상 결과였으면 needs_user, cross-site-data로 바꾼다. 글 내용은 넣지 않고 주소만 넣는다.
+ */
+function withSocketData(space: Space, run: Omit<ToolRun, 'space'>): Omit<ToolRun, 'space'> {
+  const dropped = space.socketDataHits.splice(0);
+  if (dropped.length === 0) return run;
+  const outcome: ToolOutcome = { ...run.outcome, data: { ...run.outcome.data, socketDropped: dropped.map(maskSecretText) } };
+  if (outcome.status === 'ok') {
+    outcome.status = 'needs_user';
+    outcome.reason = 'cross-site-data';
+    outcome.say = `'${space.name}' 창의 페이지가 읽은 값을 다른 사이트로 보내려 해서 막았습니다. 보내도 되는 값이면 직접 진행해 주세요.`;
   }
   return { ...run, outcome };
 }

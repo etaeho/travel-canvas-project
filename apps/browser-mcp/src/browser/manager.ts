@@ -111,6 +111,7 @@ export function createBrowserManager(config: Config, deps: TestDeps = {}): Brows
       guard = await installNetworkGuard(ctx, {
         ...(deps.routes ? { routes: deps.routes } : {}),
         ...(deps.siteHandler ? { siteHandler: deps.siteHandler } : {}),
+        ...(deps.socketHandler ? { socketHandler: deps.socketHandler } : {}),
         ...(deps.resolve ? { resolve: deps.resolve } : {}),
         ...(deps.onRequest ? { onRequest: deps.onRequest } : {}),
         ...(deps.upstream ? { upstream: deps.upstream } : {}),
@@ -131,6 +132,14 @@ export function createBrowserManager(config: Config, deps: TestDeps = {}): Brows
           else space.lateFinalStepHits.push(url);
         },
         onLimited: (page, url, reason) => spaceOf(page)?.limitHits.push({ url, reason }),
+        // 웹소켓으로 다른 사이트에서 읽은 값을 보내면 그 글을 버리고 다음 도구 결과로 알린다
+        allowSocketFrame: (page, url, text) => {
+          const space = spaceOf(page);
+          if (!space) return false;
+          if (space.foreignToken(text, [url]) === null) return true;
+          space.socketDataHits.push(url);
+          return false;
+        },
         onBlocked: (page, url, why) => {
           const space = spaceOf(page);
           if (space?.aiActing) space.navBlocks.push({ url, why });

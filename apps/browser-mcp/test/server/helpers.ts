@@ -9,7 +9,7 @@ import { parseConfig, type Config } from '../../src/config';
 import type { RequestEvent, TestDeps } from '../../src/deps';
 import { createNeededServer, type NeededServer } from '../../src/server';
 import { fakeResolve, tempDir } from '../browser/helpers';
-import { buildSiteHandler } from '../sites/index';
+import { buildSiteHandler, buildSocketHandler, type SocketReceived } from '../sites/index';
 
 /** elicitation 요청을 받았을 때 답하는 함수 */
 export type ElicitAnswer = (request: { message: string; requestedSchema: unknown }) => Promise<ElicitResult> | ElicitResult;
@@ -20,6 +20,8 @@ export interface McpHarness {
   config: Config;
   dir: string;
   requests: RequestEvent[];
+  /** 가짜 웹소켓 서버가 받은 글 */
+  socketReceived: SocketReceived[];
   /** 받은 elicitation 요청 */
   elicitations: { message: string; requestedSchema: unknown }[];
   /** 도구를 부른다 */
@@ -49,8 +51,10 @@ export async function startMcp(options: McpHarnessOptions = {}): Promise<McpHarn
     dir,
   );
   const requests: RequestEvent[] = [];
+  const socketReceived: SocketReceived[] = [];
   const needed = createNeededServer(config, {
     siteHandler: buildSiteHandler(),
+    socketHandler: buildSocketHandler(socketReceived),
     resolve: fakeResolve,
     sleep: async () => {},
     onRequest: (event) => requests.push(event),
@@ -79,6 +83,7 @@ export async function startMcp(options: McpHarnessOptions = {}): Promise<McpHarn
     config,
     dir,
     requests,
+    socketReceived,
     elicitations,
     call: async (name, args = {}) => (await client.callTool({ name, arguments: args })) as CallToolResult,
     logLines() {

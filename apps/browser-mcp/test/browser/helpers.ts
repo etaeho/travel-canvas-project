@@ -7,7 +7,7 @@ import { createBrowserManager, type BrowserManager } from '../../src/browser/man
 import type { RequestEvent } from '../../src/browser/network';
 import { parseConfig, type Config } from '../../src/config';
 import type { TestDeps } from '../../src/deps';
-import { buildSiteHandler } from '../sites/index';
+import { buildSiteHandler, buildSocketHandler, type SocketReceived } from '../sites/index';
 
 /** 가짜 이름 풀이. internal.example.test만 내부망으로 풀린다 */
 export const fakeResolve: Resolve = async (host) => {
@@ -21,6 +21,8 @@ export interface Harness {
   config: Config;
   dir: string;
   requests: RequestEvent[];
+  /** 가짜 웹소켓 서버가 받은 글 */
+  socketReceived: SocketReceived[];
   /** 대응표에 답한 요청 수 */
   fulfilled(url: string): number;
   dispose(): Promise<void>;
@@ -40,8 +42,10 @@ export function makeHarness(options: { dir?: string; maxSpaces?: number; deps?: 
     dir,
   );
   const requests: RequestEvent[] = [];
+  const socketReceived: SocketReceived[] = [];
   const manager = createBrowserManager(config, {
     siteHandler: buildSiteHandler(),
+    socketHandler: buildSocketHandler(socketReceived),
     resolve: fakeResolve,
     // 사이트 간격은 가짜 시계로. 기다리지 않는다
     sleep: async () => {},
@@ -53,6 +57,7 @@ export function makeHarness(options: { dir?: string; maxSpaces?: number; deps?: 
     config,
     dir,
     requests,
+    socketReceived,
     fulfilled: (url) => requests.filter((r) => r.url === url && r.outcome === 'fulfilled').length,
     async dispose() {
       await manager.shutdown();

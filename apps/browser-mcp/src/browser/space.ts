@@ -66,6 +66,8 @@ export class Space {
   humanInputSinceAction = false;
   /** AI 동작이 끝난 뒤 지켜보는 동안 끊은 마지막 단계 요청. 다음 도구 결과에 넣고 비운다 */
   lateFinalStepHits: string[] = [];
+  /** 다른 사이트에서 읽은 값이 들어 있어 버린 웹소켓 글의 주소. 다음 도구 결과에 넣고 비운다 */
+  socketDataHits: string[] = [];
   /** read_page가 준 눈에 띄는 값 → 그 값이 나온 사이트들(검수 지적 7) */
   private readonly seenTokens = new Map<string, Set<string>>();
   /** 같은 동작이 거부된 횟수(03의 5절) */
@@ -111,6 +113,8 @@ export class Space {
 
   private attach(page: Page): void {
     this.stack.push(page);
+    // 웹소켓은 검사해서 잇는다. 걸기 전에 연 웹소켓은 문맥 처리가 끊는다
+    void this.guard.routeSocketsOf(page).catch(() => {});
     page.setDefaultTimeout(ACTION_TIMEOUT_MS);
     page.setDefaultNavigationTimeout(ACTION_TIMEOUT_MS);
     // 팝업은 닫지 않고 이 공간의 지금 페이지로 삼는다(로그인 창이 팝업으로 뜨는 사이트)

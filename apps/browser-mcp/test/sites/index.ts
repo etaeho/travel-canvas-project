@@ -8,6 +8,7 @@
 // RouteTable은 넓히지 않는다. 브라우저 관리자(BT07)는 처리 함수를 TestDeps.siteHandler로 받는다.
 import { readFileSync } from 'node:fs';
 import { findRoute, type RouteResponse, type RouteTable } from '@needed/browser-core';
+import type { FakeSocketHandler } from '../../src/deps';
 
 /** 처리 함수가 받는 요청. 머리글 이름은 소문자다 */
 export interface SiteRequest {
@@ -121,5 +122,32 @@ export function buildSiteHandler(routes: RouteTable = buildSiteRoutes()): SiteHa
       }
     }
     return findRoute(routes, request.url);
+  };
+}
+
+/** 가짜 웹소켓 서버가 받은 글 하나 */
+export interface SocketReceived {
+  url: string;
+  message: string;
+}
+
+/** 가짜 웹소켓 서버가 있는 주소. 다른 사이트(other.test)에도 하나 둔다 */
+export const SOCKET_URLS: readonly string[] = ['wss://chat.example.test/echo', 'wss://chat.other.test/echo'];
+
+/**
+ * 가짜 웹소켓 서버. 열리면 "hello"를 보내고, 받은 글을 "echo:"를 붙여 돌려준다.
+ * 받은 글은 received에 남긴다. 목록에 없는 주소는 null(끊는다).
+ */
+export function buildSocketHandler(received: SocketReceived[] = []): FakeSocketHandler {
+  return (request) => {
+    if (!SOCKET_URLS.includes(request.url)) return null;
+    return {
+      onOpen: (send) => send('hello'),
+      onMessage: (message, send) => {
+        const text = typeof message === 'string' ? message : message.toString('utf8');
+        received.push({ url: request.url, message: text });
+        send(`echo:${text}`);
+      },
+    };
   };
 }

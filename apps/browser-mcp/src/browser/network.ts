@@ -8,25 +8,28 @@
 // 3. AI 동작 중인 공간의 문서 요청과 GET이 아닌 요청은 마지막 단계 주소를 더 본다. 걸리면 끊는다.
 //    글자 없는 아이콘 버튼을 누른 동작이면 GET이 아닌 요청을 모두 끊는다.
 // 4. AI 동작 중인 공간의 탭 문서 요청은 사이트 간격을 거친다. 사람이 연 이동은 세지 않는다.
-// 5. 웹소켓은 잇지 않는다. 브라우저가 이름을 다시 풀어 잇기 때문에 검사한 IP로 묶을 수 없다.
+// 5. 웹소켓은 서버가 검사한 IP로 직접 잇고 글을 옮긴다(websocket.ts, D16). 주소 검사는 1과 같다.
+//    공간의 페이지마다 page.routeWebSocket을 건다. 공간이 없는 페이지의 웹소켓은 끊는다.
 // 6. 가짜 사이트 모드에서는 대응표에 있는 것만 답하고 나머지는 끊는다.
 import { lookup } from 'node:dns/promises';
-import type { BrowserContext, Page, Request, Route } from 'playwright';
+import type { BrowserContext, Frame, Page, Request, Route } from 'playwright';
 import { isIP } from 'node:net';
 import {
   classifyUrl,
   findRoute,
   isFinalStepRequest,
   isPrivateAddress,
+  maskSecretText,
   siteOf,
   type RateLimiter,
   type Resolve,
   type RouteResponse,
   type RouteTable,
 } from '@needed/browser-core';
-import type { FakeSiteHandler, RequestEvent, UpstreamFetch, UpstreamResponse } from '../deps';
+import type { FakeSiteHandler, FakeSocketHandler, RequestEvent, UpstreamFetch, UpstreamResponse } from '../deps';
 
 import { createPinnedFetch } from './pinned-fetch';
+import { SOCKET_HARDEN_JS, handleWebSocket } from './websocket';
 
 export type { RequestEvent } from '../deps';
 
@@ -69,6 +72,10 @@ export interface NetworkGuardOptions {
   routes?: RouteTable;
   /** 가짜 사이트 처리 함수. routes보다 먼저 본다 */
   siteHandler?: FakeSiteHandler;
+  /** 가짜 웹소켓 서버(가짜 사이트 모드) */
+  socketHandler?: FakeSocketHandler;
+  /** 페이지가 웹소켓으로 보내는 글을 보내도 되는가. 거짓이면 그 글을 버린다. 없으면 모두 보낸다 */
+  allowSocketFrame?(page: Page, url: string, text: string): boolean;
   /** 이름 → IP. 기본은 운영체제의 이름 풀이 */
   resolve?: Resolve;
   limiter: RateLimiter;
@@ -98,6 +105,8 @@ export interface NetworkGuard {
   pendingNavigations(page: Page): number;
   /** 넘기기를 직접 따라가 답했으면 실제 주소. 아니면 그대로 */
   finalUrlOf(page: Page, url: string): string;
+  /** 이 페이지의 웹소켓을 검사해 잇는다. 공간이 페이지를 맡을 때 부른다 */
+  routeSocketsOf(page: Page): Promise<void>;
 }
 
 /** 운영체제의 이름 풀이 */
@@ -156,6 +165,26 @@ async function cookieHeaderFor(context: BrowserContext, request: Request, url: s
     .join('; ');
 }
 
+/** 주소의 사이트. http(s)·blob이 아니면 null */
+function siteOfUrl(url: string): string | null {
+  try {
+    const parsed = new URL(url.startsWith('blob:') ? url.slice(5) : url);
+    return /^https?:$/.test(parsed.protocol) ? siteOf(parsed.hostname) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** 틀의 사이트. about:blank 같은 틀은 부모를 따른다. 알 수 없으면(data: 등) null */
+function frameSite(frame: Frame): string | null {
+  for (let at: Frame | null = frame; at; at = at.parentFrame()) {
+    const url = at.url();
+    if (url === '' || url.startsWith('about:')) continue;
+    return siteOfUrl(url);
+  }
+  return null;
+}
+
 export async function installNetworkGuard(context: BrowserContext, options: NetworkGuardOptions): Promise<NetworkGuard> {
   const resolve = options.resolve ?? systemResolve;
   const now = options.now ?? Date.now;
@@ -166,6 +195,8 @@ export async function installNetworkGuard(context: BrowserContext, options: Netw
   const upstream = options.upstream ?? createPinnedFetch({ timeoutMs: timeout, isPrivate });
   const pending = new WeakMap<Page, number>();
   const redirected = new WeakMap<Page, Map<string, string>>();
+  /** 브라우저가 보낸 이름(User-Agent). 웹소켓 핸드셰이크에 그대로 붙인다 */
+  let userAgent: string | null = null;
 
   const report = (event: RequestEvent) => options.onRequest?.(event);
 
@@ -317,6 +348,7 @@ export async function installNetworkGuard(context: BrowserContext, options: Netw
       //  - 그 밖(fetch, 그림, 스크립트 등): 끊는다.
       const origin = new URL(url).origin;
       const requestHeaders = await request.allHeaders();
+      userAgent ??= headerOf(requestHeaders, 'user-agent');
       const requestBody = request.postDataBuffer();
       const hopOf = fake
         ? fakeHop(requestHeaders)
@@ -379,15 +411,54 @@ export async function installNetworkGuard(context: BrowserContext, options: Netw
 
   await context.route('**/*', handleRoute);
 
-  // 5. 웹소켓은 잇지 않는다. connectToServer는 브라우저가 이름을 다시 풀어 잇기 때문에
-  //    검사한 IP로 묶을 수 없다(검수 지적 3). 웹소켓을 쓰는 사이트 기능(채팅 등)은 동작하지 않는다.
+  /**
+   * 웹소켓 핸드셰이크 머리글. 브라우저처럼 출처와 쿠키를 붙인다.
+   * Playwright는 웹소켓을 연 틀을 알려 주지 않아 출처는 탭 주소의 것으로 한다. 그래서 탭 안에 다른 사이트의
+   * 틀이 있으면 쿠키를 붙이지 않는다(그 틀이 탭 출처를 빌려 로그인 웹소켓을 여는 일을 막는다).
+   * 다른 사이트로 가는 웹소켓에는 SameSite=None 쿠키만 붙인다.
+   */
+  async function socketHeaders(page: Page, url: string): Promise<Record<string, string>> {
+    const headers: Record<string, string> = {};
+    if (userAgent) headers['user-agent'] = userAgent;
+    const top = page.url();
+    const topSite = siteOfUrl(top);
+    if (topSite === null) return headers;
+    headers['origin'] = new URL(top.startsWith('blob:') ? top.slice(5) : top).origin;
+    if (page.frames().some((frame) => frameSite(frame) !== topSite)) return headers;
+    const httpUrl = url.replace(/^ws/i, 'http');
+    const crossSite = siteOfUrl(httpUrl) !== topSite;
+    const cookie = (await context.cookies(httpUrl))
+      .filter((c) => !crossSite || c.sameSite === 'None')
+      .map((c) => `${c.name}=${c.value}`)
+      .join('; ');
+    if (cookie) headers['cookie'] = cookie;
+    return headers;
+  }
+
+  // 공간이 없는 페이지의 웹소켓은 끊는다. 공간의 페이지는 routeSocketsOf로 건 처리가 먼저 받는다
   await context.routeWebSocket(/.*/, async (ws) => {
-    report({ url: ws.url(), method: 'GET', resourceType: 'websocket', outcome: 'aborted', why: fake ? 'missing' : 'websocket' });
+    report({ url: maskSecretText(ws.url()), method: 'GET', resourceType: 'websocket', outcome: 'aborted', why: 'no-space' });
     await ws.close({ code: 1008, reason: 'blocked' }).catch(() => {});
   });
+  // 흉내 웹소켓의 직접 잇기를 막는다. 흉내 스크립트 다음에 돈다
+  await context.addInitScript(SOCKET_HARDEN_JS);
+
+  const socketOptions = {
+    fake,
+    ...(options.socketHandler ? { socketHandler: options.socketHandler } : {}),
+    checkHost,
+    isPrivate,
+    limiter: options.limiter,
+    isAiActing: options.isAiActing,
+    allowFrame: (page: Page, url: string, text: string) => options.allowSocketFrame?.(page, url, text) ?? true,
+    headers: socketHeaders,
+    report,
+    timeoutMs: timeout,
+  };
 
   return {
     pendingNavigations: (page) => pending.get(page) ?? 0,
     finalUrlOf: (page, url) => redirected.get(page)?.get(url) ?? url,
+    routeSocketsOf: (page) => page.routeWebSocket(/.*/, (ws) => handleWebSocket(ws, page, socketOptions)),
   };
 }
