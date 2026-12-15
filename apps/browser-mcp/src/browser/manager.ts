@@ -1,7 +1,8 @@
 // 브라우저 관리자(04의 5절, 05의 4-9절).
 // 영구 프로필로 Chromium을 띄우고 AI 공간(창)을 열고 닫는다.
 // 브라우저는 처음 openSpace에서 띄운다. 잠금은 그때 잡고 shutdown에서 푼다.
-// 브라우저 정보를 꾸미지 않는다. 자동화 표시를 지우는 인자, 프록시를 넣지 않는다.
+// 브라우저 정보를 꾸미지 않는다. 자동화 표시를 지우는 인자를 넣지 않는다.
+// 바깥 프록시는 쓰지 않는다. 브라우저는 우리가 띄운 막는 프록시로만 나갈 수 있고, 그 프록시는 모두 거절한다(D17, G15).
 import { mkdirSync } from 'node:fs';
 import { chromium, type BrowserContext } from 'playwright';
 import { createRateLimiter, type RateLimiter } from '@needed/browser-core';
@@ -10,6 +11,7 @@ import type { TestDeps } from '../deps';
 import { acquireProfileLock, type ProfileLock } from '../lock';
 import { ToolError } from '../types';
 import { HUMAN_INPUT_BINDING, PAGE_MEMORY_JS } from '../page/scripts';
+import { lockdownArgs, startBlockingProxy, type BlockingProxy } from './blocking-proxy';
 import { installNetworkGuard, type NetworkGuard } from './network';
 import { Space, type SpaceState } from './space';
 
@@ -72,6 +74,8 @@ export function createBrowserManager(config: Config, deps: TestDeps = {}): Brows
   let lock: ProfileLock | null = null;
   let context: BrowserContext | null = null;
   let guard: NetworkGuard | null = null;
+  /** 지금 브라우저의 막는 프록시. 문맥과 함께 닫는다 */
+  let proxy: BlockingProxy | null = null;
   let launching: Promise<BrowserContext> | null = null;
   /** 띄울 때 생긴 빈 페이지. 첫 공간이 쓴다 */
   let spare: import('playwright').Page | null = null;
@@ -86,6 +90,8 @@ export function createBrowserManager(config: Config, deps: TestDeps = {}): Brows
   async function launch(): Promise<BrowserContext> {
     lock ??= acquireProfileLock(config.lockFile);
     mkdirSync(config.profileDir, { recursive: true, mode: 0o700 });
+    // route를 거치지 않는 연결(워커 웹소켓, 공유 워커 fetch, 미리 잇기)은 이 프록시로만 나가고 모두 거절된다
+    const ownProxy = await startBlockingProxy((event) => deps.onRequest?.(event));
     let ctx: BrowserContext;
     try {
       ctx = await chromium.launchPersistentContext(config.profileDir, {
@@ -95,9 +101,11 @@ export function createBrowserManager(config: Config, deps: TestDeps = {}): Brows
         locale: 'ko-KR',
         // 서비스 워커는 요청 가로채기를 거치지 않고 요청을 보낼 수 있다
         serviceWorkers: 'block',
+        args: lockdownArgs(ownProxy.server),
         ...(deps.executablePath ? { executablePath: deps.executablePath } : {}),
       });
     } catch (error) {
+      await ownProxy.close();
       throw launchError(error);
     }
     try {
@@ -147,19 +155,23 @@ export function createBrowserManager(config: Config, deps: TestDeps = {}): Brows
       });
     } catch (error) {
       await ctx.close().catch(() => {});
+      await ownProxy.close();
       throw error;
     }
     ctx.on('close', () => {
+      void ownProxy.close();
       if (context !== ctx) return;
       context = null;
       guard = null;
       spare = null;
+      proxy = null;
       if (closingOurselves) return;
       // 사용자가 브라우저 전체를 닫았다. 다음 openSpace에서 다시 띄운다
       for (const space of openSpaces()) space.markClosed('closed-by-user');
     });
     spare = ctx.pages().find((p) => p.url() === 'about:blank') ?? null;
     context = ctx;
+    proxy = ownProxy;
     return ctx;
   }
 
@@ -183,6 +195,8 @@ export function createBrowserManager(config: Config, deps: TestDeps = {}): Brows
       context = null;
       guard = null;
       spare = null;
+      await proxy?.close();
+      proxy = null;
     }
   }
 

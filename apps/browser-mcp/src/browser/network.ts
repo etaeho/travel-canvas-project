@@ -11,6 +11,8 @@
 // 5. 웹소켓은 서버가 검사한 IP로 직접 잇고 글을 옮긴다(websocket.ts, D16). 주소 검사는 1과 같다.
 //    공간의 페이지마다 page.routeWebSocket을 건다. 공간이 없는 페이지의 웹소켓은 끊는다.
 // 6. 가짜 사이트 모드에서는 대응표에 있는 것만 답하고 나머지는 끊는다.
+// 7. 이 둘(route, routeWebSocket)을 거치지 않는 연결(워커 웹소켓, 공유 워커 fetch, 미리 잇기)은
+//    막는 프록시로만 나가고 모두 거절된다(blocking-proxy.ts, D17).
 import { lookup } from 'node:dns/promises';
 import type { BrowserContext, Frame, Page, Request, Route } from 'playwright';
 import { isIP } from 'node:net';
