@@ -33,7 +33,7 @@
 | BT11 | MCP 서버와 도구 등록 | 완료 | 서버 | 2026-12-15 | `npm test --workspace @needed/browser-mcp -- server` 26개 통과(새 시험 25 + BT05의 1). 전체 159개 통과. `typecheck` 통과 | 커밋 65d64be. 아래 "단위별 메모" BT11 |
 | BT12 | 사람에게 묻기(elicitation과 대기 결과) | 완료 | 서버 | 2026-12-15 | `npm test --workspace @needed/browser-mcp -- ask server` 41개 통과(새 시험 15). 전체 174개 통과. `typecheck` 통과 | 커밋 2dd5300. 아래 "단위별 메모" BT12 |
 | BT13 | 비밀값 끝까지 시험과 예약 시나리오 | 완료 | 검수 | 2026-12-15 | `npm test --workspace @needed/browser-mcp -- e2e` 10개 통과. 전체 184개 통과. `typecheck` 통과. 새는 곳 없음 | 커밋 561fb2b. 아래 "단위별 메모" BT13 |
-| BT14 | 실행 진입점, 빌드, 설치 안내 | 완료 | 서버 | 2026-12-15 | `npm run build` 통과. `npm test --workspace @needed/browser-mcp -- stdio` 5개 통과. 루트 `npm test` 통과(`browser-mcp` 189). `typecheck` 통과 | 아래 "단위별 메모" BT14 |
+| BT14 | 실행 진입점, 빌드, 설치 안내 | 완료 | 서버 | 2026-12-15 | `npm run build` 통과. `npm test --workspace @needed/browser-mcp -- stdio` 5개 통과. 루트 `npm test` 통과(`browser-mcp` 189). `typecheck` 통과 | 커밋 9979858. 아래 "단위별 메모" BT14 |
 | BT15 | 데스크톱 앱 묶음(MCPB) | 대기 | 서버 | | | 사람이 MCPB 배포·서명을 정해야 시작 |
 | BT16 | 사람 컴퓨터에서 붙여 보기 | 대기 | 총괄 | | | 사람이 User-Agent를 정해야 시작 |
 
