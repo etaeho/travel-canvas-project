@@ -36,6 +36,11 @@ export async function typeText(space: Space, ref: string, text: string, clear: b
     const kind = classifyField(el);
     if (kind === 'secret') return await outcome(space, 'refused', 'secret-field', { say: SAY.secret(fieldName(el)) });
     if (kind === 'file') return await outcome(space, 'refused', 'file-input');
+    // 다른 사이트에서 읽은 값을 이 사이트(또는 폼을 보낼 사이트)에 쓰지 않는다(검수 지적 7)
+    const targets = [space.currentUrl(), ...(el.form?.action ? [el.form.action] : [])];
+    if (space.foreignToken(text, targets) !== null) {
+      return await outcome(space, 'needs_user', 'cross-site-data', { say: SAY.crossSiteText(space) });
+    }
 
     // 5. 초점을 두고, 초점 요소가 그 칸인지 다시 본 뒤 쓴다
     const locator = await locatorOf(space, el);

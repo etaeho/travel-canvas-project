@@ -18,6 +18,7 @@ const NEXT_STEP: Partial<Record<ReasonCode, string>> = {
   'final-step': 'ask_user(kind: final-step)로 사용자에게 이 버튼을 눌러 달라고 하세요. 대신 누르지 마세요.',
   logout: 'ask_user(kind: confirm)로 사용자에게 부탁하세요. 대신 하지 마세요.',
   'waiting-for-user': '위 문장을 사용자에게 그대로 전하고, 사용자가 마쳤다고 하면 read_page로 확인하세요.',
+  'cross-site-data': '위 문장을 사용자에게 그대로 전하세요. 값을 바꿔 쓰거나 나눠 보내 피하지 마세요.',
   'secret-field': '이 칸은 사용자에게 맡기세요.',
   'card-number-text': '카드 번호는 사용자에게 맡기세요.',
   'space-limit': 'space_list로 보고 안 쓰는 공간을 space_close로 닫으세요.',

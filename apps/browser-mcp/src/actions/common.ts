@@ -28,6 +28,9 @@ export const SAY = {
   privateAddress: () => '내부망 주소라 열 수 없습니다.',
   scheme: () => 'http, https 주소만 열 수 있습니다.',
   download: () => '내려받기는 하지 않습니다.',
+  crossSiteUrl: (space: Space) =>
+    `'${space.name}' 창에서 읽은 값이 다른 사이트로 가는 주소에 들어 있습니다. 보내도 되는 값이면 그 주소를 직접 열어 주세요.`,
+  crossSiteText: (space: Space) => `'${space.name}' 창에서 읽은 값을 다른 사이트의 칸에 쓰려 했습니다. 보내도 되는 값이면 직접 입력해 주세요.`,
   windowClosed: (space: Space) => `'${space.name}' 창이 닫혔습니다. 계속하려면 새 공간을 여세요.`,
 } as const;
 

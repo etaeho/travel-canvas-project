@@ -17,6 +17,10 @@ export async function navigate(space: Space, url: string, limiter: RateLimiter):
     if (cls === 'final-step') {
       return await outcome(space, 'needs_user', 'final-step', { say: SAY.finalStepPage(space), data: { stoppedAt: url } });
     }
+    // 다른 사이트에서 읽은 값을 주소에 담아 보내지 않는다(검수 지적 7)
+    if (space.foreignToken(url, [url]) !== null) {
+      return await outcome(space, 'needs_user', 'cross-site-data', { say: SAY.crossSiteUrl(space) });
+    }
     // 2. 쉬는 사이트
     const host = new URL(url).hostname.toLowerCase();
     if (limiter.isBlocked(host)) {

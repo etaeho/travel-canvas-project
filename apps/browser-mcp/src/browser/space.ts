@@ -1,5 +1,6 @@
 // AI 공간(05의 2-2절). 공간 하나 = 창 하나 = 페이지 하나(팝업이면 팝업).
 import type { Dialog, Page } from 'playwright';
+import { containsToken, distinctiveTokens, siteOf } from '@needed/browser-core';
 import type { LimitReason, NetworkGuard } from './network';
 
 export type SpaceState = 'open' | 'closed-by-user' | 'closed';
@@ -33,6 +34,9 @@ export interface SpaceInit {
   dialogsToUser?: boolean;
 }
 
+/** 공간마다 기억하는 read_page 값의 수. 넘으면 오래된 것부터 잊는다 */
+export const MAX_SEEN_TOKENS = 5_000;
+
 /** 알림 창이 아직 열려 있는지 볼 때 기다리는 시간 */
 const DIALOG_PROBE_MS = 500;
 
@@ -62,6 +66,8 @@ export class Space {
   humanInputSinceAction = false;
   /** AI 동작이 끝난 뒤 지켜보는 동안 끊은 마지막 단계 요청. 다음 도구 결과에 넣고 비운다 */
   lateFinalStepHits: string[] = [];
+  /** read_page가 준 눈에 띄는 값 → 그 값이 나온 사이트들(검수 지적 7) */
+  private readonly seenTokens = new Map<string, Set<string>>();
   /** 같은 동작이 거부된 횟수(03의 5절) */
   repeatedRefusals: { key: string; count: number } | null = null;
   /** AI 동작 중 사이트 간격·하루 한도·쉬는 사이트로 끊은 이동 */
@@ -174,6 +180,46 @@ export class Space {
     ]);
     if (ran) this.pendingDialog = null;
     return !ran;
+  }
+
+  /** read_page가 준 글에서 눈에 띄는 값을 고르고, 나온 사이트와 함께 기억한다 */
+  rememberTokens(url: string, texts: readonly string[]): void {
+    let site: string;
+    try {
+      site = siteOf(new URL(url).hostname);
+    } catch {
+      return;
+    }
+    for (const text of texts) {
+      for (const token of distinctiveTokens(text)) {
+        const sites = this.seenTokens.get(token) ?? new Set<string>();
+        sites.add(site);
+        this.seenTokens.delete(token);
+        this.seenTokens.set(token, sites);
+      }
+    }
+    while (this.seenTokens.size > MAX_SEEN_TOKENS) {
+      const oldest = this.seenTokens.keys().next().value;
+      if (oldest === undefined) break;
+      this.seenTokens.delete(oldest);
+    }
+  }
+
+  /**
+   * 다른 사이트에서 읽은 값이 글에 들어 있는가. 들어 있으면 그 값.
+   * targets: 글이 갈 사이트들(주소의 사이트, 폼을 보낼 사이트). 그 값이 이 사이트들에서도 나왔으면 괜찮다.
+   */
+  foreignToken(text: string, targetUrls: readonly string[]): string | null {
+    const sites = new Set<string>();
+    for (const url of targetUrls) {
+      try {
+        sites.add(siteOf(new URL(url).hostname));
+      } catch {
+        // 주소가 아니면 넘어간다
+      }
+    }
+    const foreign = [...this.seenTokens].filter(([, from]) => [...sites].some((site) => !from.has(site))).map(([token]) => token);
+    return containsToken(text, foreign);
   }
 
   markClosed(state: Exclude<SpaceState, 'open'>): void {

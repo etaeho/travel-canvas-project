@@ -138,6 +138,8 @@ export async function readPage(space: Space, options: { maxChars?: number } = {}
   const captcha = detectCaptcha(visible, html);
 
   space.refs = { url, items: new Map(kept.map((el, i) => [`e${i + 1}`, fingerprintOf(el)])) };
+  // 다른 사이트로 흘려보내기를 찾으려고 눈에 띄는 값을 기억한다(검수 지적 7)
+  space.rememberTokens(url, [url, title, masked, ...elements.flatMap((e) => [e.text, e.value ?? '', e.href ?? ''])]);
   space.touch();
   return {
     url,

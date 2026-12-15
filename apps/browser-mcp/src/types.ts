@@ -9,6 +9,7 @@ export type ReasonCode =
   | 'final-step'
   | 'logout'
   | 'waiting-for-user'
+  | 'cross-site-data'
   // refused
   | 'secret-field'
   | 'card-number-text'

@@ -28,3 +28,4 @@ export { isCardField, splitCardInputs } from './fields';
 export { MASK, looksLikeCardNumber, maskSecretText } from './secrets';
 export { FINAL_STEP_WORDS, checkFinalStep, isFinalStepRequest, isIconOnly } from './final-step';
 export type { FinalStepCheck } from './final-step';
+export { MIN_TOKEN_CHARS, containsToken, distinctiveTokens } from './taint';
