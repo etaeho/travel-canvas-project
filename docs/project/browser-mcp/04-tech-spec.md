@@ -350,7 +350,9 @@ command = "node"
 args = ["<저장소>/apps/browser-mcp/dist/index.js"]
 ```
 
-**[확인 필요]** Codex의 `codex mcp add` 명령 모양. BT14에서 확인하고 안내문에 넣는다.
+**[확인 필요]** Codex의 `config.toml` 모양과 `codex mcp add` 명령. BT14 때(2026-12-15) 이 환경에 Codex가 없고 바깥 문서도 볼 수 없어 확인하지 못했다. 안내문에는 `config.toml` 방식만 넣고 "아직 확인하지 못했다"고 적었다. BT16에서 사람 컴퓨터의 `codex mcp --help`로 확인한다.
+
+Claude Code의 `claude mcp add [options] <name> <commandOrUrl> [args...]` 모양과 `--scope user`는 이 환경의 `claude mcp add --help`로 확인했다(BT14).
 
 npm에 올려 `npx needed-browser`로 부르는 것은 외부 공개라 사람이 정한다(05의 9절). 그 전에는 저장소 경로로 부른다.
 
