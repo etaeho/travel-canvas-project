@@ -285,6 +285,8 @@ function isPrivateV6(g: number[]): boolean {
   if (g0 === 0x64 && g1 === 0xff9b && g2 === 0 && g3 === 0 && g4 === 0 && g5 === 0) {
     return isPrivateV4(embedded()); // NAT64
   }
+  if (g0 === 0x64 && g1 === 0xff9b && g2 === 1) return true; // 지역용 NAT64(64:ff9b:1::/48). 내부망으로 이어진다
+  if (g0 === 0x100 && g1 === 0 && g2 === 0 && g3 === 0) return true; // 버리는 주소(100::/64)
   if (g0 === 0x2002) return isPrivateV4([g1 >> 8, g1 & 0xff, g2 >> 8, g2 & 0xff]); // 6to4
   if ((g0 & 0xfe00) === 0xfc00) return true; // 고유 로컬(사설)
   if ((g0 & 0xffc0) === 0xfe80) return true; // 링크 로컬

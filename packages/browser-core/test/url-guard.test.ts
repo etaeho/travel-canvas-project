@@ -266,3 +266,14 @@ describe('checkResolvedHost', () => {
     expect(await checkResolvedHost('localhost', resolve)).toEqual({ ok: false, reason: 'private-address' });
   });
 });
+
+describe('isPrivateAddress: IPv6 예약 대역(검수 지적 8)', () => {
+  it.each(['64:ff9b:1::1', '64:ff9b:1:abcd::8.8.8.8', '64:ff9b:1:ffff:ffff:ffff:ffff:ffff', '100::1', '100::ffff:ffff:ffff:ffff'])('%s → 참', (ip) => {
+    expect(isPrivateAddress(ip)).toBe(true);
+  });
+
+  it('64:ff9b::(공개 NAT64)는 담긴 IPv4로 판단한다. 100:0:0:1::은 대역 밖이다', () => {
+    expect(isPrivateAddress('64:ff9b::8.8.8.8')).toBe(false);
+    expect(isPrivateAddress('100:0:0:1::1')).toBe(false);
+  });
+});
