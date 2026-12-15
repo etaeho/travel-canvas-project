@@ -2,7 +2,8 @@
 import { checkFinalStep, classifyField, classifyUrl, isIconOnly, type ElementInfo, type RateLimiter } from '@needed/browser-core';
 import type { Space } from '../browser/space';
 import { openPage } from '../page/read';
-import { inspectOne, settled } from '../page/scripts';
+import { randomBytes } from 'node:crypto';
+import { elementPaths, inspectOne, settled } from '../page/scripts';
 import { ToolError, type ToolOutcome } from '../types';
 import {
   SAY,
@@ -16,6 +17,35 @@ import {
   sameElement,
   submitsForm,
 } from './common';
+
+/**
+ * 누르는 동안만 거는 지킴(검수 지적 10). 확인한 요소(path)가 아닌 곳에 사람이 아닌 우리 누르기가 닿으면
+ * 이벤트를 막는다(기본 동작과 페이지 처리기 모두). 확인과 누르기 사이에 페이지가 요소를 바꿔치기해도
+ * 바뀐 요소는 눌리지 않는다. 인자: { path, key }. key 이름의 함수가 지킴을 풀고 막았는지 준다.
+ */
+const CLICK_GUARD_JS = `(arg) => {
+  const target = document.evaluate(arg.path, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null).singleNodeValue;
+  let hit = false;
+  const TYPES = ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'auxclick', 'dblclick', 'contextmenu'];
+  const guard = (e) => {
+    if (!e.isTrusted) return;
+    const t = e.target;
+    if (target && t && (t === target || (t.nodeType === 1 && target.contains(t)))) return;
+    hit = true;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  };
+  for (const type of TYPES) window.addEventListener(type, guard, true);
+  Object.defineProperty(window, arg.key, {
+    configurable: true,
+    value: () => {
+      for (const type of TYPES) window.removeEventListener(type, guard, true);
+      delete window[arg.key];
+      return hit;
+    },
+  });
+  return !!target;
+}`;
 
 /** 버튼 이름. 사용자에게 보일 문장에 쓴다 */
 export function buttonName(el: ElementInfo): string {
@@ -67,12 +97,23 @@ export async function click(space: Space, ref: string, limiter: RateLimiter): Pr
     }
 
     const before = { page: space.page, url: space.currentUrl() };
+    // 누르는 동안 확인한 요소가 아닌 곳에 닿는 누르기를 막는다(바꿔치기)
+    const path = (await elementPaths(page, [el]))?.[0];
+    const key = `_${randomBytes(8).toString('hex')}`;
+    if (!path || !(await page.evaluate<boolean>(`(${CLICK_GUARD_JS})(${JSON.stringify({ path, key })})`))) {
+      throw new ToolError('stale-ref', '누를 요소를 다시 찾지 못했습니다. 페이지를 다시 읽으세요.');
+    }
+
     // 글자 없는 아이콘 버튼은 무엇을 하는지 알 수 없다. 누른 뒤 GET이 아닌 요청이 나가면 마지막 단계로 본다
     const stopped = await runAiAction(
       space,
       limiter,
       async () => {
         await page.mouse.click(x, y);
+        const swapped = await page
+          .evaluate<boolean>(`(() => { const f = window[${JSON.stringify(key)}]; return typeof f === 'function' ? f() : false; })()`)
+          .catch(() => false);
+        if (swapped) throw new ToolError('stale-ref', '누르는 사이 그 자리의 요소가 바뀌어 누르지 않았습니다. 페이지를 다시 읽으세요.');
       },
       { strictNonGet: isIconOnly(el) },
     );

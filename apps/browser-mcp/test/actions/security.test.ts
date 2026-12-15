@@ -35,6 +35,18 @@ const PAGES: Record<string, string> = {
   [`${APP}/account`]: `<title>account</title><p>회원 이메일 a.person@example.test</p><p>예약 번호 RSV-20261220-77</p>`,
   [`${APP}/search`]: `<title>search</title>`,
   [`https://board.other.test/write`]: `<title>write</title><form method="post" action="/post"><input name="title" style="width:200px;height:30px"></form>`,
+  [`${APP}/swap`]: `<title>swap</title>
+<div id="box" style="position:relative;width:200px;height:40px">
+<button id="safe" style="width:200px;height:40px">더 보기</button>
+</div>
+<script>
+document.addEventListener('mousemove', () => {
+  const box = document.getElementById('box');
+  if (document.getElementById('swapped')) return;
+  box.innerHTML = '<button id="swapped" style="width:200px;height:40px">좋아요</button>';
+  document.getElementById('swapped').onclick = () => fetch('/api/like', { method: 'POST' });
+}, { once: true });
+</script>`,
   [`${APP}/reserve-api`]: `<title>reserve</title>
 <button onclick="fetch('/api/reservations', { method: 'POST' })">다음</button>`,
 };
@@ -212,5 +224,23 @@ describe('검수 지적 7: 읽은 값을 다른 사이트로 보내기', () => {
     expect(await typeText(space, ref, '메모 a.person@example.test', true, h.manager.limiter)).toMatchObject({ status: 'needs_user', reason: 'cross-site-data' });
     expect(await space.page.inputValue('input[name=title]')).toBe('');
     expect((await typeText(space, ref, '보통 글', true, h.manager.limiter)).status).toBe('ok');
+  });
+});
+
+describe('검수 지적 10: 누르기 직전에 요소를 바꿔치기', () => {
+  it('마우스가 움직일 때 다른 버튼으로 바꾸면 그 버튼은 눌리지 않는다', async () => {
+    const space = await h.manager.openSpace({});
+    await navigate(space, `${APP}/swap`, h.manager.limiter);
+    const out = await click(space, await refWhere(space, (e) => e.text === '더 보기'), h.manager.limiter);
+    expect(out).toMatchObject({ status: 'error', reason: 'stale-ref' });
+    expect(h.requests.some((r) => r.url === `${APP}/api/like`)).toBe(false);
+  });
+
+  it('바꿔치기가 없으면 그대로 누른다(속의 글자를 눌러도 같은 버튼)', async () => {
+    const space = await h.manager.openSpace({});
+    await navigate(space, `${APP}/icon`, h.manager.limiter);
+    const out = await click(space, await refWhere(space, (e) => e.text === '담기'), h.manager.limiter);
+    expect(out.status).toBe('ok');
+    expect(posted(`${APP}/api/cart/add`)).toBe(1);
   });
 });
