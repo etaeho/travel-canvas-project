@@ -105,6 +105,7 @@ export function createBrowserManager(config: Config, deps: TestDeps = {}): Brows
         ...(deps.siteHandler ? { siteHandler: deps.siteHandler } : {}),
         ...(deps.resolve ? { resolve: deps.resolve } : {}),
         ...(deps.onRequest ? { onRequest: deps.onRequest } : {}),
+        ...(deps.upstream ? { upstream: deps.upstream } : {}),
         limiter,
         now,
         isAiActing: (page) => spaceOf(page)?.aiActing ?? false,

@@ -22,6 +22,26 @@ export interface RequestEvent {
   why?: string;
 }
 
+/** 바깥 네트워크로 보내는 요청 하나. 넘기기는 따라가지 않는다 */
+export interface UpstreamRequest {
+  url: string;
+  method: string;
+  headers: Readonly<Record<string, string>>;
+  body: Buffer | null;
+  /** 이름 풀이로 검사를 마친 IP. 이 주소로만 잇는다 */
+  address: string;
+}
+
+/** 바깥에서 받은 응답. 머리글은 받은 순서대로(Set-Cookie가 여럿일 수 있다) */
+export interface UpstreamResponse {
+  status: number;
+  headers: [string, string][];
+  body: Buffer;
+}
+
+/** 바깥 가져오기. 기본은 검사한 IP로만 잇는 가져오기다 */
+export type UpstreamFetch = (request: UpstreamRequest) => Promise<UpstreamResponse>;
+
 export interface TestDeps {
   /** 가짜 사이트. 주면 바깥으로 나가지 않는다 */
   routes?: RouteTable;
@@ -29,6 +49,8 @@ export interface TestDeps {
   siteHandler?: FakeSiteHandler;
   /** 가짜 이름 풀이 */
   resolve?: Resolve;
+  /** 바깥 네트워크 모드의 가져오기를 바꾼다. 가짜 사이트(routes, siteHandler)가 없을 때만 쓴다 */
+  upstream?: UpstreamFetch;
   /** 가짜 시계 */
   now?: () => number;
   sleep?: (ms: number) => Promise<void>;
