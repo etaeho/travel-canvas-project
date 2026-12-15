@@ -49,6 +49,11 @@ export interface TestDeps {
   siteHandler?: FakeSiteHandler;
   /** 가짜 이름 풀이 */
   resolve?: Resolve;
+  /**
+   * 내부망 IP 판단을 바꾼다. 127.0.0.1에 띄운 시험 서버를 바깥 주소처럼 쓰려고 넣는다.
+   * 주소 글자 검사(classifyUrl)는 바꾸지 않는다. 이름을 푼 IP와 이은 상대 주소에만 쓴다
+   */
+  isPrivateAddress?: (ip: string) => boolean;
   /** 바깥 네트워크 모드의 가져오기를 바꾼다. 가짜 사이트(routes, siteHandler)가 없을 때만 쓴다 */
   upstream?: UpstreamFetch;
   /** 가짜 시계 */

@@ -1,5 +1,6 @@
 // 모든 요청 검사(04의 5-1절). 끌 수 없다.
 // 1. 모든 요청: 내부망·스킴 검사와 이름 풀이 검사(30초 기억). 사람이 연 요청도 같다.
+//    바깥 가져오기는 검사한 IP로만 잇는다(pinned-fetch.ts). 이름을 다시 풀지 않는다.
 // 2. 넘기기는 직접 따라가며 넘길 곳마다 1을 다시 한다. route.continue()는 쓰지 않는다.
 //    (route.fulfill로 3xx를 주면 Chromium은 넘긴 곳 요청을 가로채기에 넘기지 않고 바로 보낸다. 2026-12-15 확인)
 //    같은 출처 안에서만 따라간다. 다른 출처로 넘기면 문서 요청은 옮기는 짧은 페이지로 답하고(브라우저가
@@ -7,21 +8,25 @@
 // 3. AI 동작 중인 공간의 문서 요청과 GET이 아닌 요청은 마지막 단계 주소를 더 본다. 걸리면 끊는다.
 //    글자 없는 아이콘 버튼을 누른 동작이면 GET이 아닌 요청을 모두 끊는다.
 // 4. AI 동작 중인 공간의 탭 문서 요청은 사이트 간격을 거친다. 사람이 연 이동은 세지 않는다.
-// 5. 웹소켓은 1만 본다. 가짜 사이트 모드에서는 잇지 않는다.
+// 5. 웹소켓은 잇지 않는다. 브라우저가 이름을 다시 풀어 잇기 때문에 검사한 IP로 묶을 수 없다.
 // 6. 가짜 사이트 모드에서는 대응표에 있는 것만 답하고 나머지는 끊는다.
 import { lookup } from 'node:dns/promises';
 import type { BrowserContext, Page, Request, Route } from 'playwright';
+import { isIP } from 'node:net';
 import {
-  checkResolvedHost,
   classifyUrl,
   findRoute,
   isFinalStepRequest,
+  isPrivateAddress,
+  siteOf,
   type RateLimiter,
   type Resolve,
   type RouteResponse,
   type RouteTable,
 } from '@needed/browser-core';
 import type { FakeSiteHandler, RequestEvent, UpstreamFetch, UpstreamResponse } from '../deps';
+
+import { createPinnedFetch } from './pinned-fetch';
 
 export type { RequestEvent } from '../deps';
 
@@ -80,6 +85,8 @@ export interface NetworkGuardOptions {
   onRequest?: (event: RequestEvent) => void;
   /** 바깥 가져오기를 바꾼다(시험 전용) */
   upstream?: UpstreamFetch;
+  /** 이름을 푼 IP가 내부망인가(시험 전용으로 바꾼다) */
+  isPrivateAddress?: (ip: string) => boolean;
   now?: () => number;
   timeoutMs?: number;
 }
@@ -121,30 +128,69 @@ function pageOf(request: Request): Page | null {
   }
 }
 
+/**
+ * 요청에 붙일 쿠키 머리글. 브라우저 문맥의 쿠키 가운데 이 주소에 맞는 것.
+ * 다른 사이트에서 보낸 요청이면 SameSite=None만, 탭 이동(GET)이면 Lax도 붙인다.
+ * 브라우저가 붙인 Sec-Fetch-Site를 먼저 보고, 없으면(http 주소) 틀의 주소와 사이트를 견준다.
+ */
+async function cookieHeaderFor(context: BrowserContext, request: Request, url: string, headers: Record<string, string>): Promise<string> {
+  const fetchSite = headerOf(headers, 'sec-fetch-site');
+  let crossSite: boolean;
+  if (fetchSite !== null) crossSite = fetchSite === 'cross-site';
+  else {
+    let from = '';
+    try {
+      from = request.frame().url();
+    } catch {
+      from = '';
+    }
+    crossSite = /^https?:/i.test(from) && siteOf(new URL(from).hostname) !== siteOf(new URL(url).hostname);
+  }
+  const topLevelGet = request.isNavigationRequest() && request.resourceType() === 'document' && request.method().toUpperCase() === 'GET';
+  const cookies = await context.cookies(url);
+  return cookies
+    .filter((c) => !crossSite || c.sameSite === 'None' || (c.sameSite === 'Lax' && topLevelGet))
+    .map((c) => `${c.name}=${c.value}`)
+    .join('; ');
+}
+
 export async function installNetworkGuard(context: BrowserContext, options: NetworkGuardOptions): Promise<NetworkGuard> {
   const resolve = options.resolve ?? systemResolve;
   const now = options.now ?? Date.now;
   const timeout = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const fake = options.siteHandler !== undefined || options.routes !== undefined;
-  const dnsCache = new Map<string, { ok: boolean; at: number }>();
+  const dnsCache = new Map<string, { address: string | null; at: number }>();
+  const isPrivate = options.isPrivateAddress ?? isPrivateAddress;
+  const upstream = options.upstream ?? createPinnedFetch({ timeoutMs: timeout, isPrivate });
   const pending = new WeakMap<Page, number>();
   const redirected = new WeakMap<Page, Map<string, string>>();
 
   const report = (event: RequestEvent) => options.onRequest?.(event);
 
-  /** 1. 내부망·스킴 검사와 이름 풀이 검사 */
-  async function allowedHost(url: string): Promise<boolean> {
+  /**
+   * 1. 내부망·스킴 검사와 이름 풀이 검사. 통과하면 이을 IP를 준다(가짜 사이트 모드에서도 같다).
+   * 바깥 가져오기는 이 IP로만 잇는다. 이름을 다시 풀면 그사이 답이 바뀔 수 있어서다(검수 지적 3).
+   */
+  async function checkHost(url: string): Promise<string | null> {
     const cls = classifyUrl(url);
-    if (cls === 'scheme' || cls === 'private-address' || cls === 'bad-url') return false;
-    const host = new URL(url).hostname.toLowerCase();
-    const hit = dnsCache.get(host);
-    if (hit && now() - hit.at < RESOLVE_CACHE_MS) return hit.ok;
-    const check = await checkResolvedHost(host, resolve);
+    if (cls === 'scheme' || cls === 'private-address' || cls === 'bad-url') return null;
     // 로그인 호스트 같은 뜻 검사는 여기서 하지 않는다. 내부망만 본다
-    const ok = check.ok || check.reason === 'blocked-host' || check.reason === 'blocked-path';
-    dnsCache.set(host, { ok, at: now() });
-    return ok;
+    const host = new URL(url).hostname.toLowerCase().replace(/^\[(.*)\]$/, '$1');
+    if (isIP(host)) return isPrivate(host) ? null : host;
+    const hit = dnsCache.get(host);
+    if (hit && now() - hit.at < RESOLVE_CACHE_MS) return hit.address;
+    let address: string | null = null;
+    try {
+      const addresses = await resolve(host);
+      if (addresses.length > 0 && !addresses.some((ip) => isPrivate(ip))) address = addresses[0] ?? null;
+    } catch {
+      address = null;
+    }
+    dnsCache.set(host, { address, at: now() });
+    return address;
   }
+
+  const allowedHost = async (url: string): Promise<boolean> => (await checkHost(url)) !== null;
 
   function answerFake(url: string, method: string, headers: Record<string, string>): RouteResponse | null {
     if (options.siteHandler) {
@@ -181,21 +227,25 @@ export async function installNetworkGuard(context: BrowserContext, options: Netw
     };
   }
 
-  /** 바깥 네트워크 모드의 요청 하나 */
-  function realHop(route: Route, headers: Record<string, string>, body: Buffer | null): Hop {
+  /**
+   * 바깥 네트워크 모드의 요청 하나. 검사한 IP로만 잇는다.
+   * 쿠키는 브라우저 문맥에서 꺼내 붙인다. 다른 사이트에서 보낸 요청이면 SameSite를 따른다.
+   * 같은 출처 안의 넘기기에서는 앞 응답이 심은 쿠키를 더한다.
+   */
+  function realHop(request: Request, headers: Record<string, string>, body: Buffer | null): Hop {
+    let jarAdds = '';
     return async (target, hopMethod, first) => {
-      if (options.upstream) {
-        const hopHeaders = first ? { ...headers } : withoutBodyHeaders(headers);
-        return options.upstream({ url: target, method: hopMethod, headers: hopHeaders, body: first ? body : null, address: '' });
-      }
-      const response = first
-        ? await route.fetch({ maxRedirects: 0, timeout })
-        : await context.request.fetch(target, { method: 'GET', maxRedirects: 0, timeout });
-      try {
-        return { status: response.status(), headers: response.headersArray().map((h) => [h.name, h.value]), body: await response.body() };
-      } finally {
-        await response.dispose().catch(() => {});
-      }
+      const address = await checkHost(target);
+      if (address === null) throw new Error('private-address');
+      const hopHeaders = first ? { ...headers } : withoutBodyHeaders(headers);
+      let cookie = headerOf(hopHeaders, 'cookie');
+      if (cookie === null) cookie = await cookieHeaderFor(context, request, target, hopHeaders);
+      if (jarAdds) cookie = mergeCookie(cookie, jarAdds);
+      for (const key of Object.keys(hopHeaders)) if (key.toLowerCase() === 'cookie') delete hopHeaders[key];
+      if (cookie) hopHeaders['cookie'] = cookie;
+      const answer = await upstream({ url: target, method: hopMethod, headers: hopHeaders, body: first ? body : null, address });
+      for (const [name, value] of answer.headers) if (name.toLowerCase() === 'set-cookie') jarAdds = jarAdds ? `${jarAdds}\n${value}` : value;
+      return answer;
     };
   }
 
@@ -266,7 +316,7 @@ export async function installNetworkGuard(context: BrowserContext, options: Netw
       const requestBody = request.postDataBuffer();
       const hopOf = fake
         ? fakeHop(requestHeaders)
-        : realHop(route, requestHeaders, requestBody);
+        : realHop(request, requestHeaders, requestBody);
       let current = url;
       let currentMethod = method;
       const setCookies: string[] = [];
@@ -325,14 +375,11 @@ export async function installNetworkGuard(context: BrowserContext, options: Netw
 
   await context.route('**/*', handleRoute);
 
-  // 5. 웹소켓은 요청 가로채기를 거치지 않는다. 내부망이 아니면 잇는다
+  // 5. 웹소켓은 잇지 않는다. connectToServer는 브라우저가 이름을 다시 풀어 잇기 때문에
+  //    검사한 IP로 묶을 수 없다(검수 지적 3). 웹소켓을 쓰는 사이트 기능(채팅 등)은 동작하지 않는다.
   await context.routeWebSocket(/.*/, async (ws) => {
-    const url = ws.url();
-    const httpUrl = url.replace(/^ws(s?):/i, 'http$1:');
-    const ok = !fake && (await allowedHost(httpUrl).catch(() => false));
-    report({ url, method: 'GET', resourceType: 'websocket', outcome: ok ? 'continued' : 'aborted', why: ok ? undefined : fake ? 'missing' : 'private-address' });
-    if (ok) ws.connectToServer();
-    else await ws.close({ code: 1008, reason: 'blocked' }).catch(() => {});
+    report({ url: ws.url(), method: 'GET', resourceType: 'websocket', outcome: 'aborted', why: fake ? 'missing' : 'websocket' });
+    await ws.close({ code: 1008, reason: 'blocked' }).catch(() => {});
   });
 
   return {
