@@ -4,7 +4,7 @@
 // 단, 보통의 "확인", "다음", "검색"은 넣지 않는다.
 import type { ElementInfo } from './elements';
 import { isCardField } from './fields';
-import { classifyUrl, isFinalStepPath } from './url-guard';
+import { classifyUrl, isFinalStepPath, isFinalStepPostPath } from './url-guard';
 import { findWord } from './words';
 
 /**
@@ -32,6 +32,16 @@ export const FINAL_STEP_WORDS: readonly string[] = [
   '예약 취소',
   '로그아웃', // 사용자 상태를 바꾼다
   '가입하기', // 가입 폼 보내기
+  '예약하기',
+  '예약 신청',
+  '예약 요청',
+  '신청하기',
+  '작성하기', // 글 쓰기 폼 보내기
+  '작성 완료',
+  '올리기', // 글·사진 올리기
+  '댓글 달기',
+  '답글 달기',
+  '공유하기',
   // ── 같은 뜻의 영어 ──
   'Pay', // Pay, Pay now
   'Place order',
@@ -62,7 +72,35 @@ export const FINAL_STEP_WORDS: readonly string[] = [
   'Close account',
   'Log out',
   'Sign out',
+  'Reserve',
+  'Book', // Book, Book a table
+  'Reply',
+  'Post comment',
+  'Add comment',
+  'Submit order',
+  'Sign up',
+  'Create account',
+  'Subscribe',
+  'Donate',
 ];
+
+/**
+ * 글 전체가 이 말일 때만 마지막 단계다. 앞뒤에 다른 말이 붙으면 보는 말일 때가 많다
+ * ('예약 안내', '신청 방법', '작성자').
+ */
+const FINAL_STEP_EXACT_WORDS: readonly string[] = ['예약', '신청', '작성'];
+
+/**
+ * GET 폼(검색, 거르기)을 보내는 버튼이면 보지 않는 말. 그 밖에는 마지막 단계다.
+ * 'Apply filters', 'Confirm' 같은 거르기 버튼을 막지 않으려고 나눴다.
+ */
+const NOT_ON_GET_FORM_WORDS: readonly string[] = ['Confirm', 'Apply', 'Share'];
+
+/**
+ * GET이 아닌 폼을 보낼 때만 마지막 단계인 말. 글 안 어디에 있어도 찾는다('편집 완료').
+ * 화면만 닫는 [완료] 버튼이 많아 폼 밖에서는 보지 않는다.
+ */
+const NON_GET_FORM_WORDS: readonly string[] = ['완료'];
 
 /**
  * 마지막 단계 말을 품었지만 보기만 하는 말. 말을 찾기 전에 글에서 지운다.
@@ -131,8 +169,9 @@ function pathOf(url: string): string {
   }
 }
 
-function isFinalStepAction(action: string): boolean {
+function isFinalStepAction(action: string, nonGet: boolean): boolean {
   if (isFinalStepPath(pathOf(action), { strict: false })) return true;
+  if (nonGet && isFinalStepPostPath(pathOf(action))) return true;
   const tokens = pathOf(action).toLowerCase().split(/[^a-z0-9]+/);
   if (tokens.some((t) => FORM_ACTION_TOKENS.includes(t))) return true;
   // 가입 폼 보내기와 로그아웃 폼도 마지막 단계다(04의 3-3절)
@@ -141,20 +180,62 @@ function isFinalStepAction(action: string): boolean {
 }
 
 /**
+ * GET이 아닌 요청(폼 보내기, fetch)의 주소가 마지막 단계인가. 요청 검사가 쓴다.
+ * 폼 action과 같은 기준에 예약·후기·댓글·승인·graphql 마디를 더 본다.
+ */
+export function isFinalStepRequest(url: string): boolean {
+  return isFinalStepAction(url, true);
+}
+
+/** 글자를 모두 지운 꼴. 문장 부호와 기호도 지운다 */
+function squash(text: string): string {
+  return text.replace(/[\s\p{P}\p{S}]+/gu, '');
+}
+
+/** 버튼에 사람이 읽을 이름이 없는가(아이콘만 있는 버튼) */
+function hasNoLabel(el: ElementInfo): boolean {
+  const labels = [el.text, el.ariaLabel, valueIsLabel(el) ? el.value : null, el.title];
+  return labels.every((label) => !label || squash(label) === '');
+}
+
+/** 글자도 aria-label도 없는 아이콘 버튼인가. 누른 뒤 GET이 아닌 요청이 나가면 마지막 단계로 본다 */
+export function isIconOnly(el: ElementInfo): boolean {
+  if (el.href !== null) return false;
+  return hasNoLabel(el);
+}
+
+/**
  * 이 요소를 누르면 마지막 단계인가.
- * 판단 순서: 말 → 폼 action(짧은 마디 포함) → 링크 주소(긴 경로만) → 카드 칸이 있는 폼의 보내기.
- * why: `word:<말>`, `form-action`, `link`, `card-form`.
+ * 판단 순서: 말 → 폼 action(짧은 마디 포함) → 아이콘 버튼 → 링크 주소(긴 경로만) → 카드 칸이 있는 폼의 보내기.
+ * why: `word:<말>`, `form-action`, `icon-only`, `link`, `card-form`.
  */
 export function checkFinalStep(el: ElementInfo): FinalStepCheck {
+  const submits = submitsForm(el);
+  const method = (el.form?.method ?? '').toLowerCase();
+  const getSubmit = submits && method === 'get';
+  const nonGetSubmit = submits && method !== 'get';
+
   const labels = [el.text, el.ariaLabel, valueIsLabel(el) ? el.value : null, el.title];
   for (const label of labels) {
     if (!label) continue;
     const word = wordIn(label);
     if (word) return { final: true, why: `word:${word}` };
+    const whole = squash(label);
+    const exact = FINAL_STEP_EXACT_WORDS.find((w) => whole === w);
+    if (exact) return { final: true, why: `word:${exact}` };
+    if (!getSubmit) {
+      const notOnGet = findWord(label, NOT_ON_GET_FORM_WORDS);
+      if (notOnGet) return { final: true, why: `word:${notOnGet}` };
+    }
+    if (nonGetSubmit) {
+      const formWord = findWord(label, NON_GET_FORM_WORDS);
+      if (formWord) return { final: true, why: `word:${formWord}` };
+    }
   }
 
-  const submits = submitsForm(el);
-  if (submits && el.form?.action && isFinalStepAction(el.form.action)) return { final: true, why: 'form-action' };
+  if (submits && el.form?.action && isFinalStepAction(el.form.action, nonGetSubmit)) return { final: true, why: 'form-action' };
+
+  if (nonGetSubmit && hasNoLabel(el)) return { final: true, why: 'icon-only' };
 
   if (el.href !== null && /^https?:/i.test(el.href) && isFinalStepPath(pathOf(el.href), { strict: true })) {
     return { final: true, why: 'link' };

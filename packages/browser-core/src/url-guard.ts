@@ -5,6 +5,9 @@ import {
   ALLOWED_SCHEMES,
   FINAL_STEP_PATH_SUBSTRINGS,
   FINAL_STEP_PATH_TOKEN_PREFIXES,
+  FINAL_STEP_POST_ANYWHERE,
+  FINAL_STEP_POST_TOKEN_PREFIXES,
+  FINAL_STEP_POST_TRAILING,
   INTERNAL_HOST_SUFFIXES,
   LOGIN_HOSTS,
   LOGIN_HOST_FIRST_LABELS,
@@ -99,6 +102,23 @@ export function isFinalStepPath(path: string, options: { strict: boolean }): boo
   const decoded = decodePath(path);
   if (decoded === null) return true;
   return isFinalStepDecoded(decoded, options.strict);
+}
+
+/**
+ * GET이 아닌 요청의 경로가 마지막 단계인가. isFinalStepPath(strict 거짓)에 더해
+ * 예약·후기·댓글·승인·graphql 마디도 본다. 풀 수 없으면 판단이 서지 않으니 참.
+ */
+export function isFinalStepPostPath(path: string): boolean {
+  const decoded = decodePath(path);
+  if (decoded === null) return true;
+  if (isFinalStepDecoded(decoded, false)) return true;
+  const tokens = tokensOf(decoded);
+  if (tokens.some((t) => FINAL_STEP_POST_ANYWHERE.some((p) => t.startsWith(p)))) return true;
+  return tokens.some(
+    (t, i) =>
+      FINAL_STEP_POST_TOKEN_PREFIXES.some((p) => t.startsWith(p)) &&
+      tokens.slice(i + 1).every((rest) => FINAL_STEP_POST_TRAILING.includes(rest) || /^\d+$/.test(rest)),
+  );
 }
 
 /** 이름을 IP로 푼 결과까지 본다. 공개 이름이 내부망으로 풀리면 거부 */

@@ -51,6 +51,32 @@ export const FINAL_STEP_PATH_TOKEN_PREFIXES: readonly string[] = [
   'order', // 주문
 ];
 
+/**
+ * GET이 아닌 요청(폼 보내기, fetch)에서만 더 보는 마디. 예약·후기·댓글·승인을 남기는 요청이다.
+ * 보기만 하는 GET(/reviews, /books)은 막지 않으려고 GET에는 쓰지 않는다.
+ * 여러 단계 폼의 중간(/reserve/step2)은 막지 않으려고, 이 마디가 경로의 끝이거나
+ * 뒤에 FINAL_STEP_POST_TRAILING 마디나 숫자만 올 때 본다(/reservations, /review/new, /comments/12).
+ * 워커의 막는 목록에는 넣지 않는다(워커는 GET이 아닌 요청을 모두 끊는다).
+ */
+export const FINAL_STEP_POST_TOKEN_PREFIXES: readonly string[] = [
+  'reserv', // reserve, reservation
+  'book', // booking, bookings
+  'comment',
+  'review',
+  'reply',
+  'approv', // approve, approval
+  'confirm',
+];
+
+/** FINAL_STEP_POST_TOKEN_PREFIXES 뒤에 와도 마지막 단계로 보는 마디 */
+export const FINAL_STEP_POST_TRAILING: readonly string[] = ['new', 'create', 'add', 'submit', 'save', 'write', 'post', 'insert', 'complete', 'done'];
+
+/**
+ * GET이 아닌 요청이면 경로 어디에 있어도 마지막 단계로 보는 마디.
+ * graphql은 읽기와 쓰기를 한 주소로 받는다. 구분할 수 없어 GET이 아니면 모두 마지막 단계로 본다.
+ */
+export const FINAL_STEP_POST_ANYWHERE: readonly string[] = ['graphql'];
+
 // ── 호스트 ──
 
 /** 알려진 로그인 호스트. 이 호스트와 그 하위 호스트 */

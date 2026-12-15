@@ -5,16 +5,17 @@
 //    같은 출처 안에서만 따라간다. 다른 출처로 넘기면 문서 요청은 옮기는 짧은 페이지로 답하고(브라우저가
 //    새로 요청해 다시 검사받는다), 그 밖의 요청은 끊는다. 남의 출처 응답을 처음 주소의 내용으로 주지 않는다.
 // 3. AI 동작 중인 공간의 문서 요청과 GET이 아닌 요청은 마지막 단계 주소를 더 본다. 걸리면 끊는다.
+//    글자 없는 아이콘 버튼을 누른 동작이면 GET이 아닌 요청을 모두 끊는다.
 // 4. AI 동작 중인 공간의 탭 문서 요청은 사이트 간격을 거친다. 사람이 연 이동은 세지 않는다.
 // 5. 웹소켓은 1만 본다. 가짜 사이트 모드에서는 잇지 않는다.
 // 6. 가짜 사이트 모드에서는 대응표에 있는 것만 답하고 나머지는 끊는다.
 import { lookup } from 'node:dns/promises';
 import type { BrowserContext, Page, Request, Route } from 'playwright';
 import {
-  checkFinalStep,
   checkResolvedHost,
   classifyUrl,
   findRoute,
+  isFinalStepRequest,
   type RateLimiter,
   type Resolve,
   type RouteResponse,
@@ -68,6 +69,8 @@ export interface NetworkGuardOptions {
   limiter: RateLimiter;
   /** 이 페이지의 공간이 AI 동작 중인가 */
   isAiActing(page: Page): boolean;
+  /** 이 페이지의 공간이 하는 AI 동작이 GET이 아닌 요청을 모두 마지막 단계로 보는가(아이콘 버튼) */
+  isStrictAction?(page: Page): boolean;
   /** AI 동작 중 마지막 단계 요청을 끊었다 */
   onFinalStepHit(page: Page, url: string): void;
   /** AI 동작 중 사이트 간격·하루 한도·쉬는 사이트로 이동을 끊었다 */
@@ -90,29 +93,6 @@ export interface NetworkGuard {
 
 /** 운영체제의 이름 풀이 */
 const systemResolve: Resolve = async (host) => (await lookup(host, { all: true, verbatim: true })).map((a) => a.address);
-
-/** GET이 아닌 요청이 마지막 단계인가. 폼 보내기와 같은 기준(짧은 마디, 보내기 마디, 가입·로그아웃) */
-function isFinalStepPost(url: string): boolean {
-  const check = checkFinalStep({
-    tag: 'button',
-    type: 'submit',
-    role: null,
-    name: null,
-    id: null,
-    placeholder: null,
-    autocomplete: null,
-    ariaLabel: null,
-    ref: null,
-    text: '',
-    value: null,
-    title: null,
-    href: null,
-    x: 0,
-    y: 0,
-    form: { role: null, action: url, method: 'post', inputs: [] },
-  });
-  return check.final;
-}
 
 function headerOf(headers: Readonly<Record<string, string>>, name: string): string | null {
   for (const [key, value] of Object.entries(headers)) if (key.toLowerCase() === name) return value;
@@ -246,8 +226,10 @@ export async function installNetworkGuard(context: BrowserContext, options: Netw
       // 3. AI 동작 중 마지막 단계
       const acting = page !== null && options.isAiActing(page);
       const finalStep = (target: string, post: boolean) =>
-        classifyUrl(target) === 'final-step' || (post && isFinalStepPost(target));
-      if (acting && (isDocument || nonGet) && finalStep(url, nonGet)) {
+        classifyUrl(target) === 'final-step' || (post && isFinalStepRequest(target));
+      // 아이콘만 있는 버튼을 누른 동작이면 GET이 아닌 요청을 모두 마지막 단계로 본다
+      const strict = acting && nonGet && (options.isStrictAction?.(page) ?? false);
+      if (acting && (isDocument || nonGet) && (strict || finalStep(url, nonGet))) {
         options.onFinalStepHit(page, url);
         return await abort('final-step');
       }

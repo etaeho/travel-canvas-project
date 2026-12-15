@@ -46,6 +46,8 @@ export class Space {
   aiActing = false;
   /** 마지막 read_page의 요소 지문. 요소 번호 → 지문 */
   refs: { url: string; items: Map<string, ElementFingerprint> } | null = null;
+  /** 이번 AI 동작은 GET이 아닌 요청을 모두 마지막 단계로 본다(글자 없는 아이콘 버튼을 누름) */
+  strictNonGet = false;
   /** AI 동작 중 끊은 마지막 단계 요청. 동작 결과에 넣고 비운다 */
   finalStepHits: string[] = [];
   /** 같은 동작이 거부된 횟수(03의 5절) */
@@ -165,6 +167,7 @@ export class Space {
   markClosed(state: Exclude<SpaceState, 'open'>): void {
     if (this.state === 'open') this.state = state;
     this.aiActing = false;
+    this.strictNonGet = false;
   }
 
   /** 열린 페이지 모두(닫을 때 쓴다) */
@@ -176,8 +179,9 @@ export class Space {
     this.lastUsedAt = this.now();
   }
 
-  beginAiAction(): void {
+  beginAiAction(options: { strictNonGet?: boolean } = {}): void {
     this.aiActing = true;
+    this.strictNonGet = options.strictNonGet ?? false;
     this.finalStepHits = [];
     this.limitHits = [];
     this.navBlocks = [];
@@ -191,6 +195,7 @@ export class Space {
       await this.settle();
     } finally {
       this.aiActing = false;
+      this.strictNonGet = false;
       this.touch();
     }
     await this.applyTitle().catch(() => {});

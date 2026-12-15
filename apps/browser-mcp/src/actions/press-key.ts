@@ -1,5 +1,5 @@
 // press_key(05의 4-5절).
-import { checkFinalStep, classifyField, type ElementInfo, type RateLimiter } from '@needed/browser-core';
+import { checkFinalStep, classifyField, isIconOnly, type ElementInfo, type RateLimiter } from '@needed/browser-core';
 import type { Space } from '../browser/space';
 import { openPage } from '../page/read';
 import { inspectList, inspectOne, settled } from '../page/scripts';
@@ -61,7 +61,8 @@ async function checkImplicitSubmit(space: Space, focused: ElementInfo): Promise<
   const list = await settled(page, () => inspectList(page));
   const button = list.find((e) => submitsForm(e) && sameForm(e.form, focused.form)) ?? null;
   // 기본 버튼이 없어도 폼은 보내질 수 있다. 주소만 든 보내기 버튼으로도 본다
-  const bare: ElementInfo = { ...focused, tag: 'button', type: 'submit', text: '', value: null, ariaLabel: null, title: null, href: null };
+  // 글자는 'Enter'로 둔다. 글자가 비면 아이콘 버튼으로 보아 주소와 상관없이 마지막 단계가 된다
+  const bare: ElementInfo = { ...focused, tag: 'button', type: 'submit', text: 'Enter', value: null, ariaLabel: null, title: null, href: null };
   for (const candidate of button ? [button, bare] : [bare]) {
     const final = checkFinalStep(candidate);
     if (final.final) {
@@ -105,9 +106,16 @@ export async function pressKey(space: Space, key: string, limiter: RateLimiter, 
     }
     // 4. 누르고 가라앉기를 기다린다
     const before = { page: space.page, url: space.currentUrl() };
-    const stopped = await runAiAction(space, limiter, async () => {
-      await page.keyboard.press(key);
-    });
+    // 글자 없는 아이콘 버튼을 Enter·Space로 누르면 누른 뒤 GET이 아닌 요청을 마지막 단계로 본다
+    const strictNonGet = focused !== null && (key === 'Enter' || key === 'Space') && isPressable(focused) && isIconOnly(focused);
+    const stopped = await runAiAction(
+      space,
+      limiter,
+      async () => {
+        await page.keyboard.press(key);
+      },
+      { strictNonGet },
+    );
     if (stopped) return stopped;
     const judged = await judgePage(space, limiter);
     if (judged) return judged;

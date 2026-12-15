@@ -1,5 +1,5 @@
 // click(05의 4-3절).
-import { checkFinalStep, classifyField, classifyUrl, type ElementInfo, type RateLimiter } from '@needed/browser-core';
+import { checkFinalStep, classifyField, classifyUrl, isIconOnly, type ElementInfo, type RateLimiter } from '@needed/browser-core';
 import type { Space } from '../browser/space';
 import { openPage } from '../page/read';
 import { inspectOne, settled } from '../page/scripts';
@@ -67,9 +67,15 @@ export async function click(space: Space, ref: string, limiter: RateLimiter): Pr
     }
 
     const before = { page: space.page, url: space.currentUrl() };
-    const stopped = await runAiAction(space, limiter, async () => {
-      await page.mouse.click(x, y);
-    });
+    // 글자 없는 아이콘 버튼은 무엇을 하는지 알 수 없다. 누른 뒤 GET이 아닌 요청이 나가면 마지막 단계로 본다
+    const stopped = await runAiAction(
+      space,
+      limiter,
+      async () => {
+        await page.mouse.click(x, y);
+      },
+      { strictNonGet: isIconOnly(el) },
+    );
     const popup = space.page !== before.page;
     if (stopped) return withPopup(stopped, popup);
     // 6~7. 끝난 페이지

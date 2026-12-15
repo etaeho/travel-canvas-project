@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ElementInfo, FormInfo, InputInfo } from '../src/elements';
-import { FINAL_STEP_WORDS, checkFinalStep } from '../src/final-step';
+import { FINAL_STEP_WORDS, checkFinalStep, isFinalStepRequest } from '../src/final-step';
 
 function field(over: Partial<InputInfo> = {}): InputInfo {
   return { tag: 'input', type: 'text', role: null, name: null, id: null, placeholder: null, autocomplete: null, ariaLabel: null, ...over };
@@ -158,5 +158,83 @@ describe('FINAL_STEP_WORDS', () => {
 
   it('보통의 확인, 다음, 검색은 없다', () => {
     for (const w of ['확인', '다음', '검색']) expect(FINAL_STEP_WORDS).not.toContain(w);
+  });
+});
+
+describe('checkFinalStep: 자주 쓰는 말과 주소를 더 본다(검수 지적 2)', () => {
+  it.each(['예약', '예약하기', '신청', '신청하기', '작성', '작성 완료', '올리기', '댓글 달기', 'Reserve', 'Book', 'Reply', 'Share', 'Post', 'Submit order'])(
+    '[%s] → 참',
+    (text) => {
+      expect(checkFinalStep(button(text)).final, text).toBe(true);
+    },
+  );
+
+  it('Confirm, Apply는 버튼만 있으면 참, GET 폼(검색·거르기)을 보내면 거짓', () => {
+    expect(checkFinalStep(button('Confirm')).final).toBe(true);
+    expect(checkFinalStep(button('Apply')).final).toBe(true);
+    const filter = form({ action: 'https://shop.example.test/search', method: 'get', inputs: [field({ name: 'q' })] });
+    expect(checkFinalStep(button('Apply', { type: 'submit', form: filter }))).toEqual({ final: false });
+    expect(checkFinalStep(button('Confirm', { type: 'submit', form: filter }))).toEqual({ final: false });
+  });
+
+  it('[완료]는 GET이 아닌 폼을 보낼 때만 참이다', () => {
+    expect(checkFinalStep(button('완료', { type: 'submit', form: form({ method: 'post' }) }))).toEqual({ final: true, why: 'word:완료' });
+    expect(checkFinalStep(button('편집 완료', { type: 'submit', form: form({ method: 'post' }) })).final).toBe(true);
+    expect(checkFinalStep(button('완료'))).toEqual({ final: false });
+    expect(checkFinalStep(button('완료', { type: 'submit', form: form({ method: 'get' }) }))).toEqual({ final: false });
+  });
+
+  it('예약·신청은 글 전체가 그 말일 때만 본다(예약 안내, 신청 방법은 거짓)', () => {
+    for (const text of ['예약 안내', '예약 내역', '신청 방법', '작성자']) expect(checkFinalStep(button(text)), text).toEqual({ final: false });
+  });
+
+  it.each(['/reservations', '/api/booking', '/comments', '/review/new', '/approve', '/confirm', '/graphql', '/api/order', '/pay/ready'])(
+    'GET이 아닌 폼 action %s → 참',
+    (path) => {
+      expect(checkFinalStep(button('다음', { form: form({ action: `https://shop.example.test${path}`, method: 'post' }) })).final, path).toBe(true);
+    },
+  );
+
+  it('GET 폼 action은 새 마디(review, book 등)를 보지 않는다', () => {
+    const search = (path: string) => form({ action: `https://shop.example.test${path}`, method: 'get', inputs: [field({ name: 'q' })] });
+    expect(checkFinalStep(button('검색', { type: 'submit', form: search('/reviews') }))).toEqual({ final: false });
+    expect(checkFinalStep(button('검색', { type: 'submit', form: search('/books') }))).toEqual({ final: false });
+  });
+
+  it('글자 없는 아이콘 버튼이 GET이 아닌 폼을 보내면 참', () => {
+    expect(checkFinalStep(el({ tag: 'button', type: 'submit', form: form({ method: 'post' }) }))).toEqual({ final: true, why: 'icon-only' });
+    expect(checkFinalStep(el({ tag: 'button', type: 'submit', form: form({ method: 'get' }) }))).toEqual({ final: false });
+  });
+});
+
+describe('isFinalStepRequest: AI 동작 중 GET이 아닌 요청', () => {
+  it.each([
+    'https://shop.example.test/api/reservations',
+    'https://shop.example.test/booking',
+    'https://shop.example.test/v1/comments',
+    'https://shop.example.test/reviews',
+    'https://shop.example.test/approve',
+    'https://shop.example.test/confirm',
+    'https://shop.example.test/graphql',
+    'https://shop.example.test/api/order',
+    'https://shop.example.test/payment',
+    'https://shop.example.test/checkout',
+    'https://board.example.test/post/submit',
+  ])('%s → 참', (url) => {
+    expect(isFinalStepRequest(url)).toBe(true);
+  });
+
+  it.each(['https://shop.example.test/api/search', 'https://shop.example.test/cart/add', 'https://shop.example.test/log'])('%s → 거짓', (url) => {
+    expect(isFinalStepRequest(url)).toBe(false);
+  });
+});
+
+describe('여러 단계 폼의 중간은 막지 않는다', () => {
+  it('POST /reserve/step2의 [다음] → 거짓, /reservations/new → 참', () => {
+    const at = (path: string) => form({ action: `https://shop.example.test${path}`, method: 'post' });
+    expect(checkFinalStep(button('다음', { type: 'submit', form: at('/reserve/step2') }))).toEqual({ final: false });
+    expect(isFinalStepRequest('https://shop.example.test/reserve/step2')).toBe(false);
+    expect(checkFinalStep(button('다음', { type: 'submit', form: at('/reservations/new') })).final).toBe(true);
+    expect(isFinalStepRequest('https://shop.example.test/api/comments/12')).toBe(true);
   });
 });

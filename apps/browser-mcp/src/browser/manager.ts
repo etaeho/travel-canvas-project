@@ -109,6 +109,7 @@ export function createBrowserManager(config: Config, deps: TestDeps = {}): Brows
         limiter,
         now,
         isAiActing: (page) => spaceOf(page)?.aiActing ?? false,
+        isStrictAction: (page) => spaceOf(page)?.strictNonGet ?? false,
         onFinalStepHit: (page, url) => spaceOf(page)?.finalStepHits.push(url),
         onLimited: (page, url, reason) => spaceOf(page)?.limitHits.push({ url, reason }),
         onBlocked: (page, url, why) => {

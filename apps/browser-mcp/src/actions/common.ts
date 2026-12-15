@@ -152,9 +152,9 @@ export async function runAiAction(
   space: Space,
   limiter: RateLimiter,
   fn: () => Promise<void>,
-  options: { hideMessage?: boolean } = {},
+  options: { hideMessage?: boolean; strictNonGet?: boolean } = {},
 ): Promise<ToolOutcome | null> {
-  space.beginAiAction();
+  space.beginAiAction({ strictNonGet: options.strictNonGet ?? false });
   let failure: unknown = null;
   try {
     await fn();
