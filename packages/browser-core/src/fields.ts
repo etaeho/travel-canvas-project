@@ -23,8 +23,20 @@ const SECRET_WORDS: readonly string[] = [
   '비밀번호',
   '인증번호',
   '보안코드',
+  '암호', // 비밀번호의 다른 말
+  '비번',
+  '핀번호',
   ...CARD_WORDS,
 ];
+
+/**
+ * 낱말 전체가 같을 때만 비밀 칸으로 보는 말. 앞에서 시작하는 것까지 찾으면
+ * passenger, passport, pinterest 같은 보통 칸이 걸린다.
+ */
+const SECRET_EXACT_TOKENS: readonly string[] = ['pwd', 'pass', 'secret', 'pin'];
+
+/** 낱말이 이것으로 끝나면 비밀 칸으로 본다(userpw, loginpwd, newpassword) */
+const SECRET_SUFFIXES: readonly string[] = ['pw', 'pwd', 'passwd', 'password'];
 
 /** 이메일 칸 낱말 */
 const EMAIL_WORDS: readonly string[] = ['email', 'mail', '이메일'];
@@ -50,6 +62,11 @@ function hasWord(words: readonly string[], ...values: (string | null)[]): boolea
   return words.some((w) => ts.some((t) => t === w || (/[가-힣]/.test(w) && t.includes(w)) || (w.length > 2 && t.startsWith(w))));
 }
 
+/** 비밀번호를 줄여 쓴 낱말이 있는가(pwd, pass, pin, userpw, loginPwd) */
+function hasSecretToken(...values: (string | null)[]): boolean {
+  return tokens(...values).some((t) => SECRET_EXACT_TOKENS.includes(t) || SECRET_SUFFIXES.some((s) => t.endsWith(s)));
+}
+
 /** 검색이 아닌 종류. 정해지지 않으면 null */
 function baseKind(el: InputInfo): Exclude<FieldKind, 'search' | 'other'> | null {
   const type = el.type;
@@ -59,7 +76,7 @@ function baseKind(el: InputInfo): Exclude<FieldKind, 'search' | 'other'> | null 
   const autocomplete = (el.autocomplete ?? '').toLowerCase();
   if (/cc-|password|one-time-code/.test(autocomplete)) return 'secret';
   const sources = [el.name, el.id, el.placeholder, el.ariaLabel, el.autocomplete, el.label ?? null] as const;
-  if (hasWord(SECRET_WORDS, ...sources)) return 'secret';
+  if (hasWord(SECRET_WORDS, ...sources) || hasSecretToken(...sources)) return 'secret';
   if (type === 'email' || autocomplete.includes('email') || hasWord(EMAIL_WORDS, ...sources)) return 'email';
   if (type === 'tel' || autocomplete.includes('tel') || hasWord(TEL_WORDS, ...sources)) return 'tel';
   return null;

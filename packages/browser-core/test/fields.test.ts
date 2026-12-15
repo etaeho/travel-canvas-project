@@ -146,3 +146,19 @@ describe('classifyField: 라벨 글(BT08)', () => {
     expect(isCardField(input({ name: 'f7', label: '이름' }))).toBe(false);
   });
 });
+
+describe('classifyField: 비밀번호 비슷한 이름(검수 지적 4)', () => {
+  it.each(['pwd', 'pass', 'passwd', 'user_pass', 'loginPwd', 'mbrPwd', 'userpw', 'loginpw', 'newpwd', 'secret', 'pin', 'user_pin', 'PIN'])('이름 %s → secret', (name) => {
+    expect(classifyField(input({ name }))).toBe('secret');
+  });
+
+  it.each(['암호', '비번', 'PIN 번호', '간편 비번', '핀번호'])('라벨 "%s" → secret', (label) => {
+    expect(classifyField(input({ name: 'f9', label }))).toBe('secret');
+  });
+
+  it('비슷하지만 다른 말은 걸리지 않는다', () => {
+    for (const name of ['passenger_name', 'passport_no', 'compass', 'pinterest_url', 'spinner', 'pwa_mode', 'opinion']) {
+      expect(classifyField(input({ name })), name).toBe('other');
+    }
+  });
+});

@@ -5,7 +5,9 @@ import { click } from '../../src/actions/click';
 import { navigate } from '../../src/actions/navigate';
 import type { Space } from '../../src/browser/space';
 import type { FakeSiteRequest } from '../../src/deps';
+import { typeText } from '../../src/actions/type';
 import { readPage } from '../../src/page/read';
+import { takeScreenshot } from '../../src/page/screenshot';
 import { makeHarness, type Harness } from '../browser/helpers';
 import { buildSiteHandler } from '../sites/index';
 
@@ -17,6 +19,12 @@ const PAGES: Record<string, string> = {
   [`${APP}/icon`]: `<title>icon</title>
 <button id="icon" onclick="fetch('/api/like', { method: 'POST' })"><svg width="16" height="16"><rect width="16" height="16"/></svg></button>
 <button onclick="fetch('/api/cart/add', { method: 'POST' })">담기</button>`,
+  [`${APP}/show-pw`]: `<title>show</title>
+<form method="post" action="/session">
+<input name="f1" id="f1" style="width:200px;height:30px">
+<input type="password" name="f2" id="f2" style="width:200px;height:30px">
+<button type="button" id="show" onclick="document.getElementById('f2').type = 'text'">보기</button>
+</form>`,
   [`${APP}/reserve-api`]: `<title>reserve</title>
 <button onclick="fetch('/api/reservations', { method: 'POST' })">다음</button>`,
 };
@@ -80,5 +88,51 @@ describe('검수 지적 2: 마지막 단계 판단을 넓힘', () => {
     const out = await click(space, await refWhere(space, (e) => e.text === '다음'), h.manager.limiter);
     expect(out).toMatchObject({ status: 'needs_user', reason: 'final-step' });
     expect(posted(`${APP}/api/reservations`)).toBe(0);
+  });
+});
+
+describe('검수 지적 4: 한 번이라도 비밀번호 칸이었던 칸', () => {
+  const PW = 'PW-show-71c';
+
+  async function shown(): Promise<Space> {
+    const space = await h.manager.openSpace({});
+    await navigate(space, `${APP}/show-pw`, h.manager.limiter);
+    // 사람이 비밀번호를 채우고 [보기]를 누른다. 칸이 글 칸(type=text)으로 바뀐다
+    await space.page.fill('#f2', PW);
+    await space.page.click('#show');
+    expect(await space.page.getAttribute('#f2', 'type')).toBe('text');
+    return space;
+  }
+
+  it('read_page에 값이 나오지 않고 비밀 칸으로 보인다', async () => {
+    const space = await shown();
+    const page = await readPage(space);
+    expect(JSON.stringify(page)).not.toContain(PW);
+    const f2 = page.elements.find((e) => e.kind === 'input' && e.value === '가림');
+    expect(f2?.flags).toContain('secret');
+  });
+
+  it('type은 거부한다', async () => {
+    const space = await shown();
+    const page = await readPage(space);
+    const ref = page.elements.filter((e) => e.kind === 'input')[1]!.ref;
+    const out = await typeText(space, ref, 'abc', true, h.manager.limiter);
+    expect(out).toMatchObject({ status: 'refused', reason: 'secret-field' });
+    expect(await space.page.inputValue('#f2')).toBe(PW);
+  });
+
+  it('사진에서 덮는다', async () => {
+    const space = await shown();
+    const shot = await takeScreenshot(space);
+    const box = (await space.page.locator('#f2').boundingBox())!;
+    const decoder = (await h.manager.openSpace({})).page;
+    const arg = JSON.stringify({ src: `data:image/jpeg;base64,${shot.image.toString('base64')}`, x: Math.round(box.x + box.width / 2), y: Math.round(box.y + box.height / 2) });
+    const [r, g, b] = await decoder.evaluate<[number, number, number]>(`(async ({ src, x, y }) => {
+      const img = new Image(); img.src = src; await img.decode();
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+      const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0);
+      const d = ctx.getImageData(x, y, 1, 1).data; return [d[0], d[1], d[2]];
+    })(${arg})`);
+    expect(r < 40 && g < 40 && b < 40, `${r},${g},${b}`).toBe(true);
   });
 });

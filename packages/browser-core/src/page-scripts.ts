@@ -97,9 +97,13 @@ export const INSPECT_JS = `(arg) => {
     const s = clean(parts.join(' '));
     return s || null;
   };
+  // arg.probe: 한 번이라도 비밀번호 칸이었던 칸을 기억하는 함수의 이름(웹 제어 MCP가 심는다).
+  // 그런 칸은 지금 type이 text여도 password로 알린다(비밀번호 보기 버튼)
+  const probe = arg && typeof arg.probe === 'string' ? window[arg.probe] : null;
+  const wasPassword = (el) => typeof probe === 'function' && probe(el) === true;
   const inputInfo = (el) => ({
     tag: el.tagName.toLowerCase(),
-    type: (attr(el, 'type') || '').toLowerCase() || null,
+    type: wasPassword(el) ? 'password' : (attr(el, 'type') || '').toLowerCase() || null,
     role: attr(el, 'role'),
     name: attr(el, 'name'),
     id: el.id || null,

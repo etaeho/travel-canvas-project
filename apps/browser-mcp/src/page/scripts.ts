@@ -2,8 +2,39 @@
 // 요소 목록은 browser-core의 INSPECT_JS가 만든다. INSPECT_JS는 칸 값을 읽지 않는다.
 // 칸 값은 READ_VALUES_JS가 읽는다. TS 쪽이 비밀 칸이 아니라고 판단한 요소 번호만 받는다.
 // 이 패키지의 tsconfig에는 DOM 타입이 없어 글로 넘긴다.
+import { randomBytes } from 'node:crypto';
 import type { Frame, Page } from 'playwright';
 import { INSPECT_JS, type ElementInfo, type InputInfo } from '@needed/browser-core';
+
+/**
+ * 한 번이라도 비밀번호 칸(type=password)이었던 칸을 기억하는 함수의 이름. 프로세스마다 새로 정한다.
+ * 비밀번호 보기 버튼이 칸을 글 칸으로 바꿔도 비밀 칸으로 다룬다(검수 지적 4).
+ * DOM에 표시를 심지 않으려고 페이지 전역에 열거되지 않는 함수 하나만 둔다.
+ */
+export const PASSWORD_PROBE = `_${randomBytes(8).toString('hex')}`;
+
+/** 문맥의 모든 페이지·틀에 미리 넣는 스크립트. 비밀번호 칸을 처음 볼 때 기억한다 */
+export const PASSWORD_MEMORY_JS = `(() => {
+  const KEY = ${JSON.stringify(PASSWORD_PROBE)};
+  if (Object.prototype.hasOwnProperty.call(window, KEY)) return;
+  const seen = new WeakSet();
+  const isPw = (v) => (v || '').toLowerCase() === 'password';
+  const note = (el) => { if (el && el.tagName === 'INPUT' && isPw(el.getAttribute('type'))) seen.add(el); };
+  const scan = (root) => {
+    note(root);
+    if (root.querySelectorAll) for (const el of root.querySelectorAll('input')) note(el);
+  };
+  new MutationObserver((records) => {
+    for (const r of records) {
+      if (r.type === 'attributes') {
+        if (isPw(r.oldValue)) seen.add(r.target);
+        note(r.target);
+      } else for (const n of r.addedNodes) if (n.nodeType === 1) scan(n);
+    }
+  }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['type'], attributeOldValue: true });
+  document.addEventListener('DOMContentLoaded', () => scan(document));
+  Object.defineProperty(window, KEY, { value: (el) => seen.has(el) || (el && el.tagName === 'INPUT' && isPw(el.getAttribute('type'))), enumerable: false });
+})()`;
 
 /**
  * INSPECT_JS와 같은 방식으로 보이는 요소 목록을 다시 만드는 앞부분.
@@ -29,9 +60,11 @@ const LIST_PRELUDE = `
     const s = clean(parts.join(' '));
     return s || null;
   };
+  const probe = arg && typeof arg.probe === 'string' ? window[arg.probe] : null;
+  const wasPassword = (el) => typeof probe === 'function' && probe(el) === true;
   const inputInfo = (el) => ({
     tag: el.tagName.toLowerCase(),
-    type: (attr(el, 'type') || '').toLowerCase() || null,
+    type: wasPassword(el) ? 'password' : (attr(el, 'type') || '').toLowerCase() || null,
     role: attr(el, 'role'),
     name: attr(el, 'name'),
     id: el.id || null,
@@ -60,6 +93,7 @@ export const READ_VALUES_JS = `(arg) => {
     if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') continue;
     const type = (attr(el, 'type') || '').toLowerCase();
     if (tag === 'INPUT' && NEVER_TYPES.includes(type)) continue;
+    if (wasPassword(el)) continue;
     if (/cc-|password|one-time-code/i.test(attr(el, 'autocomplete') || '')) continue;
     if (type === 'checkbox' || type === 'radio') {
       out.push({ index: item.index, value: el.checked ? 'checked' : 'unchecked' });
@@ -118,12 +152,12 @@ type Target = Page | Frame;
 
 /** 좌표의 요소, 초점이 있는 요소 */
 export async function inspectOne(target: Target, arg: { mode: 'point'; x: number; y: number } | { mode: 'focused' }): Promise<ElementInfo | null> {
-  return target.evaluate<ElementInfo | null>(`(${INSPECT_JS})(${JSON.stringify(arg)})`);
+  return target.evaluate<ElementInfo | null>(`(${INSPECT_JS})(${JSON.stringify({ ...arg, probe: PASSWORD_PROBE })})`);
 }
 
 /** 보이는 요소 목록 */
 export async function inspectList(target: Target): Promise<InspectedElement[]> {
-  const list = await target.evaluate<ElementInfo[]>(`(${INSPECT_JS})(${JSON.stringify({ mode: 'list' })})`);
+  const list = await target.evaluate<ElementInfo[]>(`(${INSPECT_JS})(${JSON.stringify({ mode: 'list', probe: PASSWORD_PROBE })})`);
   return list.map((el, index) => ({ ...el, index }));
 }
 
@@ -131,7 +165,7 @@ export async function inspectList(target: Target): Promise<InspectedElement[]> {
 export async function readValues(target: Target, elements: readonly InspectedElement[]): Promise<Map<number, string>> {
   if (elements.length === 0) return new Map();
   const items = elements.map((el) => ({ index: el.index, info: inputInfoOf(el) }));
-  const values = await target.evaluate<{ index: number; value: string }[]>(`(${READ_VALUES_JS})(${JSON.stringify({ items })})`);
+  const values = await target.evaluate<{ index: number; value: string }[]>(`(${READ_VALUES_JS})(${JSON.stringify({ items, probe: PASSWORD_PROBE })})`);
   return new Map(values.map((v) => [v.index, v.value]));
 }
 
@@ -139,7 +173,7 @@ export async function readValues(target: Target, elements: readonly InspectedEle
 export async function elementPaths(target: Target, elements: readonly InspectedElement[]): Promise<string[] | null> {
   if (elements.length === 0) return [];
   const items = elements.map((el) => ({ index: el.index, info: inputInfoOf(el) }));
-  return target.evaluate<string[] | null>(`(${ELEMENT_PATHS_JS})(${JSON.stringify({ items })})`);
+  return target.evaluate<string[] | null>(`(${ELEMENT_PATHS_JS})(${JSON.stringify({ items, probe: PASSWORD_PROBE })})`);
 }
 
 /**

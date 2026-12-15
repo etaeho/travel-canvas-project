@@ -9,6 +9,7 @@ import type { Config } from '../config';
 import type { TestDeps } from '../deps';
 import { acquireProfileLock, type ProfileLock } from '../lock';
 import { ToolError } from '../types';
+import { PASSWORD_MEMORY_JS } from '../page/scripts';
 import { installNetworkGuard, type NetworkGuard } from './network';
 import { Space, type SpaceState } from './space';
 
@@ -100,6 +101,8 @@ export function createBrowserManager(config: Config, deps: TestDeps = {}): Brows
       throw launchError(error);
     }
     try {
+      // 한 번이라도 비밀번호 칸이었던 칸을 기억한다(비밀번호 보기 버튼으로 글 칸이 되어도 비밀 칸)
+      await ctx.addInitScript(PASSWORD_MEMORY_JS);
       guard = await installNetworkGuard(ctx, {
         ...(deps.routes ? { routes: deps.routes } : {}),
         ...(deps.siteHandler ? { siteHandler: deps.siteHandler } : {}),
