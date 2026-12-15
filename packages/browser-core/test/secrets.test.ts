@@ -85,3 +85,29 @@ describe('maskSecretText', () => {
     expect(maskSecretText('경주 대릉원 09:00~22:00')).toBe('경주 대릉원 09:00~22:00');
   });
 });
+
+describe('maskSecretText: 더 넓힌 모양(검수 지적 6)', () => {
+  it.each([
+    ['점으로 이은 카드 번호', '카드 4111.1111.1111.1111 입니다', '4111'],
+    ['여러 칸 띄운 카드 번호', '카드 4111  1111   1111  1111', '4111'],
+    ['전각 숫자 카드 번호', '카드 ４１１１ １１１１ １１１１ １１１１', '４１１１'],
+    ['Your code is', 'Your code is 123456', '123456'],
+    ['코드: 숫자', '코드: 482913', '482913'],
+    ['인증번호 숫자', '인증번호 482913', '482913'],
+    ['숫자 뒤에 낱말', '482913 is your verification code', '482913'],
+    ['전각 숫자 인증번호', '인증번호 ４８２９１３', '４８２９１３'],
+    ['인증 코드', '인증 코드는 7731 입니다', '7731'],
+  ])('%s', (_name, text, secret) => {
+    expect(maskSecretText(text)).not.toContain(secret);
+  });
+
+  it('카드 번호 모양 글은 점·전각으로 써도 찾는다', () => {
+    expect(looksLikeCardNumber('4111.1111.1111.1111')).toBe(true);
+    expect(looksLikeCardNumber('４１１１１１１１１１１１１１１１')).toBe(true);
+  });
+
+  it('날짜·가격·전화는 그대로 둔다', () => {
+    const text = '방문일 2026.12.20, 금액 1,234,000원, 전화 010-1234-5678';
+    expect(maskSecretText(text)).toBe(text);
+  });
+});

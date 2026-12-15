@@ -98,6 +98,7 @@ const LIST_PRELUDE = `
     autocomplete: attr(el, 'autocomplete'),
     ariaLabel: attr(el, 'aria-label'),
     label: labelOf(el),
+    maxLength: typeof el.maxLength === 'number' && el.maxLength > 0 ? el.maxLength : null,
   });
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const all = Array.from(document.querySelectorAll(SEL)).filter(visible);
@@ -171,6 +172,7 @@ export function inputInfoOf(el: ElementInfo): InputInfo {
     autocomplete: el.autocomplete,
     ariaLabel: el.ariaLabel,
     label: el.label ?? null,
+    maxLength: el.maxLength ?? null,
   };
 }
 

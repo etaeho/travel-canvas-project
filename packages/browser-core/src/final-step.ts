@@ -3,7 +3,7 @@
 // 놓치는 쪽보다 멈추는 쪽을 고른다. 헷갈리는 말은 마지막 단계로 본다.
 // 단, 보통의 "확인", "다음", "검색"은 넣지 않는다.
 import type { ElementInfo } from './elements';
-import { isCardField } from './fields';
+import { isCardField, splitCardInputs } from './fields';
 import { classifyUrl, isFinalStepPath, isFinalStepPostPath } from './url-guard';
 import { findWord } from './words';
 
@@ -241,6 +241,6 @@ export function checkFinalStep(el: ElementInfo): FinalStepCheck {
     return { final: true, why: 'link' };
   }
 
-  if (submits && el.form?.inputs.some(isCardField)) return { final: true, why: 'card-form' };
+  if (submits && (el.form?.inputs.some(isCardField) || splitCardInputs(el.form).length > 0)) return { final: true, why: 'card-form' };
   return NOT_FINAL;
 }

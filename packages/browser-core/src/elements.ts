@@ -12,6 +12,8 @@ export interface InputInfo {
   ariaLabel: string | null;
   /** 칸에 붙은 라벨 글(label 요소, aria-labelledby). 200자까지. 칸 종류 판단에 쓴다 */
   label?: string | null;
+  /** maxlength 속성. 없으면 null. 네 칸으로 나눈 카드 번호를 찾는 데 쓴다 */
+  maxLength?: number | null;
 }
 
 export interface FormInfo {

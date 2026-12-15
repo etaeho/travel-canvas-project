@@ -162,3 +162,36 @@ describe('classifyField: 비밀번호 비슷한 이름(검수 지적 4)', () => 
     }
   });
 });
+
+describe('classifyField: 카드·인증 칸을 더 넓힘(검수 지적 6)', () => {
+  it.each(['cvn', 'authCode', 'smsCode', 'code', 'verify_code', 'auth_no', 'expiry', 'card_expiry'])('이름 %s → secret', (name) => {
+    expect(classifyField(input({ name }))).toBe('secret');
+  });
+
+  it.each(['주민등록번호', '주민번호', '인증 코드', '인증코드', 'SMS 코드'])('라벨 "%s" → secret', (label) => {
+    expect(classifyField(input({ name: 'f7', label }))).toBe('secret');
+  });
+
+  it('쿠폰·우편 코드 같은 보통 코드 칸은 걸리지 않는다', () => {
+    for (const name of ['promo_code', 'zip_code', 'postal_code', 'coupon_code', 'country_code']) expect(classifyField(input({ name })), name).toBe('other');
+    expect(classifyField(input({ name: 'f8', label: '할인 코드' }))).toBe('other');
+  });
+
+  it('네 칸으로 나눈 카드 번호(maxlength=4 칸이 셋 이상) → 각 칸이 secret, 카드 칸', () => {
+    const parts = [1, 2, 3, 4].map((n) => input({ name: `num${n}`, maxLength: 4 }));
+    const form = { role: null, action: 'https://pay.example.test/next', method: 'post', inputs: parts };
+    for (const part of parts) {
+      const el = { ...part, ref: null, text: '', value: null, title: null, href: null, x: 0, y: 0, form };
+      expect(classifyField(el), part.name ?? '').toBe('secret');
+      expect(isCardField(el)).toBe(true);
+    }
+  });
+
+  it('세 칸으로 나눈 전화번호(3·4·4)는 카드가 아니다', () => {
+    const parts = [3, 4, 4].map((n, i) => input({ name: `phone${i + 1}`, maxLength: n }));
+    const form = { role: null, action: 'https://shop.example.test/next', method: 'post', inputs: parts };
+    const el = { ...parts[1]!, ref: null, text: '', value: null, title: null, href: null, x: 0, y: 0, form };
+    expect(classifyField(el)).toBe('tel');
+    expect(isCardField(el)).toBe(false);
+  });
+});

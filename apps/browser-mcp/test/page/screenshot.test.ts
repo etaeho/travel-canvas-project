@@ -102,6 +102,33 @@ describe('takeScreenshot', () => {
     expect((await pixels(shot.image, insidePoints(box!))).every(nearBlack)).toBe(true);
   });
 
+  it('페이지 글 속 인증번호와 카드 번호도 덮는다(검수 지적 6)', async () => {
+    await space.page.goto('https://otp.example.test/');
+    await space.page.evaluate(`document.body.insertAdjacentHTML('beforeend', '<p id="card" style="font-size:20px">결제 카드 4111 1111 1111 1111</p>')`);
+    const shot = await takeScreenshot(space);
+    for (const selector of ['p:has-text("482913")', '#card']) {
+      const box = await space.page.locator(selector).boundingBox();
+      const colors = await pixels(shot.image, insidePoints(box!));
+      expect(colors.every(nearBlack), `${selector}: ${JSON.stringify(colors)}`).toBe(true);
+    }
+    // 숫자가 없는 글은 덮지 않는다
+    const title = await space.page.locator('h1').boundingBox();
+    const [right] = await pixels(shot.image, [{ x: Math.round(title!.x + title!.width - 2), y: Math.round(title!.y + 2) }]);
+    expect(nearBlack(right!)).toBe(false);
+  });
+
+  it('네 칸으로 나눈 카드 번호 칸을 덮는다(검수 지적 6)', async () => {
+    await space.page.setContent(
+      '<form method="post" action="/pay">' + [1, 2, 3, 4].map((n) => `<input name="num${n}" maxlength="4" style="width:60px;height:30px">`).join('') + '</form>',
+    );
+    for (const n of [1, 2, 3, 4]) await space.page.fill(`input[name=num${n}]`, '4111');
+    const shot = await takeScreenshot(space);
+    for (const n of [1, 2, 3, 4]) {
+      const box = await space.page.locator(`input[name=num${n}]`).boundingBox();
+      expect((await pixels(shot.image, insidePoints(box!))).every(nearBlack), `num${n}`).toBe(true);
+    }
+  });
+
   it('창이 닫혔으면 window-closed', async () => {
     const other = await h.manager.openSpace({});
     await other.page.close();

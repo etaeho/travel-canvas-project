@@ -24,7 +24,7 @@ export { classifyField, isSearchField } from './fields';
 export type { FieldKind } from './fields';
 export { findWord } from './words';
 export { INSPECT_JS, VISIBLE_TEXT_JS } from './page-scripts';
-export { isCardField } from './fields';
+export { isCardField, splitCardInputs } from './fields';
 export { MASK, looksLikeCardNumber, maskSecretText } from './secrets';
 export { FINAL_STEP_WORDS, checkFinalStep, isFinalStepRequest, isIconOnly } from './final-step';
 export type { FinalStepCheck } from './final-step';

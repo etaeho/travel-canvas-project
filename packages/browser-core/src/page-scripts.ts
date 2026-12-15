@@ -111,6 +111,7 @@ export const INSPECT_JS = `(arg) => {
     autocomplete: attr(el, 'autocomplete'),
     ariaLabel: attr(el, 'aria-label'),
     label: labelOf(el),
+    maxLength: typeof el.maxLength === 'number' && el.maxLength > 0 ? el.maxLength : null,
   });
   // 버튼 글자로 쓰는 value만 읽는다. 입력 칸의 value는 속성도 값도 읽지 않는다
   const BUTTON_INPUTS = ['submit', 'button', 'image', 'reset'];
